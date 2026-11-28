@@ -530,7 +530,7 @@ async function handle(req, res, u, p, send, readJson) {
 // ---------------- multiplayer rooms (WebSocket relay) ----------------
 // The host's game runs the simulation; the server only passes messages within a room. Max. 6 controllers per room.
 const ROOMS = new Map();
-const ROOM_MAX = 6;   // Tower + Radar: e.g. DEL, GND, TWR, ARR, DEP, CTR
+const ROOM_MAX = 10;   // Tower + Radar: e.g. DEL, GND, TWR, ARR, DEP, CTR – plus the Frankfurt split (WA_GND, EA_GND, N_TWR, S_TWR)
 const BOOT = crypto.randomBytes(4).toString('hex');   // changes with every server start – clients can tell a restart from a network drop   // code -> { code, host, cfg, state, members: Map(id -> { ws, user, pos }) }
 const code6 = () => { let c; do { c = Array.from(crypto.randomBytes(5), b => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[b % 32]).join(''); } while (ROOMS.has(c)); return c; };
 // Frankfurt split seats (0.17.0.1): N_TWR/S_TWR (TWRN/TWRS) and WA_GND/EA_GND (GNDW/GNDE). A split seat and its whole
