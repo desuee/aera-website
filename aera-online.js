@@ -358,7 +358,7 @@ function livePub() {
   for (const r of ROOMS.values()) {
     if (r.state !== 'run' || !r.cfg) continue; const apt = String(r.cfg.apt || ''); if (!/^[A-Z]{4}$/.test(apt)) continue;
     for (const m of r.members.values()) { if (m.away) continue; const id = String(m.user.id); seen.add(id); const L = LIVE.get(id);
-      for (const ps of (m.pos || [])) st.push({ apt, pos: ps, cs: (L && L.cs && L.cs.find(x => x.endsWith('_' + ps))) || `${apt}_${ps === 'RHN' ? 'CTR' : ({ TWRN: 'N_TWR', TWRS: 'S_TWR', GNDW: 'WA_GND', GNDE: 'EA_GND' })[ps] || ps}`, kind: r.event ? 'event' : 'mp', room: r.event ? 'Event' : r.cfg.pub ? r.code : 'private', name: L && !L.share ? null : m.user.name, since: L ? L.since : null, foot: L && ['CTR', 'RHN', 'APP', 'ARR', 'DEP'].includes(ps) ? L.foot : null }); }
+      for (const ps of (m.pos || [])) st.push({ apt, pos: ps, cs: (L && L.cs && L.cs.find(x => x.endsWith('_' + ps))) || `${apt}_${ps === 'RHN' ? 'CTR' : (apt === 'EGLL' ? { TWRN: 'N_TWR', TWRS: 'S_TWR', GNDE: '1_GND', GNDC: '2_GND', GNDW: '3_GND' } : { TWRN: 'N_TWR', TWRS: 'S_TWR', GNDW: 'WA_GND', GNDE: 'EA_GND' })[ps] || ps}`, kind: r.event ? 'event' : 'mp', room: r.event ? 'Event' : r.cfg.pub ? r.code : 'private', name: L && !L.share ? null : m.user.name, since: L ? L.since : null, foot: L && ['CTR', 'RHN', 'APP', 'ARR', 'DEP'].includes(ps) ? L.foot : null }); }
   }
   for (const L of LIVE.values()) { if (seen.has(L.id)) continue; if (L.room && ROOMS.has(L.room)) continue;
     const pos = L.pos.length ? L.pos : [L.mode === 'twr' ? 'TWR' : L.mode === 'ctr' ? 'CTR' : 'APP'];
@@ -638,8 +638,8 @@ const BOOT = crypto.randomBytes(4).toString('hex');   // changes with every serv
 const code6 = () => { let c; do { c = Array.from(crypto.randomBytes(5), b => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[b % 32]).join(''); } while (ROOMS.has(c)); return c; };
 // Frankfurt split seats (0.17.0.1): N_TWR/S_TWR (TWRN/TWRS) and WA_GND/EA_GND (GNDW/GNDE). A split seat and its whole
 // position (TWR / GND) exclude each other.
-const POSOK = ['DEL', 'GND', 'TWR', 'RHN', 'CTR', 'APP', 'ARR', 'DEP', 'TWRN', 'TWRS', 'GNDW', 'GNDE'];
-const SUBG = { TWRN: 'TWR', TWRS: 'TWR', GNDW: 'GND', GNDE: 'GND' };
+const POSOK = ['DEL', 'GND', 'TWR', 'RHN', 'CTR', 'APP', 'ARR', 'DEP', 'TWRN', 'TWRS', 'GNDW', 'GNDE', 'GNDC'];   // GNDC: Heathrow 2_GND (0.17.6)
+const SUBG = { TWRN: 'TWR', TWRS: 'TWR', GNDW: 'GND', GNDE: 'GND', GNDC: 'GND' };
 function blockSet(list) { const t = new Set(list); for (const p of list) { if (SUBG[p]) t.add(SUBG[p]); for (const [k, g] of Object.entries(SUBG)) if (p === g) t.add(k); } return t; }
 function roomInfo(r) { return { t: 'room', event: !!r.event, code: r.code, host: r.host, state: r.state, cfg: r.cfg, members: [...r.members.values()].map(m => ({ id: m.user.id, name: m.user.name, avatar: m.user.avatar, pos: m.pos || [] })) }; }
 function bcast(r, msg, except) { const s = JSON.stringify(msg); for (const m of r.members.values()) if (m.ws !== except && m.ws.readyState === 1) m.ws.send(s); }
