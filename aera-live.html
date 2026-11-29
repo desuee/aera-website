@@ -21,6 +21,7 @@
       <a href="/aera#screens">Screenshots</a>
       <a href="/aera#roadmap">Roadmap</a>
       <a href="/aera/live" class="on">Live</a>
+      <a href="/aera/replay">Replay</a>
       <a href="/aera/changelog" >Changelog</a>
       <a href="/beta">Beta</a>
       <a href="/aera#faq">FAQ</a>
@@ -83,17 +84,27 @@
 .lv-adm th{color:#7f8ea6;font-size:11px;letter-spacing:.08em;text-transform:uppercase}
 .lv-adm td.n{text-align:right;font-variant-numeric:tabular-nums}
 .lv-adm .old{color:#ff6b7a}.lv-adm .on{color:#3ddc97;font-weight:700}
+.lv-l .ss{padding:12px;margin-top:8px;border:1px solid rgba(255,255,255,.08);border-radius:11px;background:rgba(255,255,255,.025);cursor:pointer}
+.lv-l .ss:hover{border-color:rgba(255,255,255,.2)}.lv-l .ss.sel{border-color:#1e88e5;background:rgba(30,136,229,.1)}
+.lv-l .ss .h{display:flex;align-items:baseline;gap:8px}.lv-l .ss .h b{font:700 17px Arial,Helvetica,sans-serif;flex:1;min-width:0}
+.lv-l .ss .kd{font-size:10.5px;font-weight:700;color:#9fb0c6;text-transform:uppercase;white-space:nowrap}.lv-l .ss .kd.mp{color:#3ddc97}.lv-l .ss .kd.event{color:#ffd23f}
+.lv-l .ss .ft{display:flex;justify-content:space-between;font-size:12px;color:#9fb0c6;margin-top:8px}
+.lv .ac rect{fill:#9fb8d8}.lv .ac line{stroke:#9fb8d8;stroke-width:1}.lv .ac.own rect{fill:#fff}.lv .ac.own line{stroke:#fff}.lv .ac.gnd rect{fill:#7f8ea6}
+.lv .ac text{font:700 11px "Lucida Console",Consolas,monospace;fill:#e8eef7;paint-order:stroke;stroke:#050c17;stroke-width:3px}.lv .ac text.lv2{font-weight:400;fill:#9fb8d8}
+.lv .app.sel,.lv .ctr.sel{stroke:#ffd23f}
+.lv #lvCoast path{fill:none;stroke:#4a6d96;stroke-width:1;vector-effect:non-scaling-stroke}
+.lv-rp{display:block;margin-top:12px;padding:11px 12px;border-radius:10px;background:#1e88e5;color:#fff;font:700 14px Arial,Helvetica,sans-serif;text-decoration:none;text-align:center}
 @media (max-width:760px){.lv-panel{left:10px;right:10px;width:auto;top:auto;bottom:10px;max-height:45%}}
 </style>
 <section class="lv" id="lv">
-  <svg id="lvMap" xmlns="http://www.w3.org/2000/svg"><g id="lvView"><g class="land" id="lvLand"></g><g id="lvCov"></g><g id="lvLbl"></g><g id="lvApt"></g></g></svg>
+  <svg id="lvMap" xmlns="http://www.w3.org/2000/svg"><g id="lvView"><g class="land" id="lvLand"></g><g id="lvCoast"></g><g id="lvCov"></g><g id="lvLbl"></g><g id="lvApt"></g><g id="lvAc"></g></g></svg>
   <div class="lv-panel">
     <h1>AERA Live</h1>
-    <div class="sub" data-de="Wo gerade gelotst wird – aktualisiert alle 15 Sekunden." data-en="Where controllers are working right now – updates every 15 seconds.">Wo gerade gelotst wird – aktualisiert alle 15 Sekunden.</div>
-    <div class="lv-big"><div><b id="lvN">0</b><span data-de="Lotsen live" data-en="Controllers">Lotsen live</span></div><div><b id="lvS">0</b><span>Solo</span></div><div><b id="lvM">0</b><span>Multiplayer</span></div></div>
+    <div class="sub" data-de="Wer gerade lotst – mit dem Verkehr seiner Schicht. Alle 15 Sekunden neu." data-en="Who is controlling right now – with the traffic of the shift. Updates every 15 seconds.">Wer gerade lotst – mit dem Verkehr seiner Schicht. Alle 15 Sekunden neu.</div>
+    <div class="lv-big"><div><b id="lvN">0</b><span data-de="Lotsen" data-en="Controllers">Lotsen</span></div><div><b id="lvS">0</b><span data-de="Schichten" data-en="Shifts">Schichten</span></div><div><b id="lvM">0</b><span data-de="Flieger" data-en="Aircraft">Flieger</span></div></div>
     <div class="lv-f"><button data-f="all" class="on" data-de="Alle" data-en="All">Alle</button><button data-f="solo">Solo</button><button data-f="mp">Multiplayer</button></div>
     <div class="lv-l" id="lvList"><div class="lv-empty">…</div></div>
-    <div class="lv-key"><span><i style="background:#3b82f6"></i>Delivery</span><span><i style="background:#22c55e"></i>Ground</span><span><i style="background:#ef4444"></i>Tower</span><span><i style="border:2px solid #4aa3f0"></i>Approach</span><span><i style="border:2px solid #e8eef7"></i>Center</span><span data-de="gestrichelt = Solo" data-en="dashed = solo">gestrichelt = Solo</span></div>
+    <div class="lv-key"><span><i style="background:#3b82f6"></i>Delivery</span><span><i style="background:#22c55e"></i>Ground</span><span><i style="background:#ef4444"></i>Tower</span><span><i style="border:2px solid #4aa3f0"></i>Approach</span><span><i style="border:2px solid #e8eef7"></i>Center</span><span data-de="gestrichelt = Solo" data-en="dashed = solo">gestrichelt = Solo</span><span><i style="background:#fff;width:8px;height:8px"></i><span data-de="Flieger (weiß = übernommen)" data-en="Aircraft (white = assumed)">Flieger (weiß = übernommen)</span></span></div><a href="/aera/replay" class="lv-rp" data-de="Deine Schichten als Replay ansehen →" data-en="Watch your shifts as a replay →">Deine Schichten als Replay ansehen →</a>
   </div>
   <div class="lv-zoom"><button id="lvZi" title="Zoom in">+</button><button id="lvZo" title="Zoom out">−</button></div>
 </section>
@@ -106,75 +117,79 @@
 <script src="/aera-live-map.js?v=1"></script>
 <script>
 (function(){
-  const M=window.AERA_MAP,NS='http://www.w3.org/2000/svg';const en=()=>(document.documentElement.lang||'de')==='en';
+  const M=window.AERA_MAP,NS='http://www.w3.org/2000/svg';const en=()=>(document.documentElement.lang||'de')==='en';const T=(de,e)=>en()?e:de;
   const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-  const APT={EDDK:[50.8659,7.1427,'Köln/Bonn'],EDDF:[50.0333,8.5706,'Frankfurt'],EDDL:[51.2895,6.7668,'Düsseldorf'],EGLL:[51.47,-0.4543,'London Heathrow'],LFLL:[45.7256,5.0811,'Lyon Saint-Exupéry'],
-    GCTS:[28.0445,-16.5725,'Tenerife South'],EDDN:[49.4987,11.0669,'Nürnberg'],EDDB:[52.3667,13.5033,'Berlin'],EDDM:[48.3538,11.7861,'München'],EDDP:[51.4239,12.2364,'Leipzig'],LEPA:[39.5517,2.7388,'Palma'],LEMD:[40.4719,-3.5626,'Madrid'],LFPG:[49.0097,2.5479,'Paris CDG'],LKPR:[50.1008,14.26,'Prag'],EHRD:[51.9569,4.4372,'Rotterdam'],EGCC:[53.3537,-2.275,'Manchester'],EGKK:[51.1481,-0.1903,'Gatwick'],LOWW:[48.1103,16.5697,'Wien'],LOWI:[47.2602,11.344,'Innsbruck'],LEIB:[38.8729,1.3731,'Ibiza'],EGFF:[51.3967,-3.3433,'Cardiff']};
+  // the airports you can play in AERA
+  const APT={EDDK:[50.8659,7.1427,'Köln/Bonn','Cologne/Bonn'],EDDF:[50.0333,8.5706,'Frankfurt','Frankfurt'],EDDL:[51.2895,6.7668,'Düsseldorf','Düsseldorf'],EGLL:[51.47,-0.4543,'London Heathrow','London Heathrow'],LFLL:[45.7256,5.0811,'Lyon Saint-Exupéry','Lyon Saint-Exupéry']};
+  const FIR={EDGG:'Langen Radar',EDUU:'Rhein Radar',EGTT:'London Control',EDWW:'Bremen Radar',EDMM:'München Radar',EDYY:'Maastricht Radar'};
+  const POSN={DEL:['Delivery','Delivery'],GND:['Ground','Ground'],TWR:['Tower','Tower'],APP:['Approach','Approach'],ARR:['Arrival','Arrival'],DEP:['Departure','Departure'],CTR:['Center','Centre'],RHN:['Rhein Radar','Rhein Radar']};
+  const aptName=a=>APT[a]?APT[a][en()?3:2]:a;
+  const stName=cs=>{cs=String(cs||'');const p=cs.split('_');if(FIR[p[0]])return FIR[p[0]]+(p.length>2?' '+p.slice(1,-1).join(' '):'');const ps=p[p.length-1];return aptName(p[0])+' '+((POSN[ps]||[ps])[en()?1:0]);};
   const k=M.W/((M.L1-M.L0)*Math.PI/180),my=l=>Math.log(Math.tan(Math.PI/4+l*Math.PI/360)),Y0=my(M.B1);
   const P=(la,lo)=>[(lo-M.L0)*Math.PI/180*k,(Y0-my(la))*k];
   const el=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const x in a)e.setAttribute(x,a[x]);if(p)p.appendChild(e);return e;};
   const land=document.getElementById('lvLand');for(const d of M.paths)el('path',{d},land);
   const svg=document.getElementById('lvMap');let vb=null;
-  // view: all active stations (with room for the panel on the left), else central Europe with London, Lyon and Frankfurt
-  function fit(){const r=svg.getBoundingClientRect();const ar=r.height/Math.max(1,r.width);let pts=[];
-    try{for(const s of (D&&D.stations)||[]){const p=APT[s.apt];if(p)pts.push(P(p[0],p[1]));if(Array.isArray(s.foot))for(const q of s.foot)pts.push(P(q[0],q[1]));}}catch(_){}
-    if(!pts.length)pts=[P(52.2,-1.5),P(45.4,5.5),P(50.5,9.5)];
+  const sessPts=s=>{const pts=[];if(s.apt&&APT[s.apt])pts.push(P(APT[s.apt][0],APT[s.apt][1]));for(const f of s.foot||[])for(const q of f.p||[])pts.push(P(q[0],q[1]));for(const a of s.ac||[])pts.push(P(a[1],a[2]));return pts;};
+  function fitTo(pts,pad){const r=svg.getBoundingClientRect();const ar=r.height/Math.max(1,r.width);if(!pts.length)pts=[P(52.2,-1.5),P(45.4,5.5),P(50.5,9.5)];
     let x0=Math.min(...pts.map(q=>q[0])),x1=Math.max(...pts.map(q=>q[0])),y0=Math.min(...pts.map(q=>q[1])),y1=Math.max(...pts.map(q=>q[1]));
-    let w=Math.max(60,(x1-x0)*1.5),h=Math.max(60*ar,(y1-y0)*1.6);if(h/w>ar)w=h/ar;else h=w*ar;const panel=r.width>760?380/r.width*w:0;w+=panel;h=w*ar;
+    let w=Math.max(8,(x1-x0)*(pad||1.3)),h=Math.max(8*ar,(y1-y0)*(pad||1.3));if(h/w>ar)w=h/ar;else h=w*ar;const panel=r.width>760?400/r.width*w:0;w+=panel;h=w*ar;
     vb=[(x0+x1)/2-(w-panel)/2-panel,(y0+y1)/2-h/2,w,h];setVB();}
-  const setVB=()=>{svg.setAttribute('viewBox',vb.join(' '));drawApt();drawLbl();};
-  const zoom=(f,cx,cy)=>{const r=svg.getBoundingClientRect();cx=cx==null?.5:cx;cy=cy==null?.5:cy;const nw=Math.max(15,Math.min(M.W,vb[2]*f)),nh=nw*vb[3]/vb[2];vb=[vb[0]+(vb[2]-nw)*cx,vb[1]+(vb[3]-nh)*cy,nw,nh];setVB();};
+  const fit=()=>{const pts=[];for(const s of vis())pts.push(...sessPts(s));fitTo(pts,1.5);};
+  // finer coastline (Natural Earth 1:10m) once you zoom in on a shift – loaded only when needed
+  let CO=null,coIn=false,coT=0;function coast(){const g=document.getElementById('lvCoast');const ld=document.getElementById('lvLand');const near=vb&&vb[2]<=140&&!!window.AERA_COAST;ld.style.opacity=near?'.35':'';if(!vb||vb[2]>140){if(coIn){g.innerHTML='';coIn=false;}return;}
+    if(!window.AERA_COAST){if(!CO){CO=document.createElement('script');CO.src='/aera-coast.js?v=1';CO.onload=()=>{coIn=false;coast();};document.head.appendChild(CO);}return;}
+    if(coIn)return;coIn=true;const C=window.AERA_COAST;for(const L of [...C.coast,...C.lakes]){el('path',{d:L.map((q,i)=>(i?'L':'M')+P(q[0],q[1]).map(v=>v.toFixed(2)).join(' ')).join(''),class:'co'},g);}}
+  const setVB=()=>{svg.setAttribute('viewBox',vb.join(' '));drawTop();clearTimeout(coT);coT=setTimeout(coast,120);};
+  const zoom=(f,cx,cy)=>{cx=cx==null?.5:cx;cy=cy==null?.5:cy;const nw=Math.max(2,Math.min(M.W,vb[2]*f)),nh=nw*vb[3]/vb[2];vb=[vb[0]+(vb[2]-nw)*cx,vb[1]+(vb[3]-nh)*cy,nw,nh];setVB();};
   svg.addEventListener('wheel',e=>{e.preventDefault();const r=svg.getBoundingClientRect();zoom(e.deltaY>0?1.2:1/1.2,(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height);},{passive:false});
-  let dr=null;svg.addEventListener('pointerdown',e=>{if(e.target.closest('.apt'))return;dr={x:e.clientX,y:e.clientY,v:vb.slice()};svg.classList.add('drag');svg.setPointerCapture(e.pointerId);closePop();});
+  let dr=null;svg.addEventListener('pointerdown',e=>{if(e.target.closest('.apt'))return;dr={x:e.clientX,y:e.clientY,v:vb.slice()};svg.classList.add('drag');svg.setPointerCapture(e.pointerId);});
   svg.addEventListener('pointermove',e=>{if(!dr)return;const r=svg.getBoundingClientRect();const s=dr.v[2]/r.width;vb=[dr.v[0]-(e.clientX-dr.x)*s,dr.v[1]-(e.clientY-dr.y)*s,dr.v[2],dr.v[3]];setVB();});
   svg.addEventListener('pointerup',()=>{dr=null;svg.classList.remove('drag');});
   document.getElementById('lvZi').onclick=()=>zoom(1/1.4);document.getElementById('lvZo').onclick=()=>zoom(1.4);
   // ---- data
-  let D={stations:[]},F='all';const COL={DEL:'#3b82f6',GND:'#22c55e',TWR:'#ef4444'};
-  const vis=()=>D.stations.filter(s=>F==='all'||(F==='solo'?s.kind==='solo':s.kind!=='solo'));
-  const byApt=()=>{const o={};for(const s of vis()){(o[s.apt]=o[s.apt]||[]).push(s);}return o;};
-  const nmY=(la,nm)=>{const a=P(la,0),b=P(la+nm/60,0);return Math.abs(a[1]-b[1]);};
-  function drawCov(){const g=document.getElementById('lvCov');g.innerHTML='';LBL=[];const A=byApt();
-    for(const a in A){const p=APT[a];if(!p)continue;const [x,y]=P(p[0],p[1]);
-      for(const s of A[a]){const cls=s.kind==='solo'?'solo':'';
-        const isA=['APP','ARR','DEP'].includes(s.pos),isC=s.pos==='CTR'||s.pos==='RHN';if(!isA&&!isC)continue;
-        let cx=x,cy=y;
-        if(Array.isArray(s.foot)&&s.foot.length>2){const Q=s.foot.map(q=>P(q[0],q[1]));el('path',{d:Q.map((q,i)=>(i?'L':'M')+q.join(' ')).join('')+'Z',class:(isA?'app ':'ctr ')+cls},g);
-          cx=Q.reduce((a,q)=>a+q[0],0)/Q.length;cy=Math.max(...Q.map(q=>q[1]));}
-        else el('circle',{cx:x,cy:y,r:nmY(p[0],isA?30:110),class:(isA?'app ':'ctr ')+cls},g);
-        LBL.push({x:cx,y:isA&&!(Array.isArray(s.foot)&&s.foot.length>2)?y+nmY(p[0],30):cy,cs:s.cs,name:s.name,cls:isA?'a':'c',below:true});}}
-    drawLbl();}
-  // coverage labels: callsign + name, constant size on screen
-  let LBL=[];function drawLbl(){const g=document.getElementById('lvLbl');if(!g)return;g.innerHTML='';if(!vb)return;const r=svg.getBoundingClientRect();const u=vb[2]/Math.max(1,r.width);
-    for(const L of LBL){const t=el('text',{class:'covl '+L.cls,transform:`translate(${L.x} ${L.y}) scale(${u})`},g);const a=el('tspan',{x:0,dy:16},t);a.textContent=L.cs;
-      if(L.name){const n=el('tspan',{x:0,dy:14,class:'n'},t);n.textContent=L.name;}}}
-  function drawApt(){const g=document.getElementById('lvApt');g.innerHTML='';if(!vb)return;const r=svg.getBoundingClientRect();const u=vb[2]/Math.max(1,r.width);const A=byApt();
-    for(const a in A){const p=APT[a];if(!p)continue;const [x,y]=P(p[0],p[1]);const gg=el('g',{class:'apt','data-a':a,transform:`translate(${x} ${y}) scale(${u})`},g);
-      el('circle',{r:4,class:'dot'},gg);const t=el('text',{x:8,y:-8},gg);t.textContent=a;
-      const bd=el('g',{class:'bd',transform:'translate(8 0)'},gg);let i=0;
-      for(const ps of ['DEL','GND','TWR']){const s=A[a].find(z=>z.pos===ps);if(!s)continue;el('rect',{x:i*19,y:0,width:17,height:15,rx:3,fill:COL[ps],'fill-opacity':s.kind==='solo'?.7:1},bd);const tt=el('text',{x:i*19+8.5,y:11.5,'text-anchor':'middle'},bd);tt.textContent=ps[0];i++;}
-      {const nm=[...new Set(A[a].filter(z=>['DEL','GND','TWR'].includes(z.pos)).map(z=>z.name).filter(Boolean))];if(nm.length){const t2=el('text',{x:8,y:30,class:'nm'},gg);t2.textContent=nm.join(', ');}}
-      gg.addEventListener('click',e=>{e.stopPropagation();pop(a,e);});}}
+  let D={sessions:[]},F='all',SEL=null;const COL={DEL:'#3b82f6',GND:'#22c55e',TWR:'#ef4444'};
+  const vis=()=>(D.sessions||[]).filter(s=>F==='all'||(F==='solo'?s.kind==='solo':s.kind!=='solo'));
+  const posOf=s=>[...new Set(s.people.flatMap(p=>p.pos||[]))];
+  const title=s=>{if(s.kind!=='solo'&&s.apt)return aptName(s.apt);const cs=(s.people[0]&&s.people[0].cs||[])[0];return cs?stName(cs):aptName(s.apt||'');};
   const since=t=>{if(!t)return '';const m=Math.max(0,Math.round((Date.now()-t)/60000));return m<60?m+' min':Math.floor(m/60)+' h '+(m%60)+' min';};
-  const kindTxt=k=>k==='solo'?'Solo':k==='event'?'Event':'Multiplayer';
-  const stRow=s=>`<div class="st"><i style="background:${COL[s.pos]||'transparent'};${COL[s.pos]?'':'border:2px solid '+(s.pos==='CTR'||s.pos==='RHN'?'#e8eef7':'#4aa3f0')}">${COL[s.pos]?s.pos[0]:''}</i><span class="cs">${esc(s.cs)}</span><span class="nm">${esc(s.name||(en()?'Controller':'Lotse'))}</span><span class="k ${s.kind}">${s.kind==='solo'?'Solo':s.kind==='event'?'Event':'MP'}${s.since?' · '+since(s.since):''}</span></div>`;
-  let popEl=null;const closePop=()=>{if(popEl){popEl.remove();popEl=null;}};
-  function pop(a,e){closePop();const sec=document.getElementById('lv'),r=sec.getBoundingClientRect();popEl=document.createElement('div');popEl.className='lv-pop';
-    popEl.innerHTML=`<h3>${a} <small style="color:#9fb0c6;font-size:13px">${esc((APT[a]||[])[2]||'')}</small></h3>`+(byApt()[a]||[]).map(stRow).join('');sec.appendChild(popEl);
-    popEl.style.left=Math.min(r.width-280,e.clientX-r.left+14)+'px';popEl.style.top=Math.min(r.height-200,e.clientY-r.top+14)+'px';}
-  function list(){const L=document.getElementById('lvList');const A=byApt();const ks=Object.keys(A).sort((a,b)=>A[b].length-A[a].length);
-    if(!ks.length){L.innerHTML=`<div class="lv-empty">${en()?'Nobody is controlling right now. Start a shift in AERA!':'Gerade lotst niemand. Starte eine Schicht in AERA!'}</div>`;return;}
-    L.innerHTML=ks.map(a=>`<div class="a" data-a="${a}"><b>${a}</b><small>${esc((APT[a]||[])[2]||'')}</small>${A[a].map(stRow).join('')}</div>`).join('');
-    L.querySelectorAll('.a').forEach(x=>x.onclick=()=>{const p=APT[x.dataset.a];if(!p)return;const [cx,cy]=P(p[0],p[1]);const w=60,h=w*vb[3]/vb[2];vb=[cx-w/2,cy-h/2,w,h];setVB();});}
-  function render(){const n=new Set(D.stations.map(s=>s.cs));document.getElementById('lvN').textContent=D.players||0;document.getElementById('lvS').textContent=D.stations.filter(s=>s.kind==='solo').length;document.getElementById('lvM').textContent=D.stations.filter(s=>s.kind!=='solo').length;drawCov();drawApt();list();}
-  document.querySelectorAll('.lv-f button').forEach(b=>b.onclick=()=>{F=b.dataset.f;document.querySelectorAll('.lv-f button').forEach(x=>x.classList.toggle('on',x===b));closePop();render();});
-  let fitted=false;async function load(){try{D=await fetch('/api/aera/live',{cache:'no-store'}).then(r=>r.json());render();if(!fitted&&D.stations&&D.stations.length){fitted=true;fit();}}catch(_){}}
+  function drawCov(){const g=document.getElementById('lvCov');g.innerHTML='';for(const s of vis()){for(const f of s.foot||[]){if(!f.p||f.p.length<3)continue;const Q=f.p.map(q=>P(q[0],q[1]));const ctr=/_CTR$/.test(f.cs);
+      el('path',{d:Q.map((q,i)=>(i?'L':'M')+q.join(' ')).join('')+'Z',class:(ctr?'ctr ':'app ')+(s.kind==='solo'?'solo':'')+(SEL===s.key?' sel':'')},g);}}}
+  function drawTop(){drawApt();drawAc();drawLbl();}
+  // coverage labels
+  function drawLbl(){const g=document.getElementById('lvLbl');g.innerHTML='';if(!vb)return;const r=svg.getBoundingClientRect();const u=vb[2]/Math.max(1,r.width);
+    for(const s of vis())for(const f of s.foot||[]){if(!f.p||f.p.length<3)continue;const Q=f.p.map(q=>P(q[0],q[1]));const cx=Q.reduce((a,q)=>a+q[0],0)/Q.length,cy=Math.max(...Q.map(q=>q[1]));
+      const t=el('text',{class:'covl '+(/_CTR$/.test(f.cs)?'c':'a'),transform:`translate(${cx} ${cy}) scale(${u})`},g);const a=el('tspan',{x:0,dy:16},t);a.textContent=f.cs;
+      const nm=s.people.map(p=>p.name).filter(Boolean).join(', ');if(nm){const n=el('tspan',{x:0,dy:14,class:'n'},t);n.textContent=nm;}}}
+  // traffic: a dot with a heading line, callsign + level when zoomed in
+  function drawAc(){const g=document.getElementById('lvAc');g.innerHTML='';if(!vb)return;const r=svg.getBoundingClientRect();const u=vb[2]/Math.max(1,r.width);const big=u<0.06;
+    for(const s of vis())for(const a of s.ac||[]){const [x,y]=P(a[1],a[2]);if(x<vb[0]-5||x>vb[0]+vb[2]+5||y<vb[1]-5||y>vb[1]+vb[3]+5)continue;
+      const gg=el('g',{class:'ac'+(a[6]&1?' own':'')+(a[6]&4?' gnd':''),transform:`translate(${x} ${y}) scale(${u})`},g);
+      const h=(a[4]||0)*Math.PI/180,L=a[6]&4?0:Math.min(26,6+(a[5]||0)/20);if(L)el('line',{x1:0,y1:0,x2:Math.sin(h)*L,y2:-Math.cos(h)*L},gg);
+      el('rect',{x:-3,y:-3,width:6,height:6},gg);
+      if(big){const t=el('text',{x:7,y:-6},gg);t.textContent=a[0];if(!(a[6]&4)){const t2=el('text',{x:7,y:7,class:'lv2'},gg);t2.textContent=String(a[3]).padStart(3,'0')+(a[7]?' '+a[7]:'');}}}}
+  function drawApt(){const g=document.getElementById('lvApt');g.innerHTML='';if(!vb)return;const r=svg.getBoundingClientRect();const u=vb[2]/Math.max(1,r.width);const A={};
+    for(const s of vis()){if(!s.apt||!APT[s.apt])continue;for(const p of s.people)for(const ps of p.pos||[])if(COL[ps])(A[s.apt]=A[s.apt]||{})[ps]=s;}
+    for(const a in A){const p=APT[a];const [x,y]=P(p[0],p[1]);const gg=el('g',{class:'apt',transform:`translate(${x} ${y}) scale(${u})`},g);
+      el('circle',{r:4,class:'dot'},gg);const t=el('text',{x:8,y:-8},gg);t.textContent=a;const bd=el('g',{class:'bd',transform:'translate(8 0)'},gg);let i=0;
+      for(const ps of ['DEL','GND','TWR']){const s=A[a][ps];if(!s)continue;el('rect',{x:i*19,y:0,width:17,height:15,rx:3,fill:COL[ps],'fill-opacity':s.kind==='solo'?.75:1},bd);const tt=el('text',{x:i*19+8.5,y:11.5,'text-anchor':'middle'},bd);tt.textContent=ps[0];i++;}}}
+  const chip=ps=>`<i style="background:${COL[ps]||'transparent'};${COL[ps]?'':'border:2px solid '+(ps==='CTR'||ps==='RHN'?'#e8eef7':'#4aa3f0')}">${COL[ps]?ps[0]:ps==='CTR'||ps==='RHN'?'C':'A'}</i>`;
+  function list(){const L=document.getElementById('lvList');const S=vis().slice().sort((a,b)=>(b.people.length-a.people.length)||((b.ac||[]).length-(a.ac||[]).length));
+    if(!S.length){L.innerHTML=`<div class="lv-empty">${T('Gerade lotst niemand. Starte eine Schicht in AERA!','Nobody is controlling right now. Start a shift in AERA!')}</div>`;return;}
+    L.innerHTML=S.map(s=>`<div class="ss ${SEL===s.key?'sel':''}" data-k="${s.key}"><div class="h"><b>${esc(title(s))}</b><span class="kd ${s.kind}">${s.kind==='solo'?'Solo':s.kind==='event'?'Event':'Multiplayer'+(s.room?' · '+esc(s.room):'')}</span></div>
+      ${s.people.map(p=>`<div class="st">${(p.pos||[]).map(chip).join('')}<span class="cs">${esc((p.cs||[]).slice(-1)[0]||'')}</span><span class="nm">${esc(p.name||T('Lotse','Controller'))}</span></div>`).join('')}
+      <div class="ft"><span>✈ ${(s.ac||[]).length} ${T('Flieger','aircraft')}</span><span>${since(s.since)}</span></div></div>`).join('');
+    L.querySelectorAll('.ss').forEach(x=>x.onclick=()=>{const s=vis().find(z=>z.key===x.dataset.k);if(!s)return;SEL=s.key;{const pts=sessPts(s);if(pts.length<2&&pts.length){pts.push([pts[0][0]-10,pts[0][1]-10],[pts[0][0]+10,pts[0][1]+10]);}fitTo(pts,1.25);};render();});}
+  function render(){const S=D.sessions||[];document.getElementById('lvN').textContent=D.players||0;document.getElementById('lvS').textContent=S.length;document.getElementById('lvM').textContent=S.reduce((a,s)=>a+(s.ac||[]).length,0);drawCov();drawTop();list();}
+  document.querySelectorAll('.lv-f button').forEach(b=>b.onclick=()=>{F=b.dataset.f;document.querySelectorAll('.lv-f button').forEach(x=>x.classList.toggle('on',x===b));render();});
+  let fitted=false;async function load(){try{D=await fetch('/api/aera/live',{cache:'no-store'}).then(r=>r.json());D.sessions=D.sessions||[];render();if(!fitted&&D.sessions.length){fitted=true;fit();}}catch(_){}}
   // ---- admin (website login only)
   const dt=t=>t?new Date(t).toLocaleString(en()?'en-GB':'de-DE',{day:'2-digit',month:'2-digit',year:'2-digit',hour:'2-digit',minute:'2-digit'}):'–';
   async function admin(){try{const r=await fetch('/api/aera-live/admin',{credentials:'same-origin',cache:'no-store'});if(!r.ok)return;const j=await r.json();document.getElementById('lvAdm').style.display='block';
-    document.getElementById('lvOn').innerHTML='<tr><th>Name</th><th>Station</th><th>Mode</th><th>Room</th><th>Version</th><th>Name public</th><th>Since</th></tr>'+(j.online.length?j.online.map(o=>`<tr><td>${esc(o.name)}</td><td>${esc((o.cs||[]).join(' · ')||o.apt)}</td><td>${o.mode.toUpperCase()}</td><td>${esc(o.room||'Solo')}</td><td>${esc(o.ver)}</td><td>${o.share?'✓':'–'}</td><td>${since(o.since)}</td></tr>`).join(''):'<tr><td colspan="7">–</td></tr>');
+    document.getElementById('lvOn').innerHTML='<tr><th>Name</th><th>Station</th><th>Mode</th><th>Room</th><th>Version</th><th>Name public</th><th>Since</th></tr>'+(j.online.length?j.online.map(o=>`<tr><td>${esc(o.name)}</td><td>${esc((o.cs||[]).join(' · ')||o.apt)}</td><td>${esc(String(o.mode).toUpperCase())}</td><td>${esc(o.room||'Solo')}</td><td>${esc(o.ver)}</td><td>${o.share?'✓':'–'}</td><td>${since(o.since)}</td></tr>`).join(''):'<tr><td colspan="7" style="color:#9fb0c6">–</td></tr>');
     document.getElementById('lvAct').innerHTML='<tr><th>Name</th><th>Last played</th><th class="n">Days</th><th class="n">Minutes</th><th class="n">Shifts</th><th class="n">Solo</th><th class="n">MP</th><th>Airports</th><th>Version</th></tr>'+j.act.map(a=>`<tr><td class="${a.online?'on':''}">${esc(a.name)}${a.online?' ●':''}</td><td class="${a.days>14?'old':''}">${dt(a.last)}</td><td class="n ${a.days>14?'old':''}">${a.days==null?'–':a.days}</td><td class="n">${a.min}</td><td class="n">${a.shifts}</td><td class="n">${a.solo}</td><td class="n">${a.mp}</td><td>${esc(Object.entries(a.apts||{}).sort((x,y)=>y[1]-x[1]).map(([k,v])=>k+' '+v).join(', '))}</td><td>${esc(a.ver)}</td></tr>`).join('');}catch(_){}}
-  fit();addEventListener('resize',()=>{const c=[vb[0]+vb[2]/2,vb[1]+vb[3]/2];const r=svg.getBoundingClientRect();vb[3]=vb[2]*r.height/Math.max(1,r.width);vb[0]=c[0]-vb[2]/2;vb[1]=c[1]-vb[3]/2;setVB();});
+  fitTo([],1.5);addEventListener('resize',()=>{const c=[vb[0]+vb[2]/2,vb[1]+vb[3]/2];const r=svg.getBoundingClientRect();vb[3]=vb[2]*r.height/Math.max(1,r.width);vb[0]=c[0]-vb[2]/2;vb[1]=c[1]-vb[3]/2;setVB();});
+  document.querySelectorAll('[data-lang]').forEach(b=>b.addEventListener('click',()=>setTimeout(render,50)));
   load();admin();setInterval(load,15000);setInterval(admin,60000);
 })();
 </script>

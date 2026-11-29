@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="de">
+<head><script src="/consent.js?v=1"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AERA – Replay</title>
+<meta name="description" content="AERA Replay: deine Schichten nochmal ansehen – jeder Flieger mit Spur, der Funk im Takt.">
+<meta name="theme-color" content="#07111f">
+<link rel="icon" type="image/png" href="/img/aera-favicon.png">
+<link rel="apple-touch-icon" href="/img/aera-touch-icon.png">
+<link rel="stylesheet" href="/aera.css?v=5">
+</head>
+<body class="cl-page">
+
+<header class="nav solid" id="nav">
+  <div class="in">
+    <a class="brand" href="/aera"><img src="/img/aera-icon.png" alt=""><span><b>AERA</b><small>Airspace &amp; Enroute Radar Authority</small></span></a>
+    <nav>
+      <a href="/aera#sectors" data-de="Sektoren" data-en="Sectors">Sektoren</a>
+      <a href="/aera#features">Features</a>
+      <a href="/aera#screens">Screenshots</a>
+      <a href="/aera#roadmap">Roadmap</a>
+      <a href="/aera/live">Live</a>
+      <a href="/aera/replay" class="on">Replay</a>
+      <a href="/aera/changelog" >Changelog</a>
+      <a href="/beta">Beta</a>
+      <a href="/aera#faq">FAQ</a>
+      <a href="/aera/about" data-de="Über AERA" data-en="About">Über AERA</a>
+    </nav>
+    <a class="nav-dc" href="https://discord.gg/aera" target="_blank" rel="noopener" title="Discord"><svg class="dc-ic" viewBox="0 0 127.14 96.36" aria-hidden="true"><path d="M107.7 8.07A105.15 105.15 0 0 0 81.47 0a72.06 72.06 0 0 0-3.36 6.83 97.68 97.68 0 0 0-29.11 0A72.37 72.37 0 0 0 45.64 0a105.89 105.89 0 0 0-26.25 8.09C2.79 32.65-1.71 56.6.54 80.21a105.73 105.73 0 0 0 32.17 16.15 77.7 77.7 0 0 0 6.89-11.11 68.42 68.42 0 0 1-10.85-5.18c.91-.66 1.8-1.34 2.66-2a75.57 75.57 0 0 0 64.32 0c.87.71 1.76 1.39 2.66 2a68.68 68.68 0 0 1-10.87 5.19 77 77 0 0 0 6.89 11.1 105.25 105.25 0 0 0 32.19-16.14c2.64-27.38-4.51-51.11-18.9-72.15ZM42.45 65.69C36.18 65.69 31 60 31 53s5-12.74 11.43-12.74S54 46 53.89 53s-5.05 12.69-11.44 12.69Zm42.24 0C78.41 65.69 73.25 60 73.25 53s5-12.74 11.44-12.74S96.23 46 96.12 53s-5.04 12.69-11.43 12.69Z"/></svg><span>Discord</span></a>
+    <div class="lang"><button data-lang="de">DE</button><button data-lang="en">EN</button></div>
+    <a class="back" href="/aera" title="AERA"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg><span>AERA</span></a>
+  </div>
+</header>
+
+<main id="top">
+<style>
+.rp{margin-top:72px;min-height:calc(100vh - 72px);background:#050c17;color:#e8eef7;font-family:Arial,Helvetica,sans-serif}
+.rp-in{max-width:1180px;margin:0 auto;padding:44px 22px 80px}
+.rp h1{font:700 46px/1 Arial,Helvetica,sans-serif;letter-spacing:-1px;margin:0 0 10px}
+.rp .lead{color:#9fb0c6;font-size:17px;max-width:720px;margin:0 0 26px;line-height:1.45}
+.rp .btn{display:inline-flex;align-items:center;gap:10px;padding:13px 22px;border-radius:11px;border:0;background:#5865f2;color:#fff;font:700 16px Arial,Helvetica,sans-serif;cursor:pointer;text-decoration:none}
+.rp .btn.g{background:transparent;border:1px solid rgba(255,255,255,.18)}
+.rp .who{display:flex;align-items:center;gap:12px;margin-bottom:20px;color:#9fb0c6;font-size:14px}
+.rp .who img{width:34px;height:34px;border-radius:50%}
+.rp .who b{color:#e8eef7;font-size:16px}
+.rp-list{width:100%;border-collapse:collapse;font-size:15px}
+.rp-list th{color:#7f8ea6;font-size:11px;letter-spacing:.08em;text-transform:uppercase;text-align:left;padding:10px 10px;border-bottom:1px solid rgba(255,255,255,.1)}
+.rp-list td{padding:13px 10px;border-bottom:1px solid rgba(255,255,255,.07);vertical-align:middle}
+.rp-list tr.r{cursor:pointer}.rp-list tr.r:hover td{background:rgba(255,255,255,.035)}
+.rp-list .cs{font:700 16px "Lucida Console",Consolas,monospace}
+.rp-list .nm{color:#9fb0c6;font-size:13px;margin-top:3px}
+.rp-list .n{text-align:right;font-variant-numeric:tabular-nums}
+.rp-list button{font:700 12px Arial,Helvetica,sans-serif;padding:6px 10px;border-radius:7px;border:1px solid rgba(255,255,255,.18);background:transparent;color:#e8eef7;cursor:pointer}
+.rp-list button.on{background:#1e88e5;border-color:#1e88e5}
+.rp-empty{color:#9fb0c6;padding:30px 0;font-size:16px}
+/* player */
+.pl{position:fixed;left:0;right:0;top:72px;bottom:0;background:#050c17;display:none;z-index:5}
+.pl.show{display:block}
+.pl canvas{position:absolute;left:0;top:0;width:calc(100% - 360px);height:calc(100% - 92px);cursor:grab}
+.pl canvas.drag{cursor:grabbing}
+.pl-top{position:absolute;left:16px;top:14px;display:flex;align-items:center;gap:10px;z-index:3;max-width:calc(100% - 400px)}
+.pl-top .t{background:rgba(6,14,26,.9);border:1px solid rgba(255,255,255,.12);border-radius:11px;padding:9px 14px}
+.pl-top .t b{font:700 18px Arial,Helvetica,sans-serif;display:block}
+.pl-top .t small{color:#9fb0c6;font-size:12px}
+.pl-top button,.pl-bar button{font:700 13px Arial,Helvetica,sans-serif;padding:9px 13px;border-radius:9px;border:1px solid rgba(255,255,255,.16);background:rgba(6,14,26,.92);color:#e8eef7;cursor:pointer}
+.pl-top button.on,.pl-bar button.on{background:#1e88e5;border-color:#1e88e5}
+.pl-side{position:absolute;right:0;top:0;width:360px;bottom:0;background:#07111f;border-left:1px solid rgba(255,255,255,.08);display:flex;flex-direction:column}
+.pl-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:14px 14px 10px}
+.pl-stats div{background:rgba(255,255,255,.04);border-radius:9px;padding:9px 6px;text-align:center}
+.pl-stats b{display:block;font:700 22px/1 Arial,Helvetica,sans-serif}
+.pl-stats span{font-size:10px;font-weight:700;letter-spacing:.06em;color:#9fb0c6;text-transform:uppercase}
+.pl-tabs{display:flex;gap:6px;padding:0 14px 10px}
+.pl-tabs button{flex:1;font:700 12px Arial,Helvetica,sans-serif;padding:8px 0;border-radius:8px;border:1px solid rgba(255,255,255,.14);background:transparent;color:#e8eef7;cursor:pointer}
+.pl-tabs button.on{background:#1e88e5;border-color:#1e88e5}
+.pl-log{flex:1;overflow:auto;padding:0 10px 10px;font-size:13px;line-height:1.35}
+.pl-log .e{padding:6px 6px;border-radius:7px;cursor:pointer;display:flex;gap:8px}
+.pl-log .e:hover{background:rgba(255,255,255,.05)}
+.pl-log .e.now{background:rgba(30,136,229,.18)}
+.pl-log .e.fut{opacity:.38}
+.pl-log .e i{font-style:normal;font:12px "Lucida Console",Consolas,monospace;color:#7f8ea6;flex:none;padding-top:1px}
+.pl-log .e.bad span{color:#ff7d8a}.pl-log .e.good span{color:#5fe08f}.pl-log .e.atc span{color:#8fc7ff}.pl-log .e.sys span{color:#c9d6e6}
+.pl-log .a{padding:8px 6px;border-bottom:1px solid rgba(255,255,255,.06);cursor:pointer;display:flex;justify-content:space-between;gap:8px}
+.pl-log .a.sel{background:rgba(30,136,229,.2)}
+.pl-log .a b{font:700 14px "Lucida Console",Consolas,monospace}
+.pl-log .a small{color:#9fb0c6}
+.pl-bar{position:absolute;left:0;bottom:0;width:calc(100% - 360px);height:92px;background:#07111f;border-top:1px solid rgba(255,255,255,.08);padding:10px 16px;box-sizing:border-box}
+.pl-tl{position:relative;height:26px;margin-bottom:10px;cursor:pointer}
+.pl-tl .tr{position:absolute;left:0;right:0;top:11px;height:4px;background:rgba(255,255,255,.12);border-radius:3px}
+.pl-tl .fi{position:absolute;left:0;top:11px;height:4px;background:#1e88e5;border-radius:3px}
+.pl-tl .mk{position:absolute;top:4px;width:3px;height:18px;border-radius:2px;margin-left:-1px}
+.pl-tl .kn{position:absolute;top:5px;width:16px;height:16px;border-radius:50%;background:#fff;margin-left:-8px;box-shadow:0 0 0 3px rgba(30,136,229,.5)}
+.pl-ctl{display:flex;align-items:center;gap:8px}
+.pl-ctl .tm{font:700 18px "Lucida Console",Consolas,monospace;margin-left:6px;min-width:150px}
+.pl-ctl .sp{flex:1}
+@media (max-width:900px){.pl canvas,.pl-bar{width:100%}.pl canvas{height:calc(60% - 92px)}.pl-bar{bottom:40%}.pl-side{top:60%;width:100%;border-left:0;border-top:1px solid rgba(255,255,255,.08)}.pl-top{max-width:calc(100% - 32px)}}
+</style>
+<section class="rp" id="rp"><div class="rp-in" id="rpIn"></div></section>
+<section class="pl" id="pl">
+  <canvas id="cv"></canvas>
+  <div class="pl-top"><button id="bBack">←</button><div class="t"><b id="pTitle">…</b><small id="pSub"></small></div><button id="bShare" style="display:none"></button><button id="bTracks" data-de="Alle Spuren" data-en="All tracks">Alle Spuren</button><button id="bFix">Fixes</button></div>
+  <div class="pl-side"><div class="pl-stats" id="pStats"></div>
+    <div class="pl-tabs"><button data-t="log" class="on" data-de="Funk" data-en="Radio">Funk</button><button data-t="ac" data-de="Flieger" data-en="Aircraft">Flieger</button><button data-t="warn" data-de="Warnungen" data-en="Warnings">Warnungen</button></div>
+    <div class="pl-log" id="pLog"></div></div>
+  <div class="pl-bar"><div class="pl-tl" id="tl"><div class="tr"></div><div class="fi" id="tlF"></div><div id="tlM"></div><div class="kn" id="tlK"></div></div>
+    <div class="pl-ctl"><button id="bPlay">▶</button><button data-s="1">1×</button><button data-s="4" class="on">4×</button><button data-s="16">16×</button><button data-s="60">60×</button><span class="tm" id="pTime">00:00</span><span class="sp"></span><button id="bFit" data-de="Ansicht" data-en="Fit">Ansicht</button></div></div>
+</section>
+<script src="/aera-coast.js?v=1"></script>
+<script>
+(function(){
+  const en=()=>(document.documentElement.lang||'de')==='en';const T=(de,e)=>en()?e:de;
+  const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const TK='aera.webtok';const tok=()=>{try{return localStorage.getItem(TK)||'';}catch(_){return '';}};
+  // sign-in comes back as #login=<token>
+  {const h=location.hash.slice(1);if(/^login=/.test(h)){try{localStorage.setItem(TK,h.slice(6));}catch(_){}history.replaceState(null,'','/aera/replay');}}
+  const api=(p,o)=>fetch(p,Object.assign({cache:'no-store'},o||{},{headers:Object.assign({'X-Dsue':'1'},tok()?{Authorization:'Bearer '+tok()}:{},(o&&o.headers)||{})}));
+  const IN=document.getElementById('rpIn');
+  const dt=t=>t?new Date(t).toLocaleString(en()?'en-GB':'de-DE',{weekday:'short',day:'2-digit',month:'2-digit',year:'2-digit',hour:'2-digit',minute:'2-digit'}):'–';
+  const mmss=s=>{s=Math.max(0,Math.round(s));const h=Math.floor(s/3600),m=Math.floor(s/60)%60,x=s%60;return (h?h+':'+String(m).padStart(2,'0'):String(m).padStart(2,'0'))+':'+String(x).padStart(2,'0');};
+  const login=()=>`<a class="btn" href="/aera/auth/login?web=replay"><svg width="22" height="17" viewBox="0 0 127.14 96.36" fill="#fff"><path d="M107.7 8.07A105.15 105.15 0 0 0 81.47 0a72.06 72.06 0 0 0-3.36 6.83 97.68 97.68 0 0 0-29.11 0A72.37 72.37 0 0 0 45.64 0a105.89 105.89 0 0 0-26.25 8.09C2.79 32.65-1.71 56.6.54 80.21a105.73 105.73 0 0 0 32.17 16.15 77.7 77.7 0 0 0 6.89-11.11 68.42 68.42 0 0 1-10.85-5.18c.91-.66 1.8-1.34 2.66-2a75.57 75.57 0 0 0 64.32 0c.87.71 1.76 1.39 2.66 2a68.68 68.68 0 0 1-10.87 5.19 77 77 0 0 0 6.89 11.1 105.25 105.25 0 0 0 32.19-16.14c2.64-27.38-4.51-51.11-18.9-72.15ZM42.45 65.69C36.18 65.69 31 60 31 53s5-12.74 11.43-12.74S54 46 53.89 53s-5.05 12.69-11.44 12.69Zm42.24 0C78.41 65.69 73.25 60 73.25 53s5-12.74 11.44-12.74S96.23 46 96.12 53s-5.04 12.69-11.43 12.69Z"/></svg>${T('Mit Discord anmelden','Sign in with Discord')}</a>`;
+  const head=()=>`<h1>${T('Deine Schichten','Your shifts')}</h1><p class="lead">${T('Jede Schicht, die du in AERA angemeldet spielst, landet hier als Replay. Schau sie dir nochmal an: jeder Flieger mit Spur, der Funk im Takt, deine Warnungen auf der Zeitleiste – so siehst du, wie sauber deine Vektoren waren.','Every shift you play signed in to AERA ends up here as a replay. Watch it again: every aircraft with its track, the radio in step, your warnings on the timeline – see how clean your vectors were.')}</p>`;
+  async function list(){IN.innerHTML=head();
+    if(!tok()){IN.innerHTML+=login()+`<p class="lead" style="margin-top:18px;font-size:14px">${T('Dieselbe Anmeldung wie im Spiel. Replays sind privat, bis du eins teilst.','The same sign-in as in the game. Replays are private until you share one.')}</p>`;return;}
+    let j=null;try{const r=await api('/api/aera/replays');if(r.status===401){try{localStorage.removeItem(TK);}catch(_){}return list();}j=await r.json();}catch(_){IN.innerHTML+=`<div class="rp-empty">${T('Server nicht erreichbar.','Server not reachable.')}</div>`;return;}
+    const u=j.user||{};const L=j.list||[];
+    IN.innerHTML=head()+`<div class="who">${u.avatar?`<img src="${esc(u.avatar)}" alt="">`:''}<span>${T('Angemeldet als','Signed in as')} <b>${esc(u.name)}</b></span><span style="flex:1"></span><button class="btn g" id="bOut" style="padding:8px 14px;font-size:13px">${T('Abmelden','Sign out')}</button></div>`+
+      (L.length?`<table class="rp-list"><tr><th>${T('Datum','Date')}</th><th>${T('Position','Position')}</th><th class="n">${T('Dauer','Length')}</th><th class="n">${T('Flieger','Aircraft')}</th><th class="n">Score</th><th></th></tr>`+L.map(r=>`<tr class="r" data-id="${esc(r.id)}"><td>${dt(r.t0||r.t)}</td><td><div class="cs">${esc(r.cs)}</div><div class="nm">${esc(r.name)}${r.room?' · Multiplayer':''}</div></td><td class="n">${mmss(r.dur)}</td><td class="n">${r.n}</td><td class="n">${r.score}</td><td style="text-align:right;white-space:nowrap"><button data-sh="${esc(r.id)}" class="${r.share?'on':''}">${r.share?T('Geteilt','Shared'):T('Privat','Private')}</button> <button data-del="${esc(r.id)}">✕</button></td></tr>`).join('')+'</table>'
+      :`<div class="rp-empty">${T('Noch keine Replays. Spiel eine Schicht (mindestens 3 Minuten) mit Discord-Anmeldung – danach ist sie hier.','No replays yet. Play a shift (at least 3 minutes) signed in with Discord – afterwards it shows up here.')}</div>`);
+    document.getElementById('bOut').onclick=()=>{try{localStorage.removeItem(TK);}catch(_){}list();};
+    IN.querySelectorAll('tr.r').forEach(tr=>tr.onclick=e=>{if(e.target.closest('button'))return;location.hash=tr.dataset.id;});
+    IN.querySelectorAll('[data-sh]').forEach(b=>b.onclick=async()=>{const on=!b.classList.contains('on');const r=await api('/api/aera/replay/'+b.dataset.sh+'/share',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({on})});if(r.ok){b.classList.toggle('on',on);b.textContent=on?T('Geteilt','Shared'):T('Privat','Private');if(on)copyLink(b.dataset.sh);}});
+    IN.querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{if(!confirm(T('Replay löschen?','Delete this replay?')))return;await api('/api/aera/replay/'+b.dataset.del+'/delete',{method:'POST'});list();});}
+  function copyLink(id){const u=location.origin+'/aera/replay#'+id;try{navigator.clipboard.writeText(u);}catch(_){}toast(T('Link kopiert – jeder mit dem Link kann das Replay sehen.','Link copied – anyone with the link can watch this replay.'));}
+  function toast(t){const d=document.createElement('div');d.textContent=t;d.style.cssText='position:fixed;left:50%;bottom:110px;transform:translateX(-50%);background:#1e88e5;color:#fff;font:700 14px Arial;padding:11px 18px;border-radius:10px;z-index:50';document.body.appendChild(d);setTimeout(()=>d.remove(),2600);}
+
+  // ================= player =================
+  const PL=document.getElementById('pl'),cv=document.getElementById('cv'),ctx=cv.getContext('2d');
+  let D=null,TR=[],tNow=0,tMax=1,play=false,spd=4,last=0,sel=-1,allT=false,showFix=true,tab='log',view={cx:0,cy:0,s:4},owner=false,shared=false,curId='';
+  const lam=v=>v;let LAT0=0,LON0=0,COSL=1;const P=(la,lo)=>[(lo-LON0)*60*COSL,(la-LAT0)*60];
+  const S=(x,y)=>[cv.clientWidth/2+(x-view.cx)*view.s,cv.clientHeight/2-(y-view.cy)*view.s];
+  async function open(id){curId=id;PL.classList.add('show');document.getElementById('pTitle').textContent=T('Lädt …','Loading …');document.getElementById('pSub').textContent='';
+    let r;try{r=await api('/api/aera/replay/'+id);}catch(_){r=null;}
+    if(!r||!r.ok){document.getElementById('pTitle').textContent=T('Replay nicht gefunden','Replay not found');document.getElementById('pSub').textContent=T('Privat oder gelöscht. Melde dich an, wenn es deins ist.','Private or deleted. Sign in if it is yours.');D=null;draw();return;}
+    owner=r.headers.get('X-Owner')==='1';shared=r.headers.get('X-Share')==='1';D=await r.json();prep();}
+  function prep(){const m=D.meta;LAT0=m.lat0;LON0=m.lon0;COSL=Math.cos(LAT0*Math.PI/180);
+    TR=D.ac.map(()=>[]);for(const q of D.p){const a=TR[q[0]];if(a)a.push({t:q[1],la:q[2]/1e4,lo:q[3]/1e4,alt:q[4],gs:q[5],h:q[6],st:q[7]});}
+    for(const a of TR){a.sort((x,y)=>x.t-y.t);for(const k of a){const p=P(k.la,k.lo);k.x=p[0];k.y=p[1];}}
+    tMax=Math.max(1,m.dur||0,...D.p.map(q=>q[1]));tNow=0;sel=-1;
+    document.getElementById('pTitle').textContent=`${m.cs} · ${m.name||''}`;document.getElementById('pSub').textContent=`${dt(m.t0)} · ${mmss(m.dur)} · ${m.ver||''}`;
+    const sb=document.getElementById('bShare');sb.style.display=owner?'':'none';paintShare();
+    const warn=D.ev.filter(e=>e[1]==='bad');const ho=D.ev.filter(e=>e[1]==='good'&&/handed|übergeben|landed|gelandet/i.test(e[2])).length;
+    document.getElementById('pStats').innerHTML=`<div><b>${D.ac.length}</b><span>${T('Flieger','Aircraft')}</span></div><div><b>${ho}</b><span>${T('Übergaben','Handoffs')}</span></div><div><b style="color:${warn.length?'#ff7d8a':'#5fe08f'}">${warn.length}</b><span>${T('Warnungen','Warnings')}</span></div><div><b>${m.score}</b><span>Score</span></div>`;
+    const tm=document.getElementById('tlM');tm.innerHTML=D.ev.filter(e=>e[1]==='bad'||(e[1]==='good'&&/handed|übergeben|landed|gelandet/i.test(e[2]))).map(e=>`<div class="mk" style="left:${e[0]/tMax*100}%;background:${e[1]==='bad'?'#ff4d5e':'rgba(95,224,143,.45)'}" title="${esc(mmss(e[0])+' '+e[2])}"></div>`).join('');
+    fit();side();draw();}
+  function paintShare(){const sb=document.getElementById('bShare');sb.textContent=shared?T('Geteilt ✓','Shared ✓'):T('Teilen','Share');sb.classList.toggle('on',shared);}
+  document.getElementById('bShare').onclick=async()=>{const r=await api('/api/aera/replay/'+curId+'/share',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({on:!shared})});if(r.ok){shared=!shared;paintShare();if(shared)copyLink(curId);}};
+  function fit(){const m=D.meta;let pts=(m.foot||[]).map(q=>P(q[0],q[1]));if(pts.length<3)for(const a of TR)for(const k of a)pts.push([k.x,k.y]);if(!pts.length)pts=[[0,0]];
+    const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]);const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+    view.cx=(x0+x1)/2;view.cy=(y0+y1)/2;view.s=Math.min(cv.clientWidth/Math.max(2,(x1-x0)*1.12),cv.clientHeight/Math.max(2,(y1-y0)*1.12));if(m.mode==='twr'&&view.s<60)view.s=Math.max(view.s,40);}
+  function at(a,t){if(!a.length||t<a[0].t-0.5||t>a[a.length-1].t+6)return null;let lo=0,hi=a.length-1;while(hi-lo>1){const md=(lo+hi)>>1;if(a[md].t<=t)lo=md;else hi=md;}
+    const A=a[lo],B=a[hi];if(t<=A.t||A===B||B.t-A.t>20)return A;const f=(t-A.t)/(B.t-A.t);return {x:A.x+(B.x-A.x)*f,y:A.y+(B.y-A.y)*f,alt:A.alt+(B.alt-A.alt)*f,gs:A.gs,h:B.h,st:A.st,t};}
+  function resize(){const r=cv.getBoundingClientRect();const dpr=devicePixelRatio||1;cv.width=r.width*dpr;cv.height=r.height*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);}
+  function line(pts,close){ctx.beginPath();pts.forEach((p,i)=>{const q=S(p[0],p[1]);i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]);});if(close)ctx.closePath();}
+  function draw(){resize();const W=cv.clientWidth,H=cv.clientHeight;ctx.fillStyle='#08121f';ctx.fillRect(0,0,W,H);if(!D)return;const m=D.meta;
+    // coast
+    try{const C=window.AERA_COAST;if(C){ctx.strokeStyle='rgba(120,150,190,.35)';ctx.lineWidth=1;for(const L of [...C.coast,...C.lakes]){let any=false;for(const q of L){const p=P(q[0],q[1]);if(Math.abs(p[0]-view.cx)<W/view.s+60&&Math.abs(p[1]-view.cy)<H/view.s+60){any=true;break;}}if(!any)continue;line(L.map(q=>P(q[0],q[1])));ctx.stroke();}}}catch(_){}
+    for(const n of m.nb||[]){if(!n.p||n.p.length<3)continue;line(n.p.map(q=>P(q[0],q[1])),true);ctx.strokeStyle='rgba(160,180,210,.18)';ctx.lineWidth=1;ctx.stroke();}
+    if(m.foot&&m.foot.length>2){line(m.foot.map(q=>P(q[0],q[1])),true);ctx.fillStyle='rgba(30,136,229,.06)';ctx.fill();ctx.strokeStyle='rgba(120,170,230,.7)';ctx.lineWidth=1.4;ctx.stroke();}
+    for(const r of m.rwy||[]){const a=S(...P(r[1],r[2])),b=S(...P(r[3],r[4]));ctx.strokeStyle='#e8eef7';ctx.lineWidth=Math.max(2,view.s*0.025);ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke();}
+    if(showFix&&view.s>1.6){ctx.font='10px Consolas,monospace';for(const f of m.fix||[]){const q=S(...P(f[1],f[2]));if(q[0]<-20||q[1]<-20||q[0]>W+20||q[1]>H+20)continue;ctx.fillStyle=f[3]===1?'rgba(170,190,215,.6)':'rgba(140,160,190,.45)';
+        if(f[3]===1){ctx.beginPath();ctx.moveTo(q[0],q[1]-4);ctx.lineTo(q[0]+4,q[1]+3);ctx.lineTo(q[0]-4,q[1]+3);ctx.closePath();ctx.strokeStyle=ctx.fillStyle;ctx.stroke();}else ctx.fillRect(q[0]-1.5,q[1]-1.5,3,3);
+        if(view.s>7||(f[3]===1&&view.s>2.2))ctx.fillText(f[0],q[0]+5,q[1]-3);}}
+    // tracks
+    for(let i=0;i<TR.length;i++){const a=TR[i];if(!a.length)continue;const isSel=i===sel;if(!allT&&!isSel){
+        // short history trail (last 60 s)
+        const pts=a.filter(k=>k.t<=tNow&&k.t>tNow-60);ctx.fillStyle='rgba(180,200,230,.35)';for(const k of pts){const q=S(k.x,k.y);ctx.fillRect(q[0]-1,q[1]-1,2,2);}continue;}
+      const pts=a.filter(k=>k.t<=tNow);if(pts.length<2)continue;line(pts.map(k=>[k.x,k.y]));ctx.strokeStyle=isSel?'#ffd23f':'rgba(140,190,255,.35)';ctx.lineWidth=isSel?2:1;ctx.stroke();
+      if(isSel){const fut=a.filter(k=>k.t>=tNow);if(fut.length>1){line(fut.map(k=>[k.x,k.y]));ctx.setLineDash([4,5]);ctx.strokeStyle='rgba(255,210,63,.4)';ctx.stroke();ctx.setLineDash([]);}}}
+    // aircraft
+    ctx.font='bold 12px Consolas,monospace';
+    for(let i=0;i<TR.length;i++){const k=at(TR[i],tNow);if(!k)continue;const q=S(k.x,k.y);const st=k.st;const ac=D.ac[i];
+      const col=st&32?'#ff4d5e':i===sel?'#ffd23f':st&8?'#7f8ea6':st&2?'#6f86a6':st&16?'#9fb8d8':st&1?'#ffffff':'#c4d2e4';
+      const h=(k.h||0)*Math.PI/180,v=(k.gs||0)/3600*60;const pq=S(k.x+Math.sin(h)*v,k.y+Math.cos(h)*v);ctx.strokeStyle=col;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(q[0],q[1]);ctx.lineTo(pq[0],pq[1]);ctx.stroke();
+      ctx.fillStyle=col;if(st&4){ctx.beginPath();ctx.arc(q[0],q[1],3,0,7);ctx.fill();}else ctx.fillRect(q[0]-3.5,q[1]-3.5,7,7);
+      ctx.fillText(ac.cs,q[0]+9,q[1]-14);if(!(st&4)){ctx.font='12px Consolas,monospace';ctx.fillText(String(Math.round(k.alt)).padStart(3,'0')+' '+String(Math.round(k.gs/10)).padStart(2,'0'),q[0]+9,q[1]-1);ctx.font='bold 12px Consolas,monospace';}}
+    // time ui
+    const f=tNow/tMax*100;document.getElementById('tlF').style.width=f+'%';document.getElementById('tlK').style.left=f+'%';
+    document.getElementById('pTime').textContent=mmss(tNow)+' / '+mmss(tMax);document.getElementById('bPlay').textContent=play?'❚❚':'▶';}
+  let sideT=-1;function side(){if(!D)return;const L=document.getElementById('pLog');
+    if(tab==='log'){const E=D.ev;L.innerHTML=E.map((e,i)=>`<div class="e ${esc(e[1])} ${e[0]>tNow?'fut':''}" data-t="${e[0]}" data-i="${i}"><i>${mmss(e[0])}</i><span>${esc(e[2])}</span></div>`).join('')||'–';}
+    else if(tab==='warn'){const E=D.ev.filter(e=>e[1]==='bad');L.innerHTML=E.map(e=>`<div class="e bad" data-t="${e[0]}" data-a="${e[3]}"><i>${mmss(e[0])}</i><span>${esc(e[2])}</span></div>`).join('')||`<div style="padding:14px;color:#5fe08f;font-weight:700">${T('Keine Warnungen – sauber gearbeitet!','No warnings – clean work!')}</div>`;}
+    else{L.innerHTML=D.ac.map((a,i)=>({a,i,f:TR[i][0]})).filter(x=>x.f).sort((x,y)=>x.f.t-y.f.t).map(({a,i,f})=>`<div class="a ${i===sel?'sel':''}" data-ac="${i}" data-t="${f.t}"><div><b>${esc(a.cs)}</b> <small>${esc(a.type)} ${esc(a.wake)}</small><br><small>${esc(a.adep||'····')} → ${esc(a.ades||'····')}</small></div><small>${mmss(f.t)}</small></div>`).join('');}
+    L.querySelectorAll('[data-t]').forEach(x=>x.onclick=()=>{tNow=+x.dataset.t;if(x.dataset.ac!=null)sel=+x.dataset.ac;else if(x.dataset.a!=null&&+x.dataset.a>=0)sel=+x.dataset.a;sideNow(true);draw();if(tab==='ac')side();});sideNow(true);}
+  function sideNow(force){if(tab!=='log'||!D)return;const L=document.getElementById('pLog');let cur=null;L.querySelectorAll('.e').forEach(x=>{const t=+x.dataset.t;x.classList.toggle('fut',t>tNow);x.classList.remove('now');if(t<=tNow)cur=x;});if(cur){cur.classList.add('now');if(force||play){const r=cur.offsetTop-L.clientHeight*0.6;if(Math.abs(L.scrollTop-r)>40)L.scrollTop=r;}}}
+  document.querySelectorAll('.pl-tabs button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;document.querySelectorAll('.pl-tabs button').forEach(x=>x.classList.toggle('on',x===b));side();});
+  document.getElementById('bPlay').onclick=()=>{if(tNow>=tMax)tNow=0;play=!play;last=performance.now();draw();};
+  document.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{spd=+b.dataset.s;document.querySelectorAll('[data-s]').forEach(x=>x.classList.toggle('on',x===b));});
+  document.getElementById('bTracks').onclick=e=>{allT=!allT;e.currentTarget.classList.toggle('on',allT);draw();};
+  document.getElementById('bFix').onclick=e=>{showFix=!showFix;e.currentTarget.classList.toggle('on',showFix);draw();};document.getElementById('bFix').classList.add('on');
+  document.getElementById('bFit').onclick=()=>{if(D){fit();draw();}};
+  document.getElementById('bBack').onclick=()=>{play=false;history.pushState(null,'','/aera/replay');route();};
+  const tl=document.getElementById('tl');let tdrag=false;const tset=e=>{const r=tl.getBoundingClientRect();tNow=Math.max(0,Math.min(tMax,(e.clientX-r.left)/r.width*tMax));sideNow(true);draw();};
+  tl.addEventListener('pointerdown',e=>{tdrag=true;tl.setPointerCapture(e.pointerId);tset(e);});tl.addEventListener('pointermove',e=>{if(tdrag)tset(e);});tl.addEventListener('pointerup',()=>{tdrag=false;});
+  let dr=null;cv.addEventListener('pointerdown',e=>{dr={x:e.clientX,y:e.clientY,cx:view.cx,cy:view.cy,m:false};cv.setPointerCapture(e.pointerId);});
+  cv.addEventListener('pointermove',e=>{if(!dr)return;const dx=e.clientX-dr.x,dy=e.clientY-dr.y;if(Math.abs(dx)+Math.abs(dy)>3){dr.m=true;cv.classList.add('drag');}view.cx=dr.cx-dx/view.s;view.cy=dr.cy+dy/view.s;draw();});
+  cv.addEventListener('pointerup',e=>{cv.classList.remove('drag');if(dr&&!dr.m&&D){const r=cv.getBoundingClientRect();let best=-1,bd=14;TR.forEach((a,i)=>{const k=at(a,tNow);if(!k)return;const q=S(k.x,k.y);const d=Math.hypot(q[0]-(e.clientX-r.left),q[1]-(e.clientY-r.top));if(d<bd){bd=d;best=i;}});sel=best;draw();if(tab==='ac')side();}dr=null;});
+  cv.addEventListener('wheel',e=>{e.preventDefault();const r=cv.getBoundingClientRect();const mx=e.clientX-r.left-cv.clientWidth/2,my=e.clientY-r.top-cv.clientHeight/2;const wx=view.cx+mx/view.s,wy=view.cy-my/view.s;view.s*=e.deltaY>0?1/1.2:1.2;view.s=Math.max(0.3,Math.min(2000,view.s));view.cx=wx-mx/view.s;view.cy=wy+my/view.s;draw();},{passive:false});
+  addEventListener('keydown',e=>{if(!PL.classList.contains('show'))return;if(e.code==='Space'){e.preventDefault();document.getElementById('bPlay').click();}if(e.key==='ArrowRight'){tNow=Math.min(tMax,tNow+30);sideNow(true);draw();}if(e.key==='ArrowLeft'){tNow=Math.max(0,tNow-30);sideNow(true);draw();}});
+  function loop(n){if(play&&D){const dt_=(n-last)/1000;tNow=Math.min(tMax,tNow+dt_*spd);if(tNow>=tMax)play=false;draw();if(Math.floor(tNow)!==sideT){sideT=Math.floor(tNow);sideNow(false);}}last=n;requestAnimationFrame(loop);}requestAnimationFrame(loop);
+  addEventListener('resize',()=>{if(D)draw();});
+  function route(){{const h=location.hash.slice(1);if(/^login=/.test(h)){try{localStorage.setItem(TK,h.slice(6));}catch(_){}history.replaceState(null,'','/aera/replay');}}const id=location.hash.slice(1);if(/^[A-Za-z0-9_-]{12,16}$/.test(id))open(id);else{PL.classList.remove('show');D=null;list();}}
+  addEventListener('hashchange',route);route();
+  document.querySelectorAll('[data-lang]').forEach(b=>b.addEventListener('click',()=>setTimeout(()=>{if(D){side();prep();}else list();},50)));
+})();
+</script>
+</main>
+
+
+<footer class="foot">
+  <div class="in">
+    <span class="fl"><img src="/img/aera-icon.png" alt=""><span>© 2026 AERA · Aviation Entertainment, Resources &amp; Add-ons · <a href="/">aerastudios.de</a></span></span>
+    <span class="sp"></span>
+    <a href="https://discord.gg/aera" target="_blank" rel="noopener">Discord</a>
+    <a href="https://www.tiktok.com/@aera_atc" target="_blank" rel="noopener">TikTok</a>
+    <a href="https://www.linkedin.com/company/aera-studios-germany/" target="_blank" rel="noopener">LinkedIn</a>
+    <a href="/">aerastudios.de</a>
+    <a href="/aera/lizenz" data-de="Lizenz" data-en="Licence">Lizenz</a>
+    <a href="/impressum.html">Impressum</a>
+    <a href="/datenschutz.html" data-de="Datenschutz" data-en="Privacy">Datenschutz</a>
+  </div>
+</footer>
+
+<script src="/aera.js?v=4"></script>
+</body>
+</html>

@@ -12,7 +12,7 @@
 // The game is a desktop app, so it opens /aera/auth/login in a small window. After Discord the server sends it to
 // /aera/auth/done#t=<token>; the app reads the token from that address and closes the window.
 // Calls from the game send "Authorization: Bearer <token>".
-const crypto = require('crypto'), fs = require('fs'), path = require('path');
+const crypto = require('crypto'), fs = require('fs'), path = require('path'), zlib = require('zlib'), os = require('os');
 
 const CID = process.env.DISCORD_CLIENT_ID || '';
 const CSECRET = process.env.DISCORD_CLIENT_SECRET || '';
@@ -323,6 +323,9 @@ function evStatus() { const ev = DB.event; if (!ev) return { event: null };
 const LIVE = new Map();   // user id -> { id, name, avatar, apt, mode, pos, cs, room, ver, share, foot, since, last }
 const LIVE_TTL = 90 * 1000;
 const POS_OK = ['DEL', 'GND', 'TWR', 'APP', 'ARR', 'DEP', 'CTR', 'RHN'];
+const PLAY_APT = ['EDDK', 'EDDF', 'EDDL', 'EGLL', 'LFLL'];   // airports you can play in AERA
+const CTR_FIR = /^(EDGG|EDUU|EGTT|EDWW|EDMM|EDYY)_[A-Z0-9_]+_CTR$/;   // centre positions (Langen, Rhein, London, Bremen, München, Maastricht)
+const pubId = id => crypto.createHash('sha1').update('aera-live:' + id).digest('hex').slice(0, 10);
 const liveClean = () => { const now = Date.now(); for (const [k, v] of LIVE) if (now - v.last > LIVE_TTL) LIVE.delete(k); };
 setInterval(liveClean, 30000).unref();
 function liveBeat(me, b) {
@@ -330,12 +333,17 @@ function liveBeat(me, b) {
   if (b.bye || b.run === false) { LIVE.delete(id); return; }
   const apt = /^[A-Z]{4}$/.test(String(b.apt || '')) ? b.apt : null; if (!apt) return;
   const mode = ['twr', 'app', 'ctr'].includes(b.mode) ? b.mode : 'app';
+  // only what can really be played in AERA (a custom airport made with the studio, e.g. LKPR, is not shown on the live map)
+  if (mode !== 'ctr' && !PLAY_APT.includes(apt)) { LIVE.delete(id); return; }
+  if (mode === 'ctr' && !(Array.isArray(b.cs) && b.cs.some(x => CTR_FIR.test(String(x))))) { LIVE.delete(id); return; }
   const pos = (Array.isArray(b.pos) ? b.pos : []).map(String).filter(x => POS_OK.includes(x)).slice(0, 4);
   const cs = (Array.isArray(b.cs) ? b.cs : []).map(x => String(x).toUpperCase().replace(/[^A-Z0-9_]/g, '').slice(0, 16)).filter(Boolean).slice(0, 4);
   const room = /^[A-Z0-9]{5}$/.test(String(b.room || '')) && ROOMS.has(b.room) ? b.room : null;
   const foot = (mode === 'ctr' || mode === 'app') && Array.isArray(b.foot) ? b.foot.slice(0, 80).filter(q => Array.isArray(q) && q.length === 2 && q.every(Number.isFinite)).map(q => [Math.round(q[0] * 1000) / 1000, Math.round(q[1] * 1000) / 1000]) : null;
   const old = LIVE.get(id); const shift = String(b.shift || '').slice(0, 24);
-  LIVE.set(id, { id, name: me.name, avatar: me.avatar || '', apt, mode, pos, cs, room, ver: String(b.ver || '').slice(0, 16), share: !!b.share, foot,
+  const ac = (Array.isArray(b.ac) ? b.ac : []).slice(0, 80).filter(a => Array.isArray(a) && /^[A-Z0-9]{2,8}$/.test(String(a[0])) && Number.isFinite(+a[1]) && Number.isFinite(+a[2]) && Math.abs(+a[1]) <= 90 && Math.abs(+a[2]) <= 180)
+    .map(a => [String(a[0]), Math.round(+a[1] * 1e4) / 1e4, Math.round(+a[2] * 1e4) / 1e4, Math.max(0, Math.min(700, Math.round(+a[3] || 0))), Math.round(+a[4] || 0) % 360, Math.max(0, Math.min(999, Math.round(+a[5] || 0))), (+a[6] || 0) & 7, String(a[7] || '').replace(/[^A-Z0-9]/gi, '').slice(0, 4).toUpperCase()]);
+  LIVE.set(id, { id, name: me.name, avatar: me.avatar || '', apt, mode, pos, cs, room, ver: String(b.ver || '').slice(0, 16), share: !!b.share, foot, ac, acT: now,
     shift, since: old && old.shift === shift ? old.since : now, last: now });
   // activity (admin): minutes played, shifts, first / last seen
   const A = DB.act || (DB.act = {}); const a = A[id] || (A[id] = { name: me.name, first: now, last: 0, min: 0, shifts: 0, solo: 0, mp: 0, apts: {} });
@@ -355,7 +363,18 @@ function livePub() {
     const pos = L.pos.length ? L.pos : [L.mode === 'twr' ? 'TWR' : L.mode === 'ctr' ? 'CTR' : 'APP'];
     pos.forEach((ps, i) => st.push({ apt: L.apt, pos: ps, cs: L.cs[i] || `${L.apt}_${ps}`, kind: 'solo', name: L.share ? L.name : null, since: L.since, foot: ['CTR', 'RHN', 'APP', 'ARR', 'DEP'].includes(ps) ? L.foot : null })); }
   const players = new Set([...seen, ...[...LIVE.values()].map(x => x.id)]);
-  return { t: Date.now(), players: players.size, solo: st.filter(x => x.kind === 'solo').length, mp: st.filter(x => x.kind !== 'solo').length,
+  // 0.17.5: sessions – one per solo player or multiplayer room, with its traffic (aircraft of the same room only once)
+  const sessions = []; const done = new Set(); const inRoom = new Map();
+  for (const r of ROOMS.values()) if (r.state === 'run') for (const m of r.members.values()) if (!m.away) inRoom.set(String(m.user.id), r);
+  for (const L of LIVE.values()) {
+    const r = (L.room && ROOMS.get(L.room)) || inRoom.get(L.id); const key = r ? 'room:' + r.code : 'solo:' + L.id; if (done.has(key)) continue; done.add(key);
+    if (r && [...r.members.values()].some(m => !m.away)) { const mem = [...r.members.values()].filter(m => !m.away); const acs = new Map(); const st2 = []; let foot = []; let since = null;
+      for (const m of mem) { const X = LIVE.get(String(m.user.id)); if (X) { for (const a of X.ac || []) if (!acs.has(a[0]) || (a[6] & 1)) acs.set(a[0], a); if (X.foot && X.foot.length) foot.push({ cs: (X.cs || [])[0] || '', p: X.foot }); since = since == null ? X.since : Math.min(since, X.since); }
+        st2.push({ name: X && !X.share ? null : m.user.name, pos: m.pos || [], cs: X ? X.cs : [] }); }
+      sessions.push({ key: pubId(key), kind: r.event ? 'event' : 'mp', room: r.event ? 'Event' : r.cfg && r.cfg.pub ? r.code : null, apt: String((r.cfg && r.cfg.apt) || L.apt), mode: r.cfg && r.cfg.mode || 'TWR', people: st2, foot, since, ac: [...acs.values()] });
+    } else sessions.push({ key: pubId(key), kind: 'solo', room: null, apt: L.mode === 'ctr' ? null : L.apt, mode: L.mode, people: [{ name: L.share ? L.name : null, pos: L.pos, cs: L.cs }], foot: L.foot ? [{ cs: (L.cs || [])[0] || '', p: L.foot }] : [], since: L.since, ac: L.ac || [] });
+  }
+  return { t: Date.now(), players: players.size, sessions, solo: st.filter(x => x.kind === 'solo').length, mp: st.filter(x => x.kind !== 'solo').length,
     rooms: [...ROOMS.values()].filter(r => r.state === 'run').length, stations: st };
 }
 function liveAdmin() {
@@ -364,6 +383,44 @@ function liveAdmin() {
   const act = Object.entries(DB.act || {}).map(([id, a]) => ({ id, name: a.name, first: a.first, last: a.last, min: Math.round(a.min), shifts: a.shifts, solo: a.solo, mp: a.mp, apts: a.apts, ver: a.ver || '', days: a.last ? Math.floor((now - a.last) / 86400000) : null, online: LIVE.has(id) }))
     .sort((a, b) => (b.last || 0) - (a.last || 0));
   return Object.assign(livePub(), { online, act });
+}
+
+// ---------------- session replays ----------------
+// 0.17.5: after a shift the game sends its recording (aircraft every 5 s, radio log, score). Stored gzipped, one file per replay,
+// the newest 30 per player. Private to the player (website sign-in with Discord); "share" makes the link work for everybody.
+const REPLAY_DIR = DATA_DIR ? path.join(DATA_DIR, 'replays') : path.join(os.tmpdir(), 'aera-replays');
+const REPLAY_KEEP = 30;
+const rpIdOk = id => /^[A-Za-z0-9_-]{12,16}$/.test(String(id || ''));
+const rpFile = id => path.join(REPLAY_DIR, id + '.json.gz');
+const rpFind = id => { for (const [uid, L] of Object.entries(DB.replays || {})) { const r = (L || []).find(x => x.id === id); if (r) return { uid, r }; } return null; };
+const num = (v, lo, hi) => { v = +v; return Number.isFinite(v) ? Math.max(lo, Math.min(hi, v)) : lo; };
+const str = (v, n) => String(v == null ? '' : v).slice(0, n);
+function rpClean(b) {
+  if (!b || typeof b !== 'object' || !b.meta || !Array.isArray(b.p) || !Array.isArray(b.ac)) return null;
+  const m = b.meta; const ll = q => Array.isArray(q) && q.length >= 2 ? [num(q[0], -90, 90), num(q[1], -180, 180)] : null;
+  const meta = { apt: str(m.apt, 4).replace(/[^A-Z]/g, ''), mode: ['twr', 'app', 'ctr'].includes(m.mode) ? m.mode : 'app', cs: str(m.cs, 20).replace(/[^A-Z0-9_]/g, ''), name: str(m.name, 80), ver: str(m.ver, 24),
+    t0: num(m.t0, 0, 9e15), dur: num(m.dur, 0, 86400), score: Math.round(num(m.score, -1e6, 1e6)), lat0: num(m.lat0, -90, 90), lon0: num(m.lon0, -180, 180), room: m.room && /^[A-Z0-9]{5}$/.test(m.room) ? m.room : null,
+    foot: (Array.isArray(m.foot) ? m.foot : []).slice(0, 300).map(ll).filter(Boolean),
+    nb: (Array.isArray(m.nb) ? m.nb : []).slice(0, 30).map(n => ({ n: str(n && n.n, 12), p: (Array.isArray(n && n.p) ? n.p : []).slice(0, 100).map(ll).filter(Boolean) })),
+    fix: (Array.isArray(m.fix) ? m.fix : []).slice(0, 800).filter(f => Array.isArray(f)).map(f => [str(f[0], 6).replace(/[^A-Z0-9]/g, ''), num(f[1], -90, 90), num(f[2], -180, 180), num(f[3], 0, 3)]),
+    rwy: (Array.isArray(m.rwy) ? m.rwy : []).slice(0, 16).filter(r => Array.isArray(r)).map(r => [str(r[0], 4), num(r[1], -90, 90), num(r[2], -180, 180), num(r[3], -90, 90), num(r[4], -180, 180)]),
+    stats: {} };
+  if (m.stats && typeof m.stats === 'object') for (const k of Object.keys(m.stats).slice(0, 20)) if (Number.isFinite(+m.stats[k])) meta.stats[str(k, 16)] = +m.stats[k];
+  const ac = b.ac.slice(0, 500).map(a => ({ cs: str(a && a.cs, 8).replace(/[^A-Z0-9]/g, ''), type: str(a && a.type, 4), wake: str(a && a.wake, 1), adep: str(a && a.adep, 4), ades: str(a && a.ades, 4), k: str(a && a.k, 4) }));
+  const p = b.p.slice(0, 120000).filter(r => Array.isArray(r) && r.length >= 8 && +r[0] >= 0 && +r[0] < ac.length).map(r => [r[0] | 0, num(r[1], 0, 86400) | 0, num(r[2], -9e5, 9e5) | 0, num(r[3], -18e5, 18e5) | 0, num(r[4], -10, 700) | 0, num(r[5], 0, 999) | 0, num(r[6], 0, 360) | 0, num(r[7], 0, 255) | 0]);
+  const ev = (Array.isArray(b.ev) ? b.ev : []).slice(0, 8000).filter(e => Array.isArray(e)).map(e => [num(e[0], 0, 86400) | 0, str(e[1], 6).replace(/[^a-z]/g, ''), str(e[2], 240), Number.isInteger(e[3]) && e[3] < ac.length ? e[3] : -1]);
+  const sc = (Array.isArray(b.sc) ? b.sc : []).slice(0, 20000).filter(e => Array.isArray(e)).map(e => [num(e[0], 0, 86400) | 0, Math.round(num(e[1], -1e6, 1e6))]);
+  if (!p.length) return null;
+  return { v: 1, meta, ac, p, ev, sc };
+}
+function rpSave(me, b) {
+  const R = rpClean(b); if (!R) return { error: 'bad replay' };
+  const id = crypto.randomBytes(9).toString('base64url'); R.id = id;
+  fs.mkdirSync(REPLAY_DIR, { recursive: true }); fs.writeFileSync(rpFile(id), zlib.gzipSync(JSON.stringify(R)));
+  const A = DB.replays || (DB.replays = {}); const L = A[me.id] || (A[me.id] = []);
+  L.unshift({ id, t: Date.now(), t0: R.meta.t0, apt: R.meta.apt, mode: R.meta.mode, cs: R.meta.cs, name: R.meta.name, dur: R.meta.dur, n: R.ac.length, score: R.meta.score, ver: R.meta.ver, room: R.meta.room, share: false, who: me.name });
+  for (const old of L.splice(REPLAY_KEEP)) { try { fs.unlinkSync(rpFile(old.id)); } catch (_) {} }
+  save(); return { id, url: PUBLIC_URL + '/aera/replay#' + id };
 }
 
 // ---------------- http routes ----------------
@@ -386,6 +443,8 @@ async function handle(req, res, u, p, send, readJson) {
     // gets the token handed back from the done page. Only a loopback address on this machine is accepted as return address.
     const ret = String(u.searchParams.get('ret') || '');
     const cookies = [`aera_ostate=${state}; HttpOnly; SameSite=Lax; Max-Age=600; Path=/aera/auth${secure(req)}`];
+    // 0.17.5: sign-in on the website (replay page): back to /aera/replay with the token
+    cookies.push(u.searchParams.get('web') === 'replay' ? `aera_oweb=replay; HttpOnly; SameSite=Lax; Max-Age=600; Path=/aera/auth${secure(req)}` : `aera_oweb=; Max-Age=0; Path=/aera/auth`);
     cookies.push(RET_OK(ret) ? `aera_oret=${encodeURIComponent(ret)}; HttpOnly; SameSite=Lax; Max-Age=600; Path=/aera/auth${secure(req)}` : `aera_oret=; Max-Age=0; Path=/aera/auth`);
     res.writeHead(302, { Location: 'https://discord.com/oauth2/authorize?' + q, 'Set-Cookie': cookies, 'Cache-Control': 'no-store' });
     res.end(); return true;
@@ -410,6 +469,9 @@ async function handle(req, res, u, p, send, readJson) {
     } catch (e) { console.warn('aera callback', e.message); return fail('discord'); }
   }
   if (p === '/aera/auth/done') {
+    if (cookie(req, 'aera_oweb') === 'replay') { const nonce = crypto.randomBytes(12).toString('base64');
+      send(res, 200, page('AERA', `<p id="m">Signed in …</p><script nonce="${nonce}">(function(){var h=location.hash.slice(1);location.replace('/aera/replay'+(/^t=/.test(h)?'#login='+h.slice(2):'#e=1'));})();</script>`), 'text/html; charset=utf-8',
+        { 'Set-Cookie': 'aera_oweb=; Max-Age=0; Path=/aera/auth', 'Content-Security-Policy': `default-src 'none'; style-src 'unsafe-inline'; script-src 'nonce-${nonce}'; base-uri 'none'; frame-ancestors 'none'` }); return true; }
     let ret = ''; try { ret = decodeURIComponent(cookie(req, 'aera_oret') || ''); } catch (_) { ret = ''; }
     if (!RET_OK(ret)) ret = '';
     const nonce = crypto.randomBytes(12).toString('base64');
@@ -486,10 +548,22 @@ async function handle(req, res, u, p, send, readJson) {
     J(404, { error: 'Not found' }); return true;
   }
   if (p === '/api/aera/live') { J(200, livePub()); return true; }
+  { const m = p.match(/^\/api\/aera\/replay\/([A-Za-z0-9_-]{12,16})$/); if (m && req.method === 'GET') {
+    const f = rpFind(m[1]); const who = bearer(req);
+    if (!f || !(f.r.share || (who && String(who.id) === f.uid))) { J(404, { error: 'not found' }); return true; }
+    let buf; try { buf = fs.readFileSync(rpFile(m[1])); } catch (_) { J(404, { error: 'gone' }); return true; }
+    send(res, 200, buf, 'application/json', Object.assign({}, CORS, { 'Content-Encoding': 'gzip', 'X-Owner': who && String(who.id) === f.uid ? '1' : '0', 'X-Share': f.r.share ? '1' : '0' })); return true; } }
   if (p === '/api/aera/status') { J(200, { login: configured() || DEV, stt: sttOn(), nlu: nluOn(), ranked: true, storage: !!FILE, week: week(), queues: QUEUES, ranks: RANKS, rooms: ROOMS.size }); return true; }
   const me = bearer(req);
   if (!me) { J(401, { error: 'Not signed in' }); return true; }
   if (p === '/api/aera/live/beat' && req.method === 'POST') { const b = await readJson(req); liveBeat(me, b); J(200, { ok: true }); return true; }
+  if (p === '/api/aera/replay' && req.method === 'POST') { let b; try { b = await readJson(req); } catch (_) { J(413, { error: 'too large' }); return true; }
+    try { const r = rpSave(me, b); J(r.error ? 400 : 200, r); } catch (e) { console.warn('replay save', e.message); J(500, { error: 'save failed' }); } return true; }
+  if (p === '/api/aera/replays') { J(200, { user: { name: me.name, avatar: me.avatar || '' }, list: (DB.replays && DB.replays[me.id]) || [] }); return true; }
+  { const m = p.match(/^\/api\/aera\/replay\/([A-Za-z0-9_-]{12,16})\/(share|delete)$/); if (m && req.method === 'POST') {
+    const L = (DB.replays && DB.replays[me.id]) || []; const i = L.findIndex(x => x.id === m[1]); if (i < 0) { J(404, { error: 'not found' }); return true; }
+    if (m[2] === 'share') { const b = await readJson(req).catch(() => ({})); L[i].share = !!(b && b.on); save(); J(200, { share: L[i].share }); return true; }
+    try { fs.unlinkSync(rpFile(m[1])); } catch (_) {} L.splice(i, 1); save(); J(200, { ok: true }); return true; } }
   if (p === '/api/aera/event/me') { const ev = DB.event; J(200, { event: evPub(ev), mine: evMine(ev, me.id), admin: isAdmin(me) }); return true; }
   if (p === '/api/aera/event/start' && req.method === 'POST') { if (!isAdmin(me)) { J(403, { error: 'no access' }); return true; } const b = await readJson(req); const r = evStart(b && b.delay); J(r.error ? 409 : 200, r); return true; }
   if (p === '/api/aera/event/stop' && req.method === 'POST') { if (!isAdmin(me)) { J(403, { error: 'no access' }); return true; } if (DB.event) { DB.event.state = 'scheduled'; DB.event.t0 = null; DB.event.seed = null; save(); for (const r of ROOMS.values()) if (r.event) { r.state = 'lobby'; bcast(r, roomInfo(r)); } evBroadcast(); } J(200, { ok: true }); return true; }
