@@ -516,7 +516,9 @@ const SERVER = http.createServer(async (req, res) => {
 
     if (p === '/api/aera-live/admin') return send(res, 200, aeraOnline.liveAdmin());
     if (p === '/api/beta/activity') {   // /admin/aktiv: beta testers (Discord role) and when they last played / opened the game
-      try { const m = await beta.betaMembers(u.searchParams.get('fresh') === '1'); return send(res, 200, Object.assign({ ok: true }, aeraOnline.betaActivity(m))); }
+      try { const f = u.searchParams.get('fresh') === '1'; const m = await beta.betaMembers(f); let g = {}, gErr = '';
+        try { g = await beta.betaGrants(f); } catch (e) { gErr = e.message; }
+        return send(res, 200, Object.assign({ ok: true, grantErr: gErr }, aeraOnline.betaActivity(m, g))); }
       catch (e) { return send(res, e.status || 500, { error: e.message, code: e.code || '' }); }
     }   // live map: everybody online + activity per player (admin login only)
     if (p === '/api/dashboard') {

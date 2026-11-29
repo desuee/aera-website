@@ -209,4 +209,24 @@ async function betaMembers(force) {
   }
   memCache = { t: Date.now(), data: out }; return out;
 }
-module.exports = { handle, stats, releases, memberCheck, pipeAsset, gateReady, DAYS, betaMembers, teamReady: () => TEAM.length > 0 };
+// when somebody got a beta role: Discord keeps the audit log for 45 days ("member role update", type 25).
+// Needs "View Audit Log" for the bot. Returns { userId: { t, by } } with the LATEST time a beta role was added.
+let grCache = { t: 0, data: null };
+const snowT = id => Number((BigInt(id) >> 22n) + 1420070400000n);
+async function betaGrants(force) {
+  if (!BOT || !GUILD || !ROLES.length) return {};
+  if (!force && grCache.data && Date.now() - grCache.t < 300000) return grCache.data;
+  const out = {}; let before = '';
+  for (let page = 0; page < 60; page++) {
+    const r = await fetch(`${DAPI}/guilds/${GUILD}/audit-logs?action_type=25&limit=100${before ? '&before=' + before : ''}`, { headers: { Authorization: 'Bot ' + BOT }, signal: AbortSignal.timeout(15000) });
+    if (r.status === 429) { const j = await r.json().catch(() => ({})); await new Promise(z => setTimeout(z, Math.min(5000, (j.retry_after || 1) * 1000))); page--; continue; }
+    if (!r.ok) { const e = new Error(r.status === 403 ? 'Bot darf das Audit-Log nicht lesen („Audit-Log anzeigen“ fehlt)' : 'Discord Audit-Log: ' + r.status); e.status = r.status; e.code = r.status === 403 ? 'audit' : 'discord'; throw e; }
+    const j = await r.json(); const L = (j && j.audit_log_entries) || []; if (!L.length) break;
+    for (const e of L) { if (!e.target_id) continue;
+      const add = (e.changes || []).some(c => c.key === '$add' && (c.new_value || []).some(x => ROLES.includes(String(x.id))));
+      if (!add) continue; const t = snowT(e.id); if (!out[e.target_id] || out[e.target_id].t < t) out[e.target_id] = { t, by: e.user_id || '' }; }
+    before = L[L.length - 1].id; if (L.length < 100) break;
+  }
+  grCache = { t: Date.now(), data: out }; return out;
+}
+module.exports = { handle, stats, releases, memberCheck, pipeAsset, gateReady, DAYS, betaMembers, betaGrants, teamReady: () => TEAM.length > 0 };

@@ -386,8 +386,13 @@ function seen(id, name, kind, ver) {
   save();
 }
 // Beta role members (from Discord) joined with what the game knows: played (live pings), opened, signed in on /beta
-function betaActivity(members) {
+function betaActivity(members, grants) {
   const now = Date.now(), A = DB.act || {}, S = DB.seen || {}, day = t => t ? Math.floor((now - t) / 864e5) : null;
+  // when the beta role came: from the Discord audit log (45 days), kept here for good; else the first time we saw the role
+  const G = DB.betaGot || (DB.betaGot = {}), F = DB.betaFirst || (DB.betaFirst = {}); let ch = false;
+  for (const [id, g] of Object.entries(grants || {})) if (!G[id] || G[id].t < g.t) { G[id] = g; ch = true; }
+  for (const m of members) if (!F[m.id]) { F[m.id] = now; ch = true; }
+  if (ch) save();
   let since = null; for (const a of Object.values(A)) if (a.first && (!since || a.first < since)) since = a.first;
   const list = members.map(m => { const a = A[m.id] || {}, s = S[m.id] || {}, U = (DB.users || {})[m.id];
     // ranked shifts are stored since ranked exists (older than the live pings): count them too
@@ -395,7 +400,7 @@ function betaActivity(members) {
     const lastAny = Math.max(a.last || 0, s.game || 0, s.web || 0, rkLast) || null;
     return { id: m.id, name: m.name, user: m.user, avatar: m.avatar, team: !!m.team, joined: m.joined || null,
       played: a.last || null, playedDays: day(a.last), min: Math.round(a.min || 0), shifts: a.shifts || 0, mp: a.mp || 0,
-      opened: s.game || null, openedDays: day(s.game), ranked: rk, rankedLast: rkLast || null, web: s.web || null, ver: a.ver || s.ver || '', lastAny, lastDays: day(lastAny), online: LIVE.has(m.id) };
+      opened: s.game || null, openedDays: day(s.game), got: (G[m.id] && G[m.id].t) || null, gotDays: day(G[m.id] && G[m.id].t), gotBy: (G[m.id] && G[m.id].by) || '', firstSeen: F[m.id] || null, ranked: rk, rankedLast: rkLast || null, web: s.web || null, ver: a.ver || s.ver || '', lastAny, lastDays: day(lastAny), online: LIVE.has(m.id) };
   }).sort((x, y) => (x.lastAny || 0) - (y.lastAny || 0) || String(x.name).localeCompare(String(y.name)));
   let rkSince = null; for (const U of Object.values(DB.users || {})) for (const q of Object.values(U.q || {})) for (const h of q.hist || []) { const t = Date.parse(h.d); if (t && (!rkSince || t < rkSince)) rkSince = t; }
   return { since, seenSince: DB.seenSince || null, rankedSince: rkSince, list };
