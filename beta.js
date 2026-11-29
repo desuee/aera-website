@@ -100,7 +100,7 @@ async function handle(req, res, u, p, send, serveFile, pagePath) {
       const du = m.user || {};
       const t = makeToken({ id: du.id, name: m.nick || du.global_name || du.username, avatar: du.avatar ? `https://cdn.discordapp.com/avatars/${du.id}/${du.avatar}.png?size=64` : '', exp: Date.now() + DAYS * 864e5 });
       res.writeHead(302, { Location: '/beta', 'Set-Cookie': [`aera_beta=${encodeURIComponent(t)}; HttpOnly; SameSite=Lax; Max-Age=${DAYS * 86400}; Path=/${secure(req)}`, 'aera_state=; Max-Age=0; Path=/beta'], 'Cache-Control': 'no-store' });
-      res.end(); console.log('beta sign-in', du.username); return true;
+      res.end(); console.log('beta sign-in', du.username); try { if (module.exports.onSeen) module.exports.onSeen(du.id, m.nick || du.global_name || du.username); } catch {} return true;
     } catch (e) { console.warn('beta callback', e.message); return fail('discord'); }
   }
 
@@ -187,4 +187,26 @@ async function pipeAsset(res, id, who) {
   return true;
 }
 const gateReady = () => !!(GUILD && ROLES.length);
-module.exports = { handle, stats, releases, memberCheck, pipeAsset, gateReady, DAYS, teamReady: () => TEAM.length > 0 };
+// all members with a beta role (admin: who is inactive). Needs DISCORD_BOT_TOKEN (the bot is on the AERA server) and
+// "Server Members Intent" switched on for the bot in the Discord Developer Portal. Cached 5 minutes.
+const BOT = process.env.DISCORD_BOT_TOKEN || '';
+const DAPI = (process.env.DISCORD_API_URL || 'https://discord.com/api/v10').replace(/\/$/, '');   // only for local tests
+let memCache = { t: 0, data: null };
+async function betaMembers(force) {
+  if (!BOT) { const e = new Error('DISCORD_BOT_TOKEN fehlt auf dem Server'); e.status = 503; e.code = 'nobot'; throw e; }
+  if (!GUILD || !ROLES.length) { const e = new Error('DISCORD_GUILD_ID / BETA_ROLE_IDS fehlen'); e.status = 503; e.code = 'noroles'; throw e; }
+  if (!force && memCache.data && Date.now() - memCache.t < 300000) return memCache.data;
+  const out = []; let after = '0';
+  for (let page = 0; page < 50; page++) {
+    const r = await fetch(`${DAPI}/guilds/${GUILD}/members?limit=1000&after=${after}`, { headers: { Authorization: 'Bot ' + BOT }, signal: AbortSignal.timeout(15000) });
+    if (r.status === 429) { const j = await r.json().catch(() => ({})); await new Promise(z => setTimeout(z, Math.min(5000, (j.retry_after || 1) * 1000))); page--; continue; }
+    if (!r.ok) { const j = await r.json().catch(() => ({})); const e = new Error(r.status === 403 ? 'Discord verweigert die Mitgliederliste – beim Bot „Server Members Intent“ einschalten' : r.status === 401 ? 'DISCORD_BOT_TOKEN ist ungültig' : 'Discord: ' + (j.message || r.status)); e.status = 502; e.code = r.status === 403 ? 'intent' : 'discord'; throw e; }
+    const L = await r.json(); if (!Array.isArray(L) || !L.length) break;
+    for (const m of L) { const u = m.user || {}; if (u.bot) continue; const roles = m.roles || [];
+      if (!roles.some(x => ROLES.includes(x))) continue;
+      out.push({ id: u.id, name: m.nick || u.global_name || u.username, user: u.username, avatar: u.avatar ? `https://cdn.discordapp.com/avatars/${u.id}/${u.avatar}.png?size=64` : '', joined: m.joined_at ? Date.parse(m.joined_at) : null, team: roles.some(x => TEAM.includes(x)) }); }
+    after = L[L.length - 1].user.id; if (L.length < 1000) break;
+  }
+  memCache = { t: Date.now(), data: out }; return out;
+}
+module.exports = { handle, stats, releases, memberCheck, pipeAsset, gateReady, DAYS, betaMembers, teamReady: () => TEAM.length > 0 };

@@ -119,6 +119,7 @@ const calendar = require('./calendar');   // /api/cal/*: iCloud calendar via Cal
 calendar.init({ key: RKEY ? RKEY.toString('hex') : '' });
 const aeraOnline = require('./aera-online');   // AERA game: Discord sign-in, ranked, multiplayer rooms (see aera-online.js)
 const beta = require('./beta');      // /beta: Discord sign-in + private beta downloads (see beta.js)   // /admin/studio: changelogs + program downloads (writes to GitHub)
+beta.onSeen = (id, name) => aeraOnline.seen(id, name, 'web');   // /beta sign-ins count as activity (admin: /admin/aktiv)
 
 const api = {
   async folders(s) {
@@ -411,9 +412,10 @@ const SERVER = http.createServer(async (req, res) => {
     // aerastudios.de is the main address (dev-dsue.de forwards there, see above)
     if (req.method === 'GET' || req.method === 'HEAD') {
       if (p === '/admin') { res.writeHead(301, { Location: '/admin/' }); return res.end(); }
-      if (p === '/admin/' || /^\/admin\/(app\.js|views\.js|style\.css|studio\.js|studio\.css|downloads\.js|cal\.js|sw\.js|manifest\.webmanifest)$/.test(p)) return serveFile(res, path.join(ADMIN, p === '/admin/' ? 'index.html' : p.slice(7)), 'no-cache', CSP);
+      if (p === '/admin/' || /^\/admin\/(app\.js|views\.js|style\.css|studio\.js|studio\.css|downloads\.js|aktiv\.js|cal\.js|sw\.js|manifest\.webmanifest)$/.test(p)) return serveFile(res, path.join(ADMIN, p === '/admin/' ? 'index.html' : p.slice(7)), 'no-cache', CSP);
       if (p === '/admin/studio' || p === '/admin/studio/') return serveFile(res, path.join(ADMIN, 'studio.html'), 'no-cache', CSP);
       if (p === '/admin/downloads' || p === '/admin/downloads/') return serveFile(res, path.join(ADMIN, 'downloads.html'), 'no-cache', CSP);
+      if (p === '/admin/aktiv' || p === '/admin/aktiv/') return serveFile(res, path.join(ADMIN, 'aktiv.html'), 'no-cache', CSP);
       // data for the public pages, kept in memory so changes from the studio show at once
       if (p === '/api/aera-changelog/status') return send(res, 200, aeraSync.state);
       if (p === '/aera-changelog-data.js') return send(res, 200, studio.js.aera(), TYPES.js, { 'Cache-Control': 'no-cache', 'Content-Security-Policy': SITE_CSP, 'X-Robots-Tag': 'all' });
@@ -512,7 +514,11 @@ const SERVER = http.createServer(async (req, res) => {
     if (!s) return send(res, 401, { error: 'Nicht angemeldet' });
     s.last = Date.now();
 
-    if (p === '/api/aera-live/admin') return send(res, 200, aeraOnline.liveAdmin());   // live map: everybody online + activity per player (admin login only)
+    if (p === '/api/aera-live/admin') return send(res, 200, aeraOnline.liveAdmin());
+    if (p === '/api/beta/activity') {   // /admin/aktiv: beta testers (Discord role) and when they last played / opened the game
+      try { const m = await beta.betaMembers(u.searchParams.get('fresh') === '1'); return send(res, 200, Object.assign({ ok: true }, aeraOnline.betaActivity(m))); }
+      catch (e) { return send(res, e.status || 500, { error: e.message, code: e.code || '' }); }
+    }   // live map: everybody online + activity per player (admin login only)
     if (p === '/api/dashboard') {
       const [fl, bl, dl, dc, cl] = await Promise.allSettled([api.folders(s), api.betaList(s), beta.stats(), discordStats(), calendar.upcoming(s.user, 5)]);
       const val = r => r.status === 'fulfilled' ? r.value : null;

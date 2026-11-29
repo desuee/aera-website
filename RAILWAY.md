@@ -59,6 +59,13 @@ Im Fenster „Neue E-Mail“ unten: **Vorlage …** fügt eine Vorlage ein (`[Na
 das Zahnrad öffnet „Signatur & Vorlagen“. Mit `GITHUB_TOKEN` wird beides als `data/mail.json` dauerhaft gespeichert,
 sonst nur im Browser.
 
+## Beta-Aktivität (/admin/aktiv): wer von den Beta-Testern inaktiv ist
+Liste aller Mitglieder mit einer Rolle aus `BETA_ROLE_IDS` und wann sie zuletzt gespielt, das Spiel geöffnet oder sich auf /beta
+angemeldet haben (Team-Rollen aus `TEAM_ROLE_IDS` sind markiert). CSV-Export für die Aufräum-Liste – Rollen werden nicht automatisch entfernt.
+- Variable `DISCORD_BOT_TOKEN` = Token des AERA-Bots (Discord Developer Portal → Bot → Reset Token). Selbst in Railway eintragen, nirgends sonst teilen.
+- Im Developer Portal beim Bot **Server Members Intent** einschalten, sonst verweigert Discord die Mitgliederliste.
+- Der Bot muss auf dem AERA-Server sein (ist er schon).
+
 ## AERA Online (Ranked, Multiplayer, Login mit Discord im Spiel)
 Läuft im selben Server (`aera-online.js`) und nutzt dieselbe Discord-App wie der Beta-Bereich.
 1. Discord Developer Portal → deine App → **OAuth2 → Redirects** → zusätzlich eintragen:

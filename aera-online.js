@@ -48,6 +48,7 @@ let DB = { users: {}, runs: {} };
 const FILE = DATA_DIR ? path.join(DATA_DIR, 'aera-online.json') : '';
 if (FILE) { try { DB = Object.assign(DB, JSON.parse(fs.readFileSync(FILE, 'utf8'))); } catch (e) { if (e.code !== 'ENOENT') console.warn('aera-online: cannot read', FILE, e.message); } }
 else console.warn('AERA online: AERA_DATA_DIR is not set – ranked data is kept in memory only (lost on restart).');
+if (!DB.seenSince) DB.seenSince = Date.now();
 let dirty = false;
 setInterval(() => { if (!dirty || !FILE) return; dirty = false; try { fs.mkdirSync(DATA_DIR, { recursive: true }); fs.writeFileSync(FILE + '.tmp', JSON.stringify(DB)); fs.renameSync(FILE + '.tmp', FILE); } catch (e) { console.warn('aera-online save', e.message); dirty = true; } }, 5000).unref();
 const save = () => { dirty = true; };
@@ -377,6 +378,25 @@ function livePub() {
   return { t: Date.now(), players: players.size, sessions, solo: st.filter(x => x.kind === 'solo').length, mp: st.filter(x => x.kind !== 'solo').length,
     rooms: [...ROOMS.values()].filter(r => r.state === 'run').length, stations: st };
 }
+// beta activity (admin): when somebody last opened the game (access / update check) or signed in on /beta
+function seen(id, name, kind, ver) {
+  if (!id) return; const S = DB.seen || (DB.seen = {}); const e = S[id] || (S[id] = { name: String(name || '') });
+  const now = Date.now(); if (name) e.name = String(name).slice(0, 64);
+  if (kind === 'game') { e.game = now; if (/^\d+\.\d+/.test(ver || '')) e.ver = String(ver).slice(0, 16); } else e.web = now;
+  save();
+}
+// Beta role members (from Discord) joined with what the game knows: played (live pings), opened, signed in on /beta
+function betaActivity(members) {
+  const now = Date.now(), A = DB.act || {}, S = DB.seen || {}, day = t => t ? Math.floor((now - t) / 864e5) : null;
+  let since = null; for (const a of Object.values(A)) if (a.first && (!since || a.first < since)) since = a.first;
+  const list = members.map(m => { const a = A[m.id] || {}, s = S[m.id] || {};
+    const lastAny = Math.max(a.last || 0, s.game || 0, s.web || 0) || null;
+    return { id: m.id, name: m.name, user: m.user, avatar: m.avatar, team: !!m.team, joined: m.joined || null,
+      played: a.last || null, playedDays: day(a.last), min: Math.round(a.min || 0), shifts: a.shifts || 0, mp: a.mp || 0,
+      opened: s.game || null, openedDays: day(s.game), web: s.web || null, ver: a.ver || s.ver || '', lastAny, lastDays: day(lastAny), online: LIVE.has(m.id) };
+  }).sort((x, y) => (x.lastAny || 0) - (y.lastAny || 0) || String(x.name).localeCompare(String(y.name)));
+  return { since, seenSince: DB.seenSince || null, list };
+}
 function liveAdmin() {
   liveClean(); const now = Date.now();
   const online = [...LIVE.values()].map(x => ({ id: x.id, name: x.name, apt: x.apt, mode: x.mode, pos: x.pos, cs: x.cs, room: x.room, ver: x.ver, share: x.share, since: x.since, last: x.last }));
@@ -520,6 +540,7 @@ async function handle(req, res, u, p, send, readJson) {
   if (p === '/api/aera/access' || p === '/api/aera/update' || p.startsWith('/api/aera/update/file/')) {
     const g = gateCheck(req);
     if (!g.ok) { J(g.code, { error: g.error, reason: g.reason }); return true; }
+    if (p === '/api/aera/access' || p === '/api/aera/update') seen(g.me.id, g.me.name, 'game', String(u.searchParams.get('v') || ''));
     if (p === '/api/aera/access') { J(200, { ok: true, name: g.me.name, gate: GATE, stt: sttOn(), sttTeam: sttTeam(g.me), nlu: nluOn() }); return true; }
     if (p === '/api/aera/update') {
       try { J(200, HOLD.length && !HOLD.includes(String(g.me.id)) ? { update: false, held: true } : await updateInfo(String(u.searchParams.get('v') || ''))); } catch (e) { J(e.status || 500, { error: e.message }); }
@@ -717,4 +738,4 @@ function attach(server) {
   console.log('AERA multiplayer ready on /aera/ws');
 }
 
-module.exports = { handle, attach, liveAdmin, perf, rankOf, check, makeToken, readToken, sttStats: () => STT_STATS, nluStats: () => NLU_STATS };
+module.exports = { handle, attach, liveAdmin, seen, betaActivity, perf, rankOf, check, makeToken, readToken, sttStats: () => STT_STATS, nluStats: () => NLU_STATS };

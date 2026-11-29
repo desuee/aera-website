@@ -1,0 +1,68 @@
+// /admin/aktiv – who of the beta testers (Discord role) still plays AERA. Data: /api/beta/activity (admin login only).
+(function () {
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const dt = t => t ? new Date(t).toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: '2-digit' }) : '–';
+  const ago = d => d == null ? '–' : d === 0 ? 'heute' : d === 1 ? 'gestern' : `vor ${d} T.`;
+  let D = null, filter = 'all', sort = { k: 'lastAny', dir: 1 };
+  const lim = () => +$('lim').value || 14;
+  // never = nothing at all since tracking started; old = last activity older than the limit; ok = active
+  const status = r => r.lastAny == null ? 'never' : r.lastDays >= lim() ? 'old' : 'ok';
+  const ST = { never: 'nie aktiv', old: 'inaktiv', ok: 'aktiv' };
+
+  function rows() {
+    const q = $('q').value.trim().toLowerCase(), noTeam = $('team').checked;
+    let L = D.list.filter(r => !(noTeam && r.team) && (!q || (r.name + ' ' + r.user).toLowerCase().includes(q)));
+    if (filter === 'never') L = L.filter(r => status(r) === 'never');
+    else if (filter === 'old') L = L.filter(r => status(r) === 'old');
+    else if (filter === 'out') L = L.filter(r => status(r) !== 'ok' && !r.team);
+    else if (filter === 'ok') L = L.filter(r => status(r) === 'ok');
+    const k = sort.k, v = r => k === 'st' ? ['never', 'old', 'ok'].indexOf(status(r)) : k === 'name' ? String(r.name).toLowerCase() : k === 'ver' ? r.ver : (r[k] == null ? -1 : r[k]);
+    return L.slice().sort((a, b) => { const x = v(a), y = v(b); return (x < y ? -1 : x > y ? 1 : 0) * sort.dir; });
+  }
+  function render() {
+    if (!D) return;
+    const all = D.list, n = s => all.filter(r => status(r) === s).length, out = all.filter(r => status(r) !== 'ok' && !r.team).length;
+    const card = (k, label, val, cls) => `<button class="card ${cls || ''} ${filter === k ? 'on' : ''}" data-f="${k}">${label}<b>${val}</b></button>`;
+    $('cards').innerHTML = card('all', 'Beta-Tester', all.length) + card('ok', `Aktiv (< ${lim()} Tage)`, n('ok'), 'grn') + card('old', `Inaktiv (≥ ${lim()} Tage)`, n('old'), 'amb')
+      + card('never', 'Nie aktiv', n('never'), 'red') + card('out', 'Rauswurf-Kandidaten', out, 'red');
+    const L = rows();
+    $('t').querySelector('tbody').innerHTML = L.map(r => { const s = status(r);
+      return `<tr><td class="nm">${r.avatar ? `<img src="${esc(r.avatar)}" alt="">` : '<i></i>'}<span><b>${esc(r.name)}</b>${r.online ? ' ●' : ''} <span class="u">@${esc(r.user)}</span>${r.team ? ' <span class="tag">TEAM</span>' : ''}</span></td>`
+        + `<td><span class="st ${s}">${ST[s]}</span></td><td class="n">${ago(r.lastDays)}</td><td class="n">${r.played ? dt(r.played) : '–'}</td><td class="n">${r.opened ? dt(r.opened) : '–'}</td>`
+        + `<td class="n">${r.min}</td><td class="n">${r.shifts}</td><td class="n">${r.mp}</td><td>${esc(r.ver || '–')}</td><td class="n">${dt(r.joined)}</td></tr>`; }).join('')
+      || '<tr><td colspan="10" style="opacity:.6">Niemand in dieser Auswahl.</td></tr>';
+    $('t').querySelectorAll('th').forEach(th => th.textContent = th.textContent.replace(/ [▲▼]$/, '') + (th.dataset.s === sort.k ? (sort.dir > 0 ? ' ▲' : ' ▼') : ''));
+  }
+  async function load(fresh) {
+    $('sub').textContent = 'Lade die Beta-Rolle von Discord …';
+    try {
+      const r = await fetch('/api/beta/activity' + (fresh ? '?fresh=1' : ''), { credentials: 'same-origin', cache: 'no-store' });
+      if (r.status === 401) { location.href = '/admin/'; return; }
+      const j = await r.json();
+      if (!r.ok) { $('sub').innerHTML = `<span class="err">${esc(j.error || 'Fehler')}</span>` + (j.code === 'nobot' ? '<br>Railway → Variables → <b>DISCORD_BOT_TOKEN</b> anlegen (Token deines AERA-Bots, selbst eintragen).' : j.code === 'intent' ? '<br>Discord Developer Portal → deine Bot-App → Bot → <b>Server Members Intent</b> einschalten.' : ''); return; }
+      D = j;
+      const since = Math.min(...[j.since, j.seenSince].filter(Boolean));
+      $('sub').innerHTML = `${j.list.length} Tester mit der Beta-Rolle. Aktiv heißt: gespielt, das Spiel geöffnet oder auf /beta angemeldet.`;
+      $('note').innerHTML = `Daten gibt es erst seit <b>${dt(isFinite(since) ? since : null)}</b>: „Nie aktiv“ heißt „seitdem nichts“. Vor dem Rauswerfen lieber 1–2 Wochen sammeln lassen. ` +
+        'Gespielt wird nur gezählt, wenn der Tester im Spiel mit Discord angemeldet ist. Die Rolle wird hier nicht entfernt – das machst du in Discord.';
+      render();
+    } catch (e) { $('sub').innerHTML = `<span class="err">Laden fehlgeschlagen: ${esc(e.message)}</span>`; }
+  }
+  function csv() {
+    const L = rows(), q = v => `"${String(v == null ? '' : v).replace(/"/g, '""')}"`;
+    const head = ['Discord-ID', 'Name', 'Discord-Name', 'Team', 'Status', 'Tage seit aktiv', 'Zuletzt gespielt', 'Spiel geöffnet', 'Minuten', 'Schichten', 'MP', 'Version', 'Auf Discord seit'];
+    const body = L.map(r => [r.id, r.name, r.user, r.team ? 'ja' : '', ST[status(r)], r.lastDays == null ? '' : r.lastDays, r.played ? dt(r.played) : '', r.opened ? dt(r.opened) : '', r.min, r.shifts, r.mp, r.ver, dt(r.joined)].map(q).join(';'));
+    const b = new Blob(['﻿' + [head.map(q).join(';'), ...body].join('\r\n')], { type: 'text/csv;charset=utf-8' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = `aera-beta-aktivitaet-${filter}-${new Date().toISOString().slice(0, 10)}.csv`; document.body.appendChild(a); a.click(); a.remove();
+  }
+  document.addEventListener('click', e => {
+    const c = e.target.closest('[data-f]'); if (c) { filter = c.dataset.f; render(); return; }
+    const th = e.target.closest('th[data-s]'); if (th) { sort = { k: th.dataset.s, dir: sort.k === th.dataset.s ? -sort.dir : (['name', 'st', 'ver'].includes(th.dataset.s) ? 1 : -1) }; if (th.dataset.s === 'lastAny' && sort.k === 'lastAny') { /* toggled above */ } render(); }
+  });
+  $('q').addEventListener('input', render); $('team').addEventListener('change', render); $('lim').addEventListener('change', render);
+  $('reload').addEventListener('click', () => load(true)); $('csv').addEventListener('click', () => { if (D) csv(); });
+  $('copy').addEventListener('click', async () => { if (!D) return; const t = rows().map(r => '@' + r.user).join('\n'); try { await navigator.clipboard.writeText(t); $('copy').textContent = `${rows().length} kopiert ✓`; setTimeout(() => $('copy').textContent = 'Namen kopieren', 1800); } catch { } });
+  try { $('team').checked = true; } catch { }
+  load(false);
+})();
