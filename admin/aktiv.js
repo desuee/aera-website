@@ -30,8 +30,8 @@
     $('t').querySelector('tbody').innerHTML = L.map(r => { const s = status(r);
       return `<tr><td class="nm">${r.avatar ? `<img src="${esc(r.avatar)}" alt="">` : '<i></i>'}<span><b>${esc(r.name)}</b>${r.online ? ' ●' : ''} <span class="u">@${esc(r.user)}</span>${r.team ? ' <span class="tag">TEAM</span>' : ''}</span></td>`
         + `<td><span class="st ${s}">${ST[s]}</span></td><td class="n">${ago(r.lastDays)}</td><td class="n">${r.played ? dt(r.played) : '–'}</td><td class="n">${r.opened ? dt(r.opened) : '–'}</td>`
-        + `<td class="n">${r.min}</td><td class="n">${r.shifts}</td><td class="n">${r.mp}</td><td>${esc(r.ver || '–')}</td><td class="n">${dt(r.joined)}</td></tr>`; }).join('')
-      || '<tr><td colspan="10" style="opacity:.6">Niemand in dieser Auswahl.</td></tr>';
+        + `<td class="n">${r.min}</td><td class="n">${r.shifts}</td><td class="n">${r.mp}</td><td class="n">${r.ranked || 0}</td><td>${esc(r.ver || '–')}</td><td class="n">${dt(r.joined)}</td></tr>`; }).join('')
+      || '<tr><td colspan="11" style="opacity:.6">Niemand in dieser Auswahl.</td></tr>';
     $('t').querySelectorAll('th').forEach(th => th.textContent = th.textContent.replace(/ [▲▼]$/, '') + (th.dataset.s === sort.k ? (sort.dir > 0 ? ' ▲' : ' ▼') : ''));
   }
   async function load(fresh) {
@@ -44,15 +44,15 @@
       D = j;
       const since = Math.min(...[j.since, j.seenSince].filter(Boolean));
       $('sub').innerHTML = `${j.list.length} Tester mit der Beta-Rolle. Aktiv heißt: gespielt, das Spiel geöffnet oder auf /beta angemeldet.`;
-      $('note').innerHTML = `Daten gibt es erst seit <b>${dt(isFinite(since) ? since : null)}</b>: „Nie aktiv“ heißt „seitdem nichts“. Vor dem Rauswerfen lieber 1–2 Wochen sammeln lassen. ` +
-        'Gespielt wird nur gezählt, wenn der Tester im Spiel mit Discord angemeldet ist. Die Rolle wird hier nicht entfernt – das machst du in Discord.';
+      $('note').innerHTML = `Rückblick: Schichten seit <b>${dt(j.since)}</b> (Live-Karte, ab Spielversion 0.16.44 und nur mit Discord-Login im Spiel), Ranked seit <b>${dt(j.rankedSince)}</b>, „Spiel geöffnet“ und /beta-Login seit <b>${dt(j.seenSince)}</b>. ` +
+        'Was davor war, wurde nirgends gespeichert. „Nie aktiv“ heißt also: in diesem Zeitraum nichts. Die Rolle wird hier nicht entfernt.';
       render();
     } catch (e) { $('sub').innerHTML = `<span class="err">Laden fehlgeschlagen: ${esc(e.message)}</span>`; }
   }
   function csv() {
     const L = rows(), q = v => `"${String(v == null ? '' : v).replace(/"/g, '""')}"`;
-    const head = ['Discord-ID', 'Name', 'Discord-Name', 'Team', 'Status', 'Tage seit aktiv', 'Zuletzt gespielt', 'Spiel geöffnet', 'Minuten', 'Schichten', 'MP', 'Version', 'Auf Discord seit'];
-    const body = L.map(r => [r.id, r.name, r.user, r.team ? 'ja' : '', ST[status(r)], r.lastDays == null ? '' : r.lastDays, r.played ? dt(r.played) : '', r.opened ? dt(r.opened) : '', r.min, r.shifts, r.mp, r.ver, dt(r.joined)].map(q).join(';'));
+    const head = ['Discord-ID', 'Name', 'Discord-Name', 'Team', 'Status', 'Tage seit aktiv', 'Zuletzt gespielt', 'Spiel geöffnet', 'Minuten', 'Schichten', 'MP', 'Ranked', 'Version', 'Auf Discord seit'];
+    const body = L.map(r => [r.id, r.name, r.user, r.team ? 'ja' : '', ST[status(r)], r.lastDays == null ? '' : r.lastDays, r.played ? dt(r.played) : '', r.opened ? dt(r.opened) : '', r.min, r.shifts, r.mp, r.ranked || 0, r.ver, dt(r.joined)].map(q).join(';'));
     const b = new Blob(['﻿' + [head.map(q).join(';'), ...body].join('\r\n')], { type: 'text/csv;charset=utf-8' });
     const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = `aera-beta-aktivitaet-${filter}-${new Date().toISOString().slice(0, 10)}.csv`; document.body.appendChild(a); a.click(); a.remove();
   }

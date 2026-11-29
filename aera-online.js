@@ -389,13 +389,16 @@ function seen(id, name, kind, ver) {
 function betaActivity(members) {
   const now = Date.now(), A = DB.act || {}, S = DB.seen || {}, day = t => t ? Math.floor((now - t) / 864e5) : null;
   let since = null; for (const a of Object.values(A)) if (a.first && (!since || a.first < since)) since = a.first;
-  const list = members.map(m => { const a = A[m.id] || {}, s = S[m.id] || {};
-    const lastAny = Math.max(a.last || 0, s.game || 0, s.web || 0) || null;
+  const list = members.map(m => { const a = A[m.id] || {}, s = S[m.id] || {}, U = (DB.users || {})[m.id];
+    // ranked shifts are stored since ranked exists (older than the live pings): count them too
+    let rk = 0, rkLast = 0; if (U && U.q) for (const q of Object.values(U.q)) { rk += q.n || 0; for (const h of q.hist || []) { const t = Date.parse(h.d); if (t > rkLast) rkLast = t; } }
+    const lastAny = Math.max(a.last || 0, s.game || 0, s.web || 0, rkLast) || null;
     return { id: m.id, name: m.name, user: m.user, avatar: m.avatar, team: !!m.team, joined: m.joined || null,
       played: a.last || null, playedDays: day(a.last), min: Math.round(a.min || 0), shifts: a.shifts || 0, mp: a.mp || 0,
-      opened: s.game || null, openedDays: day(s.game), web: s.web || null, ver: a.ver || s.ver || '', lastAny, lastDays: day(lastAny), online: LIVE.has(m.id) };
+      opened: s.game || null, openedDays: day(s.game), ranked: rk, rankedLast: rkLast || null, web: s.web || null, ver: a.ver || s.ver || '', lastAny, lastDays: day(lastAny), online: LIVE.has(m.id) };
   }).sort((x, y) => (x.lastAny || 0) - (y.lastAny || 0) || String(x.name).localeCompare(String(y.name)));
-  return { since, seenSince: DB.seenSince || null, list };
+  let rkSince = null; for (const U of Object.values(DB.users || {})) for (const q of Object.values(U.q || {})) for (const h of q.hist || []) { const t = Date.parse(h.d); if (t && (!rkSince || t < rkSince)) rkSince = t; }
+  return { since, seenSince: DB.seenSince || null, rankedSince: rkSince, list };
 }
 function liveAdmin() {
   liveClean(); const now = Date.now();
