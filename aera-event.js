@@ -105,7 +105,8 @@
     if(!ev)h.push(`<button class="btn b" id="mSave">${T('Event anlegen','Create event')}</button>`);
     if(ev){h.push(`<button class="btn b" id="mSave">${T('Roster speichern','Save roster')}</button>`);
       if(state==='live')h.push(`<button class="btn r" id="mStop">${T('Event stoppen','Stop event')}</button>`);
-      else h.push(`<button class="btn y" id="mStart">${T('Event starten','Start event')}</button>`);}
+      else h.push(`<button class="btn y" id="mStart">${T('Event starten','Start event')}</button>`);
+      h.push(`<button class="btn gh" id="mNew">${T('Neues Event','New event')}</button>`);}
     h.push(ADMIN?`<span style="flex:1"></span><a class="btn gh" href="/aera/event" target="_blank" rel="noopener">${T('Anmeldeseite \u2197','Sign-up page \u2197')}</a></div>`:`<span style="flex:1"></span><button class="btn gh" id="mOut">${T('Abmelden','Sign out')}</button></div>`);
 
     // event meta
@@ -157,6 +158,10 @@
   function wire(){
     const g=id=>document.getElementById(id);
     if(g('mReload'))g('mReload').onclick=()=>manager();
+    if(g('mNew'))g('mNew').onclick=async()=>{
+      if(!confirm(T('Neues Event anlegen?\n\nDas aktuelle Event wird komplett gelöscht: alle Gruppen, alle Anmeldungen und die Event-Lobbys. Danach legst du das neue Event an und die Anmeldung auf der Website startet frisch.',
+                    'Create a new event?\n\nThe current event is deleted completely: all groups, all sign-ups and the event lobbies. Then you create the new event and sign-ups on the website start fresh.')))return;
+      clearTimeout(AS);await api(EV+'/roster',{method:'POST',body:JSON.stringify({clear:true})});M={ev:null,groups:[],signups:[],status:null,drag:null};manager();};
     if(g('mApt'))g('mApt').onchange=()=>{readMeta();renderManager();};
     if(g('mOut'))g('mOut').onclick=()=>{setTok('');boot();};
     if(g('mAddG'))g('mAddG').onclick=()=>{readMeta();const n=(M.groups.reduce((a,x)=>Math.max(a,x.n),0)||0)+1;M.groups.push({n,lang:'',members:[]});renderManager();autosave();};
