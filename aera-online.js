@@ -275,10 +275,26 @@ function evClean(b, old) {
   });
   const ev = { id: String(b.id || 'event').slice(0, 40), name: String(b.name || 'AERA Event').slice(0, 80), apt: 'EDDF', start: +b.start || 0, meet: +b.meet || 0, end: +b.end || 0,
     split: b.split !== false, lvl: Math.max(0, Math.min(3, b.lvl == null ? 1 : +b.lvl)), len: Math.max(30, Math.min(180, +b.len || 120)),
-    state: old && old.id === String(b.id || 'event') ? old.state : 'scheduled', t0: old && old.id === String(b.id || 'event') ? old.t0 : null, seed: old && old.id === String(b.id || 'event') ? old.seed : null, groups };
+    state: old && old.id === String(b.id || 'event') ? old.state : 'scheduled', t0: old && old.id === String(b.id || 'event') ? old.t0 : null, seed: old && old.id === String(b.id || 'event') ? old.seed : null, groups,
+    signups: (old && old.id === String(b.id || 'event') && old.signups) || {}, signupOpen: b.signupOpen !== false };
   for (const g of ev.groups) if (!g.code) g.code = evCode(g.n);
   return ev;
 }
+// 0.17.6: sign-ups live on the website. A player picks the positions he can work and who he'd like to be grouped with;
+// the event manager then builds the roster by hand (drag & drop on /aera/event), with full control over who goes where.
+function evSignup(ev, me, b) {
+  if (!ev) return { error: 'no event' };
+  if (ev.signupOpen === false) return { error: 'closed' };
+  const pos = (Array.isArray(b.pos) ? b.pos : []).filter(x => EV_POS.includes(x)).slice(0, 8);
+  if (!pos.length) return { error: 'no position' };
+  const mates = (Array.isArray(b.mates) ? b.mates : []).map(x => String(x).replace(/[^\w-]/g, '').slice(0, 32)).filter(x => x && x !== String(me.id)).slice(0, 5);
+  (ev.signups || (ev.signups = {}))[String(me.id)] = { id: String(me.id), name: me.name, avatar: me.avatar || '', pos, mates, lang: String(b.lang || '').slice(0, 8), note: String(b.note || '').slice(0, 200), t: Date.now() };
+  save(); evBroadcast(); return { ok: true };
+}
+const evSignupPub = ev => Object.values((ev && ev.signups) || {}).map(s => {
+  const g = ev.groups.find(x => x.members.some(m => String(m.id) === String(s.id)));
+  return { id: s.id, name: s.name, avatar: s.avatar, pos: s.pos, mates: s.mates, lang: s.lang, note: s.note, t: s.t, group: g ? g.n : null };
+}).sort((a, b) => a.t - b.t);
 function evRooms() {   // one room per group; rooms of groups that are gone are closed
   const ev = DB.event; const codes = new Set(ev ? ev.groups.map(g => g.code) : []);
   for (const [c, r] of ROOMS) if (r.event && !codes.has(c)) { bcast(r, { t: 'closed', why: 'event' }); for (const m of r.members.values()) m.ws.room = null; ROOMS.delete(c); }
@@ -472,7 +488,7 @@ async function handle(req, res, u, p, send, readJson) {
     const ret = String(u.searchParams.get('ret') || '');
     const cookies = [`aera_ostate=${state}; HttpOnly; SameSite=Lax; Max-Age=600; Path=/aera/auth${secure(req)}`];
     // 0.17.5: sign-in on the website (replay page): back to /aera/replay with the token
-    cookies.push(u.searchParams.get('web') === 'replay' ? `aera_oweb=replay; HttpOnly; SameSite=Lax; Max-Age=600; Path=/aera/auth${secure(req)}` : `aera_oweb=; Max-Age=0; Path=/aera/auth`);
+    cookies.push(['replay', 'event'].includes(u.searchParams.get('web')) ? `aera_oweb=${u.searchParams.get('web')}; HttpOnly; SameSite=Lax; Max-Age=600; Path=/aera/auth${secure(req)}` : `aera_oweb=; Max-Age=0; Path=/aera/auth`);
     cookies.push(RET_OK(ret) ? `aera_oret=${encodeURIComponent(ret)}; HttpOnly; SameSite=Lax; Max-Age=600; Path=/aera/auth${secure(req)}` : `aera_oret=; Max-Age=0; Path=/aera/auth`);
     res.writeHead(302, { Location: 'https://discord.com/oauth2/authorize?' + q, 'Set-Cookie': cookies, 'Cache-Control': 'no-store' });
     res.end(); return true;
@@ -497,8 +513,8 @@ async function handle(req, res, u, p, send, readJson) {
     } catch (e) { console.warn('aera callback', e.message); return fail('discord'); }
   }
   if (p === '/aera/auth/done') {
-    if (cookie(req, 'aera_oweb') === 'replay') { const nonce = crypto.randomBytes(12).toString('base64');
-      send(res, 200, page('AERA', `<p id="m">Signed in …</p><script nonce="${nonce}">(function(){var h=location.hash.slice(1);location.replace('/aera/replay'+(/^t=/.test(h)?'#login='+h.slice(2):'#e=1'));})();</script>`), 'text/html; charset=utf-8',
+    if (['replay', 'event'].includes(cookie(req, 'aera_oweb'))) { const nonce = crypto.randomBytes(12).toString('base64'); const slug = cookie(req, 'aera_oweb');
+      send(res, 200, page('AERA', `<p id="m">Signed in …</p><script nonce="${nonce}">(function(){var h=location.hash.slice(1);location.replace('/aera/${slug}'+(/^t=/.test(h)?'#login='+h.slice(2):'#e=1'));})();</script>`), 'text/html; charset=utf-8',
         { 'Set-Cookie': 'aera_oweb=; Max-Age=0; Path=/aera/auth', 'Content-Security-Policy': `default-src 'none'; style-src 'unsafe-inline'; script-src 'nonce-${nonce}'; base-uri 'none'; frame-ancestors 'none'` }); return true; }
     let ret = ''; try { ret = decodeURIComponent(cookie(req, 'aera_oret') || ''); } catch (_) { ret = ''; }
     if (!RET_OK(ret)) ret = '';
@@ -593,7 +609,14 @@ async function handle(req, res, u, p, send, readJson) {
     const L = (DB.replays && DB.replays[me.id]) || []; const i = L.findIndex(x => x.id === m[1]); if (i < 0) { J(404, { error: 'not found' }); return true; }
     if (m[2] === 'share') { const b = await readJson(req).catch(() => ({})); L[i].share = !!(b && b.on); save(); J(200, { share: L[i].share }); return true; }
     try { fs.unlinkSync(rpFile(m[1])); } catch (_) {} L.splice(i, 1); save(); J(200, { ok: true }); return true; } }
-  if (p === '/api/aera/event/me') { const ev = DB.event; J(200, { event: evPub(ev), mine: evMine(ev, me.id), admin: isAdmin(me) }); return true; }
+  if (p === '/api/aera/event/me') { const ev = DB.event; J(200, { event: evPub(ev), mine: evMine(ev, me.id), admin: isAdmin(me), signup: ev && ev.signups && ev.signups[String(me.id)] || null, signupOpen: !!(ev && ev.signupOpen !== false) }); return true; }
+  if (p === '/api/aera/event/signup' && req.method === 'POST') { const b = await readJson(req); const r = evSignup(DB.event, me, b); J(r.error ? 409 : 200, r); return true; }
+  if (p === '/api/aera/event/signup' && req.method === 'DELETE') { const ev = DB.event; if (ev && ev.signups) { delete ev.signups[String(me.id)]; save(); evBroadcast(); } J(200, { ok: true }); return true; }
+  // event manager: full roster control on the website (drag & drop). Admins only.
+  if (p === '/api/aera/event/roster' && req.method === 'GET') { if (!isAdmin(me)) { J(403, { error: 'no access' }); return true; }
+    const ev = DB.event; J(200, { event: ev ? Object.assign(evPub(ev), { split: ev.split, signupOpen: ev.signupOpen !== false }) : null, status: evStatus(), signups: evSignupPub(ev) }); return true; }
+  if (p === '/api/aera/event/roster' && req.method === 'POST') { if (!isAdmin(me)) { J(403, { error: 'no access' }); return true; }
+    const b = await readJson(req); DB.event = b && b.clear ? null : evClean(b || {}, DB.event); save(); evRooms(); evBroadcast(); J(200, Object.assign({ ok: true }, evStatus())); return true; }
   if (p === '/api/aera/event/start' && req.method === 'POST') { if (!isAdmin(me)) { J(403, { error: 'no access' }); return true; } const b = await readJson(req); const r = evStart(b && b.delay); J(r.error ? 409 : 200, r); return true; }
   if (p === '/api/aera/event/stop' && req.method === 'POST') { if (!isAdmin(me)) { J(403, { error: 'no access' }); return true; } if (DB.event) { DB.event.state = 'scheduled'; DB.event.t0 = null; DB.event.seed = null; save(); for (const r of ROOMS.values()) if (r.event) { r.state = 'lobby'; bcast(r, roomInfo(r)); } evBroadcast(); } J(200, { ok: true }); return true; }
   if (p === '/api/aera/event/status') { if (!isAdmin(me)) { J(403, { error: 'no access' }); return true; } J(200, evStatus()); return true; }
