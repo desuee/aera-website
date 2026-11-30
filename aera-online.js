@@ -341,6 +341,38 @@ const LIVE = new Map();   // user id -> { id, name, avatar, apt, mode, pos, cs, 
 const LIVE_TTL = 90 * 1000;
 const POS_OK = ['DEL', 'GND', 'TWR', 'APP', 'ARR', 'DEP', 'CTR', 'RHN'];
 const PLAY_APT = ['EDDK', 'EDDF', 'EDDL', 'EGLL', 'LFLL'];   // airports you can play in AERA
+// 0.17.6: online (multiplayer, events, live map, replays) only with official AERA airports – a home-made airport in a modified
+// game stays offline. Add-on airports are added here (or bought ones unlocked per account via AERA_ADDON_*).
+// ---------------- add-ons (paid airports) ----------------
+// Sold in the Ko-fi shop. Ko-fi's webhook (/api/aera/kofi) tells us about every shop order; the add-on is unlocked for the
+// buyer's Discord account – at once when his Ko-fi is linked to Discord, otherwise he claims it on /aera/addons with the
+// transaction ID from his Ko-fi receipt. Unlocked = DB.addons[discord id]; optional Discord role on top.
+//   AERA_ADDONS              LKPR:<ko-fi item code>:<discord role id>:Prague,LOWW:… (role and name optional)
+//   KOFI_VERIFICATION_TOKEN  from Ko-fi → Settings → API → Webhooks → Advanced
+//   AERA_KOFI_URL            link to the Ko-fi shop (shown on /aera/addons)
+const ADDONS = () => (process.env.AERA_ADDONS || '').split(',').map(x => x.trim()).filter(Boolean).map(x => { const [icao, code, role, ...nm] = x.split(':');
+  return { icao: String(icao || '').toUpperCase(), code: String(code || '').toLowerCase(), role: String(role || '').replace(/\D/g, ''), name: nm.join(':') || String(icao || '').toUpperCase() }; }).filter(a => /^[A-Z]{4}$/.test(a.icao));
+const addonsOf = uid => (DB.addons && DB.addons[String(uid)]) || [];
+const addonOwned = (me, apt) => !!me && addonsOf(me.id).includes(String(apt || '').toUpperCase());
+async function addonRole(uid, icao) {
+  const a = ADDONS().find(x => x.icao === icao), bot = process.env.DISCORD_BOT_TOKEN, g = process.env.DISCORD_GUILD_ID;
+  if (!a || !a.role || !bot || !g || !/^\d+$/.test(String(uid))) return;
+  const r = await fetch(`https://discord.com/api/v10/guilds/${g}/members/${uid}/roles/${a.role}`, { method: 'PUT', headers: { Authorization: 'Bot ' + bot, 'X-Audit-Log-Reason': 'AERA add-on ' + icao }, signal: AbortSignal.timeout(10000) });
+  if (!r.ok && r.status !== 204) console.warn('add-on role', icao, uid, r.status);
+}
+function addonGrant(uid, icao, src) {
+  uid = String(uid); icao = String(icao).toUpperCase(); const A = DB.addons || (DB.addons = {}); const L = A[uid] || (A[uid] = []);
+  const fresh = !L.includes(icao); if (fresh) L.push(icao);
+  const log = DB.addonLog || (DB.addonLog = []); log.unshift({ t: Date.now(), uid, icao, src: String(src || '').slice(0, 80) }); if (log.length > 1000) log.length = 1000;
+  save(); addonRole(uid, icao).catch(e => console.warn('add-on role', e.message)); return fresh;
+}
+// Discord roles of a member (bot token) – people who got the add-on role by hand count as owners too
+async function memberRoles(uid) {
+  const bot = process.env.DISCORD_BOT_TOKEN, g = process.env.DISCORD_GUILD_ID; if (!bot || !g || !/^\d+$/.test(String(uid))) return [];
+  try { const r = await fetch(`https://discord.com/api/v10/guilds/${g}/members/${uid}`, { headers: { Authorization: 'Bot ' + bot }, signal: AbortSignal.timeout(8000) }); if (!r.ok) return []; return (await r.json()).roles || []; } catch (_) { return []; }
+}
+const readForm = req => new Promise((resolve, reject) => { let n = 0; const c = []; req.on('data', d => { n += d.length; if (n > 2e5) { reject(new Error('too large')); req.destroy(); } else c.push(d); }); req.on('end', () => resolve(Buffer.concat(c).toString())); req.on('error', reject); });
+const aptOk = (apt, me) => { apt = String(apt || '').toUpperCase(); if (!apt) return true; if (PLAY_APT.includes(apt)) return true; return addonOwned(me, apt); };
 const CTR_FIR = /^(EDGG|EDUU|EGTT|EDWW|EDMM|EDYY)_[A-Z0-9_]+_CTR$/;   // centre positions (Langen, Rhein, London, Bremen, München, Maastricht)
 const pubId = id => crypto.createHash('sha1').update('aera-live:' + id).digest('hex').slice(0, 10);
 const liveClean = () => { const now = Date.now(); for (const [k, v] of LIVE) if (now - v.last > LIVE_TTL) LIVE.delete(k); };
@@ -351,7 +383,7 @@ function liveBeat(me, b) {
   const apt = /^[A-Z]{4}$/.test(String(b.apt || '')) ? b.apt : null; if (!apt) return;
   const mode = ['twr', 'app', 'ctr'].includes(b.mode) ? b.mode : 'app';
   // only what can really be played in AERA (a custom airport made with the studio, e.g. LKPR, is not shown on the live map)
-  if (mode !== 'ctr' && !PLAY_APT.includes(apt)) { LIVE.delete(id); return; }
+  if (mode !== 'ctr' && !aptOk(apt, me)) { LIVE.delete(id); return; }
   if (mode === 'ctr' && !(Array.isArray(b.cs) && b.cs.some(x => CTR_FIR.test(String(x))))) { LIVE.delete(id); return; }
   const pos = (Array.isArray(b.pos) ? b.pos : []).map(String).filter(x => POS_OK.includes(x)).slice(0, 4);
   const cs = (Array.isArray(b.cs) ? b.cs : []).map(x => String(x).toUpperCase().replace(/[^A-Z0-9_]/g, '').slice(0, 16)).filter(Boolean).slice(0, 4);
@@ -459,6 +491,7 @@ function rpClean(b) {
 }
 function rpSave(me, b) {
   const R = rpClean(b); if (!R) return { error: 'bad replay' };
+  if (R.meta.mode !== 'ctr' && !aptOk(R.meta.apt, me)) return { error: 'airport' };
   const id = crypto.randomBytes(9).toString('base64url'); R.id = id;
   fs.mkdirSync(REPLAY_DIR, { recursive: true }); fs.writeFileSync(rpFile(id), zlib.gzipSync(JSON.stringify(R)));
   const A = DB.replays || (DB.replays = {}); const L = A[me.id] || (A[me.id] = []);
@@ -488,7 +521,7 @@ async function handle(req, res, u, p, send, readJson) {
     const ret = String(u.searchParams.get('ret') || '');
     const cookies = [`aera_ostate=${state}; HttpOnly; SameSite=Lax; Max-Age=600; Path=/aera/auth${secure(req)}`];
     // 0.17.5: sign-in on the website (replay page): back to /aera/replay with the token
-    cookies.push(['replay', 'event'].includes(u.searchParams.get('web')) ? `aera_oweb=${u.searchParams.get('web')}; HttpOnly; SameSite=Lax; Max-Age=600; Path=/aera/auth${secure(req)}` : `aera_oweb=; Max-Age=0; Path=/aera/auth`);
+    cookies.push(['replay', 'event', 'addons'].includes(u.searchParams.get('web')) ? `aera_oweb=${u.searchParams.get('web')}; HttpOnly; SameSite=Lax; Max-Age=600; Path=/aera/auth${secure(req)}` : `aera_oweb=; Max-Age=0; Path=/aera/auth`);
     cookies.push(RET_OK(ret) ? `aera_oret=${encodeURIComponent(ret)}; HttpOnly; SameSite=Lax; Max-Age=600; Path=/aera/auth${secure(req)}` : `aera_oret=; Max-Age=0; Path=/aera/auth`);
     res.writeHead(302, { Location: 'https://discord.com/oauth2/authorize?' + q, 'Set-Cookie': cookies, 'Cache-Control': 'no-store' });
     res.end(); return true;
@@ -513,7 +546,7 @@ async function handle(req, res, u, p, send, readJson) {
     } catch (e) { console.warn('aera callback', e.message); return fail('discord'); }
   }
   if (p === '/aera/auth/done') {
-    if (['replay', 'event'].includes(cookie(req, 'aera_oweb'))) { const nonce = crypto.randomBytes(12).toString('base64'); const slug = cookie(req, 'aera_oweb');
+    if (['replay', 'event', 'addons'].includes(cookie(req, 'aera_oweb'))) { const nonce = crypto.randomBytes(12).toString('base64'); const slug = cookie(req, 'aera_oweb');
       send(res, 200, page('AERA', `<p id="m">Signed in …</p><script nonce="${nonce}">(function(){var h=location.hash.slice(1);location.replace('/aera/${slug}'+(/^t=/.test(h)?'#login='+h.slice(2):'#e=1'));})();</script>`), 'text/html; charset=utf-8',
         { 'Set-Cookie': 'aera_oweb=; Max-Age=0; Path=/aera/auth', 'Content-Security-Policy': `default-src 'none'; style-src 'unsafe-inline'; script-src 'nonce-${nonce}'; base-uri 'none'; frame-ancestors 'none'` }); return true; }
     let ret = ''; try { ret = decodeURIComponent(cookie(req, 'aera_oret') || ''); } catch (_) { ret = ''; }
@@ -584,6 +617,20 @@ async function handle(req, res, u, p, send, readJson) {
       .map((x, i) => ({ place: i + 1, name: x.name, avatar: x.avatar, rating: x.rating, rank: x.rank, code: x.code, lvl: x.lvl, shifts: x.shifts, best: x.best }));
     J(200, { q, name: QUEUES[q], week: week(), list }); return true;
   }
+  if (p === '/api/aera/kofi' && req.method === 'POST') {   // Ko-fi webhook (form field "data" = JSON)
+    let d; try { const raw = await readForm(req); d = JSON.parse(new URLSearchParams(raw).get('data') || raw || '{}'); } catch (_) { J(400, { error: 'bad body' }); return true; }
+    const tok = process.env.KOFI_VERIFICATION_TOKEN || '';
+    if (!tok || String(d.verification_token || '').length !== tok.length || !crypto.timingSafeEqual(Buffer.from(String(d.verification_token)), Buffer.from(tok))) { J(403, { error: 'bad token' }); return true; }
+    const tx = String(d.kofi_transaction_id || '').toLowerCase().slice(0, 64); if (!tx) { J(200, { ok: true }); return true; }
+    const cat = ADDONS(); const items = (Array.isArray(d.shop_items) ? d.shop_items : []).map(x => String(x && x.direct_link_code || '').toLowerCase());
+    const icaos = [...new Set(items.map(c => (cat.find(a => a.code && a.code === c) || {}).icao).filter(Boolean))];
+    const P = DB.purchases || (DB.purchases = {});
+    if (!P[tx]) P[tx] = { t: Date.now(), type: String(d.type || '').slice(0, 20), icaos, email: String(d.email || '').toLowerCase().slice(0, 120), from: String(d.from_name || '').slice(0, 60), amount: String(d.amount || ''), cur: String(d.currency || ''), uid: null };
+    const did = String(d.discord_userid || '').replace(/\D/g, '');   // only when the buyer linked Discord on Ko-fi (not documented by Ko-fi – used when present)
+    if (did && icaos.length && !P[tx].uid) { P[tx].uid = did; for (const ic of icaos) addonGrant(did, ic, 'kofi ' + tx); }
+    save(); console.log('ko-fi', d.type, tx.slice(0, 8), icaos.join(',') || '-', did ? 'auto' : 'claim'); J(200, { ok: true }); return true;
+  }
+  if (p === '/api/aera/addons/catalog') { J(200, { shop: process.env.AERA_KOFI_URL || '', list: ADDONS().map(a => ({ icao: a.icao, name: a.name })) }); return true; }
   if (p.startsWith('/api/aera/event/bot/')) {   // the Discord bot
     if (!keyOk(req)) { J(403, { error: 'bad key' }); return true; }
     if (p === '/api/aera/event/bot/sync' && req.method === 'POST') { const b = await readJson(req); DB.event = b && b.clear ? null : evClean(b || {}, DB.event); save(); evRooms(); J(200, Object.assign({ ok: true }, evStatus())); return true; }
@@ -609,6 +656,29 @@ async function handle(req, res, u, p, send, readJson) {
     const L = (DB.replays && DB.replays[me.id]) || []; const i = L.findIndex(x => x.id === m[1]); if (i < 0) { J(404, { error: 'not found' }); return true; }
     if (m[2] === 'share') { const b = await readJson(req).catch(() => ({})); L[i].share = !!(b && b.on); save(); J(200, { share: L[i].share }); return true; }
     try { fs.unlinkSync(rpFile(m[1])); } catch (_) {} L.splice(i, 1); save(); J(200, { ok: true }); return true; } }
+  if (p === '/api/aera/addons' && req.method === 'GET') {   // the game and /aera/addons: what this account owns
+    const cat = ADDONS(); const roles = await memberRoles(me.id);
+    for (const a of cat) if (a.role && roles.includes(a.role) && !addonsOf(me.id).includes(a.icao)) addonGrant(me.id, a.icao, 'discord role');
+    J(200, { owned: addonsOf(me.id), shop: process.env.AERA_KOFI_URL || '', list: cat.map(a => ({ icao: a.icao, name: a.name, owned: addonsOf(me.id).includes(a.icao) })) }); return true; }
+  { const m = p.match(/^\/api\/aera\/addons\/data\/([A-Z]{4})$/); if (m) {   // the add-on airport itself – only for owners
+    if (!addonOwned(me, m[1]) && !isAdmin(me)) { J(403, { error: 'not owned' }); return true; }
+    const f = path.join(DATA_DIR || os.tmpdir(), 'addons', m[1] + '.json');
+    let buf; try { buf = fs.readFileSync(f); } catch (_) { J(404, { error: 'not available yet' }); return true; }
+    send(res, 200, buf, 'application/json', { 'Cache-Control': 'no-store' }); return true; } }
+  if (p === '/api/aera/addons/claim' && req.method === 'POST') {   // claim a Ko-fi order with its transaction ID
+    const b = await readJson(req); const tx = String(b && b.tx || '').trim().toLowerCase().replace(/^.*txid=/, '').slice(0, 64);
+    const now = Date.now(), H = DB.claimHits || (DB.claimHits = {}); const h = (H[me.id] || []).filter(t => now - t < 3600e3); if (h.length >= 10) { J(429, { error: 'too many tries' }); return true; } h.push(now); H[me.id] = h;
+    const P = (DB.purchases || {})[tx];
+    if (!P) { J(404, { error: 'not found' }); return true; }
+    if (P.uid && P.uid !== String(me.id)) { J(409, { error: 'already claimed' }); return true; }
+    if (!P.icaos.length) { J(409, { error: 'no add-on in this order' }); return true; }
+    P.uid = String(me.id); for (const ic of P.icaos) addonGrant(me.id, ic, 'claim ' + tx); save();
+    J(200, { ok: true, owned: addonsOf(me.id) }); return true; }
+  if (p === '/api/aera/addons/grant' && req.method === 'POST') { if (!isAdmin(me)) { J(403, { error: 'no access' }); return true; }   // by hand (gift, support case)
+    const b = await readJson(req); const uid = String(b && b.id || '').replace(/\D/g, ''); const ic = String(b && b.icao || '').toUpperCase();
+    if (!uid || !ADDONS().some(a => a.icao === ic)) { J(400, { error: 'id / icao' }); return true; }
+    if (b.revoke) { const L = addonsOf(uid); const i = L.indexOf(ic); if (i >= 0) L.splice(i, 1); save(); J(200, { ok: true, owned: addonsOf(uid) }); return true; }
+    addonGrant(uid, ic, 'admin ' + me.name); J(200, { ok: true, owned: addonsOf(uid) }); return true; }
   if (p === '/api/aera/event/me') { const ev = DB.event; J(200, { event: evPub(ev), mine: evMine(ev, me.id), admin: isAdmin(me), signup: ev && ev.signups && ev.signups[String(me.id)] || null, signupOpen: !!(ev && ev.signupOpen !== false) }); return true; }
   if (p === '/api/aera/event/signup' && req.method === 'POST') { const b = await readJson(req); const r = evSignup(DB.event, me, b); J(r.error ? 409 : 200, r); return true; }
   if (p === '/api/aera/event/signup' && req.method === 'DELETE') { const ev = DB.event; if (ev && ev.signups) { delete ev.signups[String(me.id)]; save(); evBroadcast(); } J(200, { ok: true }); return true; }
@@ -697,6 +767,7 @@ function attach(server) {
         leave(ws); let c = code6();
         // after a server restart the host brings its room back with the same code, guests then resume into it
         const want = String(m.restore || '').toUpperCase().trim(); if (/^[A-Z0-9]{5}$/.test(want) && !ROOMS.has(want)) c = want;
+        if (m.cfg && !aptOk(m.cfg.apt, ws.user)) { ws.send(JSON.stringify({ t: 'err', e: 'airport' })); return; }
         const room = { code: c, host: ws.user.id, cfg: m.cfg || {}, state: m.restore && m.state === 'run' ? 'run' : 'lobby', members: new Map() };
         room.members.set(ws.user.id, { ws, user: ws.user, pos: Array.isArray(m.pos) ? m.pos.slice(0, 3) : ['TWR'] });
         ROOMS.set(c, room); ws.room = c; ws.send(JSON.stringify(roomInfo(room))); return;
@@ -740,7 +811,7 @@ function attach(server) {
         // a position belongs to one controller only
         const taken = blockSet([...r.members.values()].filter(x => x !== me).flatMap(x => x.pos || []));
         me.pos = want.filter(x => !taken.has(x)); bcast(r, roomInfo(r)); return; }
-      if (m.t === 'cfg' && r.host === ws.user.id) { r.cfg = Object.assign(r.cfg, m.cfg || {}); bcast(r, roomInfo(r)); return; }
+      if (m.t === 'cfg' && r.host === ws.user.id) { if (m.cfg && !aptOk(m.cfg.apt, ws.user)) { ws.send(JSON.stringify({ t: 'err', e: 'airport' })); return; } r.cfg = Object.assign(r.cfg, m.cfg || {}); bcast(r, roomInfo(r)); return; }
       if (m.t === 'host' && r.host === ws.user.id) { const k = r.members.get(String(m.id)); if (k && r.state !== 'run') { r.host = k.user.id; bcast(r, roomInfo(r)); } return; }   // hand the room to another member (Tower + Radar: the tower runs the shift)
       if (m.t === 'state' && r.host === ws.user.id) { r.state = m.state === 'run' ? 'run' : 'lobby'; bcast(r, roomInfo(r)); return; }
       if (m.t === 'kick' && r.host === ws.user.id) { const k = r.members.get(String(m.id)); if (k && k.ws !== ws) { k.ws.send(JSON.stringify({ t: 'closed', why: 'kicked' })); leave(k.ws); } return; }

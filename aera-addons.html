@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="de">
+<head><script src="/consent.js?v=1"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AERA – Add-ons</title>
+<meta name="description" content="AERA Events: Positionen wählen, Wunsch-Mitspieler angeben. Der Event-Manager stellt das Roster zusammen.">
+<meta name="theme-color" content="#07111f">
+<link rel="icon" type="image/png" href="/img/aera-favicon.png">
+<link rel="apple-touch-icon" href="/img/aera-touch-icon.png">
+<link rel="stylesheet" href="/aera.css?v=5">
+</head>
+<body class="cl-page">
+
+<header class="nav solid" id="nav">
+  <div class="in">
+    <a class="brand" href="/aera"><img src="/img/aera-icon.png" alt=""><span><b>AERA</b><small>Airspace &amp; Enroute Radar Authority</small></span></a>
+    <nav>
+      <a href="/aera#sectors" data-de="Sektoren" data-en="Sectors">Sektoren</a>
+      <a href="/aera#features">Features</a>
+      <a href="/aera/live">Live</a>
+      <a href="/aera/replay">Replay</a>
+      <a href="/aera/event">Event</a>
+      <a href="/aera/addons" class="on">Add-ons</a>
+      <a href="/aera/changelog">Changelog</a>
+      <a href="/beta">Beta</a>
+    </nav>
+    <a class="nav-dc" href="https://discord.gg/aera" target="_blank" rel="noopener" title="Discord"><svg class="dc-ic" viewBox="0 0 127.14 96.36" aria-hidden="true"><path d="M107.7 8.07A105.15 105.15 0 0 0 81.47 0a72.06 72.06 0 0 0-3.36 6.83 97.68 97.68 0 0 0-29.11 0A72.37 72.37 0 0 0 45.64 0a105.89 105.89 0 0 0-26.25 8.09C2.79 32.65-1.71 56.6.54 80.21a105.73 105.73 0 0 0 32.17 16.15 77.7 77.7 0 0 0 6.89-11.11 68.42 68.42 0 0 1-10.85-5.18c.91-.66 1.8-1.34 2.66-2a75.57 75.57 0 0 0 64.32 0c.87.71 1.76 1.39 2.66 2a68.68 68.68 0 0 1-10.87 5.19 77 77 0 0 0 6.89 11.1 105.25 105.25 0 0 0 32.19-16.14c2.64-27.38-4.51-51.11-18.9-72.15ZM42.45 65.69C36.18 65.69 31 60 31 53s5-12.74 11.43-12.74S54 46 53.89 53s-5.05 12.69-11.44 12.69Zm42.24 0C78.41 65.69 73.25 60 73.25 53s5-12.74 11.44-12.74S96.23 46 96.12 53s-5.04 12.69-11.43 12.69Z"/></svg><span>Discord</span></a>
+    <div class="lang"><button data-lang="de">DE</button><button data-lang="en">EN</button></div>
+    <a class="back" href="/aera" title="AERA"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg><span>AERA</span></a>
+  </div>
+</header>
+
+
+<main id="top">
+<style>
+.ad{margin-top:72px;min-height:calc(100vh - 72px);background:#050c17;color:#e8eef7;font-family:Arial,Helvetica,sans-serif}
+.ad-in{max-width:1100px;margin:0 auto;padding:44px 22px 90px}
+.ad h1{font:700 46px/1 Arial,Helvetica,sans-serif;letter-spacing:-1px;margin:0 0 10px}
+.ad .lead{color:#9fb0c6;font-size:17px;max-width:720px;margin:0 0 26px;line-height:1.45}
+.ad .btn{display:inline-flex;align-items:center;gap:9px;white-space:nowrap;padding:12px 20px;border-radius:11px;border:0;background:#5865f2;color:#fff;font:700 15px Arial,Helvetica,sans-serif;cursor:pointer;text-decoration:none}
+.ad .btn.b{background:#1e88e5}.ad .btn.y{background:#ffc61a;color:#0a1830}.ad .btn.g{background:transparent;border:1px solid rgba(255,255,255,.18);color:#e8eef7}
+.ad .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;margin:0 0 26px}
+.ad .it{background:#0a1526;border:1px solid rgba(255,255,255,.09);border-radius:14px;padding:18px 20px}
+.ad .it b{display:block;font:900 30px/1 Arial,Helvetica,sans-serif;letter-spacing:-.5px}
+.ad .it span{color:#9fb0c6;font-size:14px}
+.ad .it .st{margin-top:12px;font:700 12px Arial,Helvetica,sans-serif;letter-spacing:.06em;text-transform:uppercase;padding:5px 10px;border-radius:999px;display:inline-block;background:rgba(255,255,255,.08);color:#9fb0c6}
+.ad .it .st.ok{background:#1f8a4c;color:#fff}
+.ad .card{background:#0a1526;border:1px solid rgba(255,255,255,.09);border-radius:14px;padding:20px 22px;margin:0 0 18px}
+.ad .card h2{font:700 20px Arial,Helvetica,sans-serif;margin:0 0 6px}
+.ad .muted{color:#9fb0c6;font-size:14px;line-height:1.45}
+.ad input{width:100%;box-sizing:border-box;background:#0d1826;color:#e6edf5;border:1px solid #33455c;border-radius:9px;padding:11px 12px;font:15px Arial,Helvetica,sans-serif;margin:10px 0}
+.ad .msg{margin-top:10px;font-size:14px;color:#5fe08f}.ad .msg.err{color:#ff7d8a}
+.ad .who{display:flex;align-items:center;gap:12px;margin-bottom:20px;color:#9fb0c6;font-size:14px}
+</style>
+<section class="ad"><div class="ad-in" id="root"><p class="muted">…</p></div></section>
+</main>
+<script>
+(function(){
+  const en=()=>(document.documentElement.lang||'de')==='en';const T=(de,e)=>en()?e:de;
+  const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const TK='aera.webtok';const tok=()=>{try{return localStorage.getItem(TK)||'';}catch(_){return '';}};
+  const setTok=t=>{try{t?localStorage.setItem(TK,t):localStorage.removeItem(TK);}catch(_){}};
+  (function(){const h=location.hash.slice(1);if(/^login=/.test(h)){setTok(h.slice(6));history.replaceState(null,'',location.pathname);}else if(h==='e=1')history.replaceState(null,'',location.pathname);})();
+  const api=(p,o)=>fetch(p,Object.assign({cache:'no-store'},o||{},{headers:Object.assign({'X-Dsue':'1','Content-Type':'application/json'},tok()?{Authorization:'Bearer '+tok()}:{})}));
+  const root=document.getElementById('root');
+  const login=`<a class="btn" href="/aera/auth/login?web=addons">${T('Mit Discord anmelden','Sign in with Discord')}</a>`;
+  function items(list,shop){
+    if(!list.length)return `<p class="muted">${T('Noch keine Add-ons verfügbar – bald gibt es hier zusätzliche Flughäfen.','No add-ons yet – additional airports are coming soon.')}</p>`;
+    return `<div class="grid">${list.map(a=>`<div class="it"><b>${esc(a.icao)}</b><span>${esc(a.name)}</span><br><span class="st ${a.owned?'ok':''}">${a.owned?T('Freigeschaltet','Unlocked'):T('Nicht gekauft','Not owned')}</span>${!a.owned&&shop?`<div style="margin-top:12px"><a class="btn y" href="${esc(shop)}" target="_blank" rel="noopener">${T('Im Ko-fi-Shop kaufen','Buy in the Ko-fi shop')}</a></div>`:''}</div>`).join('')}</div>`;}
+  async function boot(){
+    const h=[`<h1>${T('Add-ons','Add-ons')}</h1><p class="lead">${T('Zusätzliche Flughäfen für AERA. Gekauft wird im Ko-fi-Shop, freigeschaltet für deinen Discord-Account – im Spiel lädt das Add-on, sobald du mit demselben Discord angemeldet bist.','Additional airports for AERA. Buy them in the Ko-fi shop, they are unlocked for your Discord account – the game loads the add-on as soon as you are signed in with the same Discord.')}</p>`];
+    if(!tok()){let c={list:[],shop:''};try{c=await api('/api/aera/addons/catalog').then(r=>r.json());}catch(_){}
+      root.innerHTML=h.join('')+items((c.list||[]).map(a=>Object.assign({owned:false},a)),c.shop)+`<div class="card"><h2>${T('Schon gekauft?','Already bought?')}</h2><p class="muted">${T('Melde dich mit Discord an – dann siehst du deine Add-ons und kannst einen Kauf einlösen.','Sign in with Discord to see your add-ons and claim a purchase.')}</p><div style="margin-top:12px">${login}</div></div>`;return;}
+    let d;try{const r=await api('/api/aera/addons');if(r.status===401){setTok('');return boot();}d=await r.json();}catch(_){root.innerHTML=h.join('')+`<p class="msg err">${T('Verbindung fehlgeschlagen.','Connection failed.')}</p>`;return;}
+    h.push(items(d.list||[],d.shop));
+    h.push(`<div class="card"><h2>${T('Kauf einlösen','Claim a purchase')}</h2><p class="muted">${T('Hast du bei Ko-fi gekauft, ohne Discord zu verknüpfen? Gib die Transaktions-ID aus deiner Ko-fi-Kaufbestätigung ein (oder den ganzen Link daraus).','Bought on Ko-fi without linking Discord? Enter the transaction ID from your Ko-fi receipt (or the whole link from it).')}</p>
+      <input id="tx" placeholder="z. B. 1a2b3c4d-…"><button class="btn b" id="go">${T('Einlösen','Claim')}</button><div class="msg" id="m"></div></div>`);
+    h.push(`<p><button class="btn g" id="out">${T('Abmelden','Sign out')}</button></p>`);
+    root.innerHTML=h.join('');
+    const m=(t,e)=>{const x=document.getElementById('m');x.textContent=t;x.className='msg'+(e?' err':'');};
+    document.getElementById('go').onclick=async()=>{const tx=document.getElementById('tx').value.trim();if(!tx)return;
+      const r=await api('/api/aera/addons/claim',{method:'POST',body:JSON.stringify({tx})});const j=await r.json().catch(()=>({}));
+      if(r.ok){m(T('Freigeschaltet! Starte AERA neu, dann lädt das Add-on.','Unlocked! Restart AERA and the add-on loads.'));setTimeout(boot,1200);}
+      else m(j.error==='not found'?T('Diese Transaktion kenne ich nicht. Prüfe die ID – ein Kauf braucht ein paar Minuten, bis er hier ankommt.','Unknown transaction. Check the ID – a purchase can take a few minutes to arrive.'):j.error==='already claimed'?T('Dieser Kauf wurde schon von einem anderen Account eingelöst.','This purchase was already claimed by another account.'):j.error==='too many tries'?T('Zu viele Versuche – bitte in einer Stunde nochmal.','Too many tries – try again in an hour.'):T('Das ging nicht: ','That did not work: ')+(j.error||r.status),1);};
+    document.getElementById('out').onclick=()=>{setTok('');boot();};
+  }
+  boot();
+})();
+</script>
+</body>
+</html>
