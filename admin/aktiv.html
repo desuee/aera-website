@@ -7,7 +7,7 @@
 <title>Beta-Aktivität – AERA</title>
 <link rel="icon" type="image/png" href="/img/brand-favicon-64.png">
 <link rel="stylesheet" href="/admin/style.css?v=4">
-<script src="/admin/aktiv.js?v=3" defer></script>
+<script src="/admin/aktiv.js?v=4" defer></script>
 <style>
 .ak{max-width:1180px;margin:0 auto;padding:28px 20px 60px;font-family:Arial,Helvetica,sans-serif}
 .ak h1{font:900 26px Arial,Helvetica,sans-serif;margin:0 0 4px}.ak .sub{opacity:.7;margin:0 0 20px;font-size:14px;line-height:1.5}
@@ -30,6 +30,9 @@
 .ak .st.never{background:rgba(255,107,107,.16);color:#ff8a8a}.ak .st.old{background:rgba(245,176,65,.16);color:#f5b041}.ak .st.ok{background:rgba(62,207,142,.14);color:#3ecf8e}
 .ak .err{color:#ff6b6b;font-weight:700;line-height:1.5}.ak .note{opacity:.65;font-size:13px;margin-top:14px;line-height:1.5}
 .ak .wrap{overflow-x:auto}
+.ak td.nt{display:flex;gap:6px;align-items:center;min-width:260px}.ak td.nt label{cursor:pointer;font-size:15px;display:flex;gap:3px;align-items:center}
+.ak td.nt input[type=text]{flex:1;min-width:200px;padding:5px 8px;border-radius:6px;border:1px solid rgba(127,127,127,.35);background:transparent;color:inherit;font:13px Arial,Helvetica,sans-serif}
+.ak .st.keep{background:rgba(90,169,255,.16);color:#5AA9FF}
 </style>
 </head>
 <body>
@@ -48,7 +51,7 @@
     <button id="csv" class="pri">CSV exportieren</button>
   </div>
   <div class="wrap"><table id="t"><thead><tr>
-    <th data-s="name">Tester</th><th data-s="st">Status</th><th data-s="got" class="n">Beta seit</th><th data-s="lastAny" class="n">Zuletzt aktiv</th><th data-s="played" class="n">Zuletzt gespielt</th>
+    <th data-s="name">Tester</th><th data-s="st">Status</th><th data-s="note">Notiz</th><th data-s="got" class="n">Beta seit</th><th data-s="lastAny" class="n">Zuletzt aktiv</th><th data-s="played" class="n">Zuletzt gespielt</th>
     <th data-s="opened" class="n">Spiel geöffnet</th><th data-s="min" class="n">Minuten</th><th data-s="shifts" class="n">Schichten</th><th data-s="mp" class="n">MP</th><th data-s="ranked" class="n">Ranked</th><th data-s="ver">Version</th><th data-s="joined" class="n">Auf Discord seit</th>
   </tr></thead><tbody></tbody></table></div>
   <p class="note" id="note"></p>

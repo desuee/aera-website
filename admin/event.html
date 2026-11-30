@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="de" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Event – AERA Admin</title>
+<link rel="icon" type="image/png" href="/img/brand-favicon-64.png">
+<style>
+.ev{margin-top:72px;min-height:calc(100vh - 72px);background:#050c17;color:#e8eef7;font-family:Arial,Helvetica,sans-serif}
+.ev-in{max-width:1280px;margin:0 auto;padding:40px 22px 90px}
+.ev h1{font:700 44px/1 Arial,Helvetica,sans-serif;letter-spacing:-1px;margin:0 0 8px}
+.ev .lead{color:#9fb0c6;font-size:17px;max-width:720px;margin:0 0 24px;line-height:1.45}
+.ev .btn{display:inline-flex;align-items:center;gap:9px;white-space:nowrap;padding:12px 20px;border-radius:11px;border:0;background:#5865f2;color:#fff;font:700 15px Arial,Helvetica,sans-serif;cursor:pointer;text-decoration:none}
+.ev .btn.b{background:#1e88e5}.ev .btn.g{background:transparent;border:1px solid rgba(255,255,255,.18);color:#e8eef7}
+.ev .btn.y{background:#ffc61a;color:#0a1830}.ev .btn.r{background:#e2415c}
+.ev .btn:disabled{opacity:.45;cursor:default}
+.ev .who{display:flex;align-items:center;gap:12px;margin-bottom:22px;color:#9fb0c6;font-size:14px}
+.ev .who img{width:34px;height:34px;border-radius:50%}.ev .who b{color:#e8eef7;font-size:16px}
+.ev .card{background:#0a1526;border:1px solid rgba(255,255,255,.09);border-radius:14px;padding:20px 22px;margin:0 0 18px}
+.ev .card h2{font:700 20px Arial,Helvetica,sans-serif;margin:0 0 4px}
+.ev .muted{color:#9fb0c6;font-size:14px}
+.ev label.f{display:block;font:700 12px Arial,Helvetica,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#7f8ea6;margin:16px 0 8px}
+.ev .pos{display:flex;flex-wrap:wrap;gap:8px}
+.ev .pos button{font:700 13px Arial,Helvetica,sans-serif;padding:9px 14px;border-radius:9px;border:1px solid rgba(255,255,255,.18);background:transparent;color:#e8eef7;cursor:pointer}
+.ev .pos button.on{background:#1e88e5;border-color:#1e88e5}
+.ev input,.ev select,.ev textarea{width:100%;box-sizing:border-box;background:#0d1826;color:#e6edf5;border:1px solid #33455c;border-radius:9px;padding:10px 12px;font:15px Arial,Helvetica,sans-serif}
+.ev textarea{min-height:66px;resize:vertical}
+.ev .row{display:flex;gap:12px;flex-wrap:wrap}.ev .row>div{flex:1;min-width:150px}
+.ev .act{margin-top:20px;display:flex;gap:10px;flex-wrap:wrap}
+.ev .msg{margin-top:12px;font-size:14px;color:#5fe08f}.ev .msg.err{color:#ff7d8a}
+/* manager board */
+.ev-board{display:flex;gap:16px;overflow-x:auto;padding-bottom:10px;align-items:flex-start}
+.ev-col{flex:0 0 250px;background:#0a1526;border:1px solid rgba(255,255,255,.1);border-radius:13px;padding:12px;min-height:120px}
+.ev-col.un{flex:0 0 280px;background:#09111f}
+.ev-col.over{border-color:#1e88e5;background:#0d1d33}
+.ev-col h3{font:700 15px Arial,Helvetica,sans-serif;margin:0 0 4px;display:flex;justify-content:space-between;align-items:center;gap:6px}
+.ev-col h3 .x{font:700 12px Arial,Helvetica,sans-serif;color:#9fb0c6;cursor:pointer;border:0;background:none;padding:2px 6px}
+.ev-col .cap{font-size:11px;color:#7f8ea6;margin-bottom:8px}
+.ev-pcard{background:#111f33;border:1px solid rgba(255,255,255,.1);border-radius:10px;padding:9px 10px;margin-bottom:8px;cursor:grab}
+.ev-pcard.drag{opacity:.4}
+.ev-pcard .nm{display:flex;align-items:center;gap:8px;font:700 14px Arial,Helvetica,sans-serif}
+.ev-pcard .nm img{width:22px;height:22px;border-radius:50%}
+.ev-pcard .nm .host{font-size:9px;background:#ffc61a;color:#0a1830;padding:1px 5px;border-radius:5px;font-weight:800;margin-left:auto}
+.ev-pcard .wish{font-size:11px;color:#8fa6c2;margin-top:4px}
+.ev-pcard .chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.ev-pcard .chips button{font:700 10px Arial,Helvetica,sans-serif;padding:3px 7px;border-radius:6px;border:1px solid rgba(255,255,255,.18);background:transparent;color:#9fb0c6;cursor:pointer}
+.ev-pcard .chips button.on{background:#2f7bf5;border-color:#2f7bf5;color:#fff}
+.ev-pcard .chips button.want{border-color:#ffc61a;color:#ffc61a}
+.ev-bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:0 0 18px}
+.ev-state{font:700 12px Arial,Helvetica,sans-serif;letter-spacing:.06em;text-transform:uppercase;padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.08);color:#9fb0c6}
+.ev-state.live{background:#1f8a4c;color:#fff}.ev-state.scheduled{background:#33455c;color:#cfe0ff}
+.ev-meta{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.ev-meta>div{flex:1;min-width:120px}
+.hidden{display:none!important}
+@media(max-width:760px){.ev h1{font-size:32px}}
+</style>
+<style>body{margin:0;background:#050c17}.ev{margin-top:0;min-height:100vh}.ev-top{max-width:1280px;margin:0 auto;padding:18px 22px 0;font:14px Arial,Helvetica,sans-serif}.ev-top a{color:#8fc7ff;text-decoration:none;margin-right:14px}</style>
+</head>
+<body data-mode="admin">
+<div class="ev"><div class="ev-top"><a href="/admin/">← Admin</a><a href="/admin/aktiv">Aktivität</a><a href="/aera/event" target="_blank" rel="noopener">Anmeldeseite für Spieler ↗</a></div>
+<div class="ev-in" id="root"><p class="muted">…</p></div></div>
+<script src="/aera-event.js?v=1"></script>
+</body>
+</html>

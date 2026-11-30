@@ -351,7 +351,7 @@ const ipOf = req => String(req.headers['x-forwarded-for'] || req.socket.remoteAd
 const secure = req => req.headers['x-forwarded-proto'] === 'https' ? '; Secure' : '';
 const TYPES = { html: 'text/html; charset=utf-8', css: 'text/css; charset=utf-8', js: 'application/javascript; charset=utf-8', png: 'image/png', webp: 'image/webp', jpg: 'image/jpeg', svg: 'image/svg+xml', ico: 'image/x-icon', txt: 'text/plain; charset=utf-8', webmanifest: 'application/manifest+json; charset=utf-8', woff2: 'font/woff2' };
 // public website: only these files / the img folder (never server code or package files)
-const SITE = new Set(['brand.css', 'index.html', 'impressum.html', 'datenschutz.html', 'robots.txt', 'aera.html', 'aera.css', 'aera.js', 'aera-changelog.html', 'aera-lizenz.html', 'aera-about.html', 'aera-ranked.html', 'aera-live.html', 'aera-live-map.js', 'aera-replay.html', 'aera-event.html', 'aera-addons.html', 'aera-coast.js', 'beta-page.js', 'consent.js']);
+const SITE = new Set(['brand.css', 'index.html', 'impressum.html', 'datenschutz.html', 'robots.txt', 'aera.html', 'aera.css', 'aera.js', 'aera-changelog.html', 'aera-lizenz.html', 'aera-about.html', 'aera-ranked.html', 'aera-live.html', 'aera-live-map.js', 'aera-replay.html', 'aera-event.html', 'aera-event.js', 'aera-addons.html', 'aera-coast.js', 'beta-page.js', 'consent.js']);
 const SITE_CSP = "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; object-src 'none'";
 function serveFile(res, file, cache, csp) {
   if (!fs.existsSync(file) || !fs.statSync(file).isFile()) return send(res, 404, notFound(), TYPES.html);
@@ -416,6 +416,7 @@ const SERVER = http.createServer(async (req, res) => {
       if (p === '/admin/studio' || p === '/admin/studio/') return serveFile(res, path.join(ADMIN, 'studio.html'), 'no-cache', CSP);
       if (p === '/admin/downloads' || p === '/admin/downloads/') return serveFile(res, path.join(ADMIN, 'downloads.html'), 'no-cache', CSP);
       if (p === '/admin/aktiv' || p === '/admin/aktiv/') return serveFile(res, path.join(ADMIN, 'aktiv.html'), 'no-cache', CSP);
+      if (p === '/admin/event' || p === '/admin/event/') return serveFile(res, path.join(ADMIN, 'event.html'), 'no-cache', CSP);
       // data for the public pages, kept in memory so changes from the studio show at once
       if (p === '/api/aera-changelog/status') return send(res, 200, aeraSync.state);
       if (p === '/aera-changelog-data.js') return send(res, 200, studio.js.aera(), TYPES.js, { 'Cache-Control': 'no-cache', 'Content-Security-Policy': SITE_CSP, 'X-Robots-Tag': 'all' });
@@ -517,10 +518,17 @@ const SERVER = http.createServer(async (req, res) => {
     s.last = Date.now();
 
     if (p === '/api/aera-live/admin') return send(res, 200, aeraOnline.liveAdmin());
+    if (p === '/api/beta/note' && req.method === 'POST') { const b = await readJson(req).catch(() => ({})); const r = aeraOnline.betaNoteSet(b.id, b.note, b.keep, s.user); return send(res, r.error ? 400 : 200, r); }
+    // /admin/event: event roster with the admin login (sign-ups, drag & drop teams, start / stop)
+    if (p === '/api/admin/event/roster' && req.method === 'GET') return send(res, 200, aeraOnline.evAdmin.roster());
+    if (p === '/api/admin/event/roster' && req.method === 'POST') { const b = await readJson(req).catch(() => ({})); return send(res, 200, aeraOnline.evAdmin.save(b)); }
+    if (p === '/api/admin/event/start' && req.method === 'POST') { const b = await readJson(req).catch(() => ({})); const r = aeraOnline.evAdmin.start(b && b.delay); return send(res, r.error ? 409 : 200, r); }
+    if (p === '/api/admin/event/stop' && req.method === 'POST') return send(res, 200, aeraOnline.evAdmin.stop());
     if (p === '/api/beta/activity') {   // /admin/aktiv: beta testers (Discord role) and when they last played / opened the game
       try { const f = u.searchParams.get('fresh') === '1'; const m = await beta.betaMembers(f); let g = {}, gErr = '';
         try { g = await beta.betaGrants(f); } catch (e) { gErr = e.message; }
-        return send(res, 200, Object.assign({ ok: true, grantErr: gErr }, aeraOnline.betaActivity(m, g))); }
+        const A = aeraOnline.betaActivity(m, g); const N = aeraOnline.betaNotes(); for (const r of A.list || []) { const x = N[r.id]; if (x) { r.note = x.note; r.keep = x.keep; r.noteBy = x.by; r.noteT = x.t; } }
+        return send(res, 200, Object.assign({ ok: true, grantErr: gErr }, A)); }
       catch (e) { return send(res, e.status || 500, { error: e.message, code: e.code || '' }); }
     }   // live map: everybody online + activity per player (admin login only)
     if (p === '/api/dashboard') {

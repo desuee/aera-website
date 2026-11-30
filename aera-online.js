@@ -836,4 +836,18 @@ function attach(server) {
   console.log('AERA multiplayer ready on /aera/ws');
 }
 
-module.exports = { handle, attach, liveAdmin, seen, betaActivity, perf, rankOf, check, makeToken, readToken, sttStats: () => STT_STATS, nluStats: () => NLU_STATS };
+// /admin/event (admin login on the website, no Discord admin id needed) and /admin/aktiv notes
+const evAdmin = {
+  roster: () => { const ev = DB.event; return { event: ev ? Object.assign(evPub(ev), { split: ev.split, signupOpen: ev.signupOpen !== false }) : null, status: evStatus(), signups: evSignupPub(ev) }; },
+  save: b => { DB.event = b && b.clear ? null : evClean(b || {}, DB.event); save(); evRooms(); evBroadcast(); return Object.assign({ ok: true }, evStatus()); },
+  start: delay => evStart(delay),
+  stop: () => { if (DB.event) { DB.event.state = 'scheduled'; DB.event.t0 = null; DB.event.seed = null; save(); for (const r of ROOMS.values()) if (r.event) { r.state = 'lobby'; bcast(r, roomInfo(r)); } evBroadcast(); } return { ok: true }; },
+};
+const betaNotes = () => DB.betaNotes || {};
+function betaNoteSet(id, note, keep, by) {
+  id = String(id || '').replace(/\D/g, ''); if (!id) return { error: 'id' };
+  const N = DB.betaNotes || (DB.betaNotes = {}); note = String(note || '').slice(0, 300); keep = !!keep;
+  if (!note && !keep) delete N[id]; else N[id] = { note, keep, by: String(by || '').slice(0, 60), t: Date.now() };
+  save(); return { ok: true, note: N[id] || null };
+}
+module.exports = { evAdmin, betaNotes, betaNoteSet, handle, attach, liveAdmin, seen, betaActivity, perf, rankOf, check, makeToken, readToken, sttStats: () => STT_STATS, nluStats: () => NLU_STATS };
