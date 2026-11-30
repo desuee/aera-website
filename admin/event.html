@@ -12,9 +12,10 @@
 .ev h1{font:700 44px/1 Arial,Helvetica,sans-serif;letter-spacing:-1px;margin:0 0 8px}
 .ev .lead{color:#9fb0c6;font-size:17px;max-width:720px;margin:0 0 24px;line-height:1.45}
 .ev .btn{display:inline-flex;align-items:center;gap:9px;white-space:nowrap;padding:12px 20px;border-radius:11px;border:0;background:#5865f2;color:#fff;font:700 15px Arial,Helvetica,sans-serif;cursor:pointer;text-decoration:none}
-.ev .btn.b{background:#1e88e5}.ev .btn.g{background:transparent;border:1px solid rgba(255,255,255,.18);color:#e8eef7}
+.ev .btn.b{background:#1e88e5}.ev .btn.gh{background:transparent;border:1px solid rgba(255,255,255,.18);color:#e8eef7}
 .ev .btn.y{background:#ffc61a;color:#0a1830}.ev .btn.r{background:#e2415c}
 .ev .btn:disabled{opacity:.45;cursor:default}
+.ev .btn,.ev-bar>*{flex:0 0 auto;white-space:nowrap;box-sizing:border-box}
 .ev .who{display:flex;align-items:center;gap:12px;margin-bottom:22px;color:#9fb0c6;font-size:14px}
 .ev .who img{width:34px;height:34px;border-radius:50%}.ev .who b{color:#e8eef7;font-size:16px}
 .ev .card{background:#0a1526;border:1px solid rgba(255,255,255,.09);border-radius:14px;padding:20px 22px;margin:0 0 18px}
@@ -30,8 +31,8 @@
 .ev .act{margin-top:20px;display:flex;gap:10px;flex-wrap:wrap}
 .ev .msg{margin-top:12px;font-size:14px;color:#5fe08f}.ev .msg.err{color:#ff7d8a}
 /* manager board */
-.ev-board{display:flex;gap:16px;overflow-x:auto;padding-bottom:10px;align-items:flex-start}
-.ev-col{flex:0 0 250px;background:#0a1526;border:1px solid rgba(255,255,255,.1);border-radius:13px;padding:12px;min-height:120px}
+.ev-board{display:flex;flex-wrap:wrap;gap:16px;padding-bottom:10px;align-items:flex-start}
+.ev-col{flex:0 0 260px;background:#0a1526;border:1px solid rgba(255,255,255,.1);border-radius:13px;padding:12px;min-height:120px}
 .ev-col.un{flex:0 0 280px;background:#09111f}
 .ev-col.over{border-color:#1e88e5;background:#0d1d33}
 .ev-col h3{font:700 15px Arial,Helvetica,sans-serif;margin:0 0 4px;display:flex;justify-content:space-between;align-items:center;gap:6px}
@@ -60,6 +61,6 @@
 <body data-mode="admin">
 <div class="ev"><div class="ev-top"><a href="/admin/">← Admin</a><a href="/admin/aktiv">Aktivität</a><a href="/aera/event" target="_blank" rel="noopener">Anmeldeseite für Spieler ↗</a></div>
 <div class="ev-in" id="root"><p class="muted">…</p></div></div>
-<script src="/aera-event.js?v=1"></script>
+<script src="/aera-event.js?v=2"></script>
 </body>
 </html>

@@ -39,7 +39,7 @@
 .ad h1{font:700 46px/1 Arial,Helvetica,sans-serif;letter-spacing:-1px;margin:0 0 10px}
 .ad .lead{color:#9fb0c6;font-size:17px;max-width:720px;margin:0 0 26px;line-height:1.45}
 .ad .btn{display:inline-flex;align-items:center;gap:9px;white-space:nowrap;padding:12px 20px;border-radius:11px;border:0;background:#5865f2;color:#fff;font:700 15px Arial,Helvetica,sans-serif;cursor:pointer;text-decoration:none}
-.ad .btn.b{background:#1e88e5}.ad .btn.y{background:#ffc61a;color:#0a1830}.ad .btn.g{background:transparent;border:1px solid rgba(255,255,255,.18);color:#e8eef7}
+.ad .btn.b{background:#1e88e5}.ad .btn.y{background:#ffc61a;color:#0a1830}.ad .btn.gh{background:transparent;border:1px solid rgba(255,255,255,.18);color:#e8eef7}
 .ad .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;margin:0 0 26px}
 .ad .it{background:#0a1526;border:1px solid rgba(255,255,255,.09);border-radius:14px;padding:18px 20px}
 .ad .it b{display:block;font:900 30px/1 Arial,Helvetica,sans-serif;letter-spacing:-.5px}
@@ -76,7 +76,7 @@
     h.push(items(d.list||[],d.shop));
     h.push(`<div class="card"><h2>${T('Kauf einlösen','Claim a purchase')}</h2><p class="muted">${T('Hast du bei Ko-fi gekauft, ohne Discord zu verknüpfen? Gib die Transaktions-ID aus deiner Ko-fi-Kaufbestätigung ein (oder den ganzen Link daraus).','Bought on Ko-fi without linking Discord? Enter the transaction ID from your Ko-fi receipt (or the whole link from it).')}</p>
       <input id="tx" placeholder="z. B. 1a2b3c4d-…"><button class="btn b" id="go">${T('Einlösen','Claim')}</button><div class="msg" id="m"></div></div>`);
-    h.push(`<p><button class="btn g" id="out">${T('Abmelden','Sign out')}</button></p>`);
+    h.push(`<p><button class="btn gh" id="out">${T('Abmelden','Sign out')}</button></p>`);
     root.innerHTML=h.join('');
     const m=(t,e)=>{const x=document.getElementById('m');x.textContent=t;x.className='msg'+(e?' err':'');};
     document.getElementById('go').onclick=async()=>{const tx=document.getElementById('tx').value.trim();if(!tx)return;

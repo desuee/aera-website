@@ -52,7 +52,7 @@
       h.push(`<label class="f">${T('Wunsch-Mitspieler / Anmerkung','Preferred teammates / note')}</label><textarea id="pNote" placeholder="${T('Mit wem möchtest du zusammenspielen? Namen reinschreiben.','Who would you like to play with? Add names.')}">${esc(note)}</textarea>`);
       h.push(`<div class="act"><button class="btn b" id="pSave">${su?T('Anmeldung aktualisieren','Update sign-up'):T('Anmelden','Sign up')}</button>${su?`<button class="btn r" id="pDel">${T('Abmelden','Withdraw')}</button>`:''}</div><div class="msg" id="pMsg"></div></div>`);
     }
-    h.push(`<p class="muted"><button class="btn g" id="pOut">${T('Abmelden (Discord)','Sign out')}</button></p>`);
+    h.push(`<p class="muted"><button class="btn gh" id="pOut">${T('Abmelden (Discord)','Sign out')}</button></p>`);
     root.innerHTML=h.join('');
     const posEl=document.getElementById('pPos');
     if(posEl)posEl.addEventListener('click',e=>{const b=e.target.closest('button[data-p]');if(!b)return;const p=b.dataset.p;const i=pos.indexOf(p);if(i<0)pos.push(p);else pos.splice(i,1);b.classList.toggle('on');});
@@ -82,12 +82,12 @@
     const h=[];
     h.push(`<h1>${T('Event-Manager','Event manager')}</h1>`);
     h.push(`<div class="ev-bar"><span class="ev-state ${state}">${state==='live'?T('Läuft','Live'):state==='scheduled'?T('Geplant','Scheduled'):T('Kein Event','No event')}</span>`);
-    h.push(`<button class="btn g" id="mReload">${T('Neu laden','Reload')}</button>`);
+    h.push(`<button class="btn gh" id="mReload">${T('Neu laden','Reload')}</button>`);
     if(!ev)h.push(`<button class="btn b" id="mSave">${T('Event anlegen','Create event')}</button>`);
     if(ev){h.push(`<button class="btn b" id="mSave">${T('Roster speichern','Save roster')}</button>`);
       if(state==='live')h.push(`<button class="btn r" id="mStop">${T('Event stoppen','Stop event')}</button>`);
       else h.push(`<button class="btn y" id="mStart">${T('Event starten','Start event')}</button>`);}
-    h.push(ADMIN?`<span style="flex:1"></span><a class="btn g" href="/aera/event" target="_blank" rel="noopener">${T('Anmeldeseite \u2197','Sign-up page \u2197')}</a></div>`:`<span style="flex:1"></span><button class="btn g" id="mOut">${T('Abmelden','Sign out')}</button></div>`);
+    h.push(ADMIN?`<span style="flex:1"></span><a class="btn gh" href="/aera/event" target="_blank" rel="noopener">${T('Anmeldeseite \u2197','Sign-up page \u2197')}</a></div>`:`<span style="flex:1"></span><button class="btn gh" id="mOut">${T('Abmelden','Sign out')}</button></div>`);
 
     // event meta
     h.push(`<div class="card"><h2>${ev?T('Event','Event'):T('Neues Event anlegen','Create event')}</h2>`);
@@ -103,10 +103,10 @@
       // unassigned
       h.push(col('un',-1,`${T('Nicht eingeteilt','Unassigned')} (${unassigned.length})`,unassigned.map(s=>pcard(s,null)).join('')||`<p class="cap">${T('alle eingeteilt','all assigned')}</p>`,false));
       M.groups.forEach((g,gi)=>{
-        const body=g.members.map(m=>pcard(sById(m.id),m)).join('')||`<p class="cap">${T('leer – Spieler hierher ziehen','empty – drag players here')}</p>`;
+        const body=g.members.map(m=>pcard(Object.assign({id:m.id,name:m.name},sById(m.id)),m)).join('')||`<p class="cap">${T('leer – Spieler hierher ziehen','empty – drag players here')}</p>`;
         h.push(col('',gi,`${T('Gruppe','Group')} ${g.n}`,body,true));
       });
-      h.push(`<div class="ev-col" style="flex:0 0 160px;text-align:center;border-style:dashed"><button class="btn g" id="mAddG" style="margin-top:30px">+ ${T('Gruppe','Group')}</button></div>`);
+      h.push(`<div class="ev-col" style="flex:0 0 160px;text-align:center;border-style:dashed"><button class="btn gh" id="mAddG" style="margin-top:30px">+ ${T('Gruppe','Group')}</button></div>`);
       h.push(`</div><div class="msg" id="mMsg" style="margin-top:14px"></div>`);
     }
     root.innerHTML=h.join('');

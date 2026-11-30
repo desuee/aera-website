@@ -41,7 +41,7 @@
 .rp h1{font:700 46px/1 Arial,Helvetica,sans-serif;letter-spacing:-1px;margin:0 0 10px}
 .rp .lead{color:#9fb0c6;font-size:17px;max-width:720px;margin:0 0 26px;line-height:1.45}
 .rp .btn{display:inline-flex;align-items:center;gap:10px;padding:13px 22px;border-radius:11px;border:0;background:#5865f2;color:#fff;font:700 16px Arial,Helvetica,sans-serif;cursor:pointer;text-decoration:none}
-.rp .btn.g{background:transparent;border:1px solid rgba(255,255,255,.18)}
+.rp .btn.gh{background:transparent;border:1px solid rgba(255,255,255,.18)}
 .rp .who{display:flex;align-items:center;gap:12px;margin-bottom:20px;color:#9fb0c6;font-size:14px}
 .rp .who img{width:34px;height:34px;border-radius:50%}
 .rp .who b{color:#e8eef7;font-size:16px}
@@ -124,7 +124,7 @@
     if(!tok()){IN.innerHTML+=login()+`<p class="lead" style="margin-top:18px;font-size:14px">${T('Dieselbe Anmeldung wie im Spiel. Replays sind privat, bis du eins teilst.','The same sign-in as in the game. Replays are private until you share one.')}</p>`;return;}
     let j=null;try{const r=await api('/api/aera/replays');if(r.status===401){try{localStorage.removeItem(TK);}catch(_){}return list();}j=await r.json();}catch(_){IN.innerHTML+=`<div class="rp-empty">${T('Server nicht erreichbar.','Server not reachable.')}</div>`;return;}
     const u=j.user||{};const L=j.list||[];
-    IN.innerHTML=head()+`<div class="who">${u.avatar?`<img src="${esc(u.avatar)}" alt="">`:''}<span>${T('Angemeldet als','Signed in as')} <b>${esc(u.name)}</b></span><span style="flex:1"></span><button class="btn g" id="bOut" style="padding:8px 14px;font-size:13px">${T('Abmelden','Sign out')}</button></div>`+
+    IN.innerHTML=head()+`<div class="who">${u.avatar?`<img src="${esc(u.avatar)}" alt="">`:''}<span>${T('Angemeldet als','Signed in as')} <b>${esc(u.name)}</b></span><span style="flex:1"></span><button class="btn gh" id="bOut" style="padding:8px 14px;font-size:13px">${T('Abmelden','Sign out')}</button></div>`+
       (L.length?`<table class="rp-list"><tr><th>${T('Datum','Date')}</th><th>${T('Position','Position')}</th><th class="n">${T('Dauer','Length')}</th><th class="n">${T('Flieger','Aircraft')}</th><th class="n">Score</th><th></th></tr>`+L.map(r=>`<tr class="r" data-id="${esc(r.id)}"><td>${dt(r.t0||r.t)}</td><td><div class="cs">${esc(r.cs)}</div><div class="nm">${esc(r.name)}${r.room?' · Multiplayer':''}</div></td><td class="n">${mmss(r.dur)}</td><td class="n">${r.n}</td><td class="n">${r.score}</td><td style="text-align:right;white-space:nowrap"><button data-sh="${esc(r.id)}" class="${r.share?'on':''}">${r.share?T('Geteilt','Shared'):T('Privat','Private')}</button> <button data-del="${esc(r.id)}">✕</button></td></tr>`).join('')+'</table>'
       :`<div class="rp-empty">${T('Noch keine Replays. Spiel eine Schicht (mindestens 3 Minuten) mit Discord-Anmeldung – danach ist sie hier.','No replays yet. Play a shift (at least 3 minutes) signed in with Discord – afterwards it shows up here.')}</div>`);
     document.getElementById('bOut').onclick=()=>{try{localStorage.removeItem(TK);}catch(_){}list();};
