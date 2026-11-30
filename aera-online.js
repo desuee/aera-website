@@ -341,8 +341,6 @@ const LIVE = new Map();   // user id -> { id, name, avatar, apt, mode, pos, cs, 
 const LIVE_TTL = 90 * 1000;
 const POS_OK = ['DEL', 'GND', 'TWR', 'APP', 'ARR', 'DEP', 'CTR', 'RHN'];
 const PLAY_APT = ['EDDK', 'EDDF', 'EDDL', 'EGLL', 'LFLL'];   // airports you can play in AERA
-// 0.17.6: online (multiplayer, events, live map, replays) only with official AERA airports – a home-made airport in a modified
-// game stays offline. Add-on airports are added here (or bought ones unlocked per account via AERA_ADDON_*).
 // ---------------- add-ons (paid airports) ----------------
 // Sold in the Ko-fi shop. Ko-fi's webhook (/api/aera/kofi) tells us about every shop order; the add-on is unlocked for the
 // buyer's Discord account – at once when his Ko-fi is linked to Discord, otherwise he claims it on /aera/addons with the
@@ -383,7 +381,7 @@ function liveBeat(me, b) {
   const apt = /^[A-Z]{4}$/.test(String(b.apt || '')) ? b.apt : null; if (!apt) return;
   const mode = ['twr', 'app', 'ctr'].includes(b.mode) ? b.mode : 'app';
   // only what can really be played in AERA (a custom airport made with the studio, e.g. LKPR, is not shown on the live map)
-  if (mode !== 'ctr' && !aptOk(apt, me)) { LIVE.delete(id); return; }
+  if (mode !== 'ctr' && !PLAY_APT.includes(apt)) { LIVE.delete(id); return; }
   if (mode === 'ctr' && !(Array.isArray(b.cs) && b.cs.some(x => CTR_FIR.test(String(x))))) { LIVE.delete(id); return; }
   const pos = (Array.isArray(b.pos) ? b.pos : []).map(String).filter(x => POS_OK.includes(x)).slice(0, 4);
   const cs = (Array.isArray(b.cs) ? b.cs : []).map(x => String(x).toUpperCase().replace(/[^A-Z0-9_]/g, '').slice(0, 16)).filter(Boolean).slice(0, 4);
@@ -491,7 +489,6 @@ function rpClean(b) {
 }
 function rpSave(me, b) {
   const R = rpClean(b); if (!R) return { error: 'bad replay' };
-  if (R.meta.mode !== 'ctr' && !aptOk(R.meta.apt, me)) return { error: 'airport' };
   const id = crypto.randomBytes(9).toString('base64url'); R.id = id;
   fs.mkdirSync(REPLAY_DIR, { recursive: true }); fs.writeFileSync(rpFile(id), zlib.gzipSync(JSON.stringify(R)));
   const A = DB.replays || (DB.replays = {}); const L = A[me.id] || (A[me.id] = []);
@@ -767,7 +764,6 @@ function attach(server) {
         leave(ws); let c = code6();
         // after a server restart the host brings its room back with the same code, guests then resume into it
         const want = String(m.restore || '').toUpperCase().trim(); if (/^[A-Z0-9]{5}$/.test(want) && !ROOMS.has(want)) c = want;
-        if (m.cfg && !aptOk(m.cfg.apt, ws.user)) { ws.send(JSON.stringify({ t: 'err', e: 'airport' })); return; }
         const room = { code: c, host: ws.user.id, cfg: m.cfg || {}, state: m.restore && m.state === 'run' ? 'run' : 'lobby', members: new Map() };
         room.members.set(ws.user.id, { ws, user: ws.user, pos: Array.isArray(m.pos) ? m.pos.slice(0, 3) : ['TWR'] });
         ROOMS.set(c, room); ws.room = c; ws.send(JSON.stringify(roomInfo(room))); return;
@@ -811,7 +807,7 @@ function attach(server) {
         // a position belongs to one controller only
         const taken = blockSet([...r.members.values()].filter(x => x !== me).flatMap(x => x.pos || []));
         me.pos = want.filter(x => !taken.has(x)); bcast(r, roomInfo(r)); return; }
-      if (m.t === 'cfg' && r.host === ws.user.id) { if (m.cfg && !aptOk(m.cfg.apt, ws.user)) { ws.send(JSON.stringify({ t: 'err', e: 'airport' })); return; } r.cfg = Object.assign(r.cfg, m.cfg || {}); bcast(r, roomInfo(r)); return; }
+      if (m.t === 'cfg' && r.host === ws.user.id) { r.cfg = Object.assign(r.cfg, m.cfg || {}); bcast(r, roomInfo(r)); return; }
       if (m.t === 'host' && r.host === ws.user.id) { const k = r.members.get(String(m.id)); if (k && r.state !== 'run') { r.host = k.user.id; bcast(r, roomInfo(r)); } return; }   // hand the room to another member (Tower + Radar: the tower runs the shift)
       if (m.t === 'state' && r.host === ws.user.id) { r.state = m.state === 'run' ? 'run' : 'lobby'; bcast(r, roomInfo(r)); return; }
       if (m.t === 'kick' && r.host === ws.user.id) { const k = r.members.get(String(m.id)); if (k && k.ws !== ws) { k.ws.send(JSON.stringify({ t: 'closed', why: 'kicked' })); leave(k.ws); } return; }
