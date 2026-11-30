@@ -151,21 +151,24 @@
   function readMeta(){const ev=M.ev||{};ev.name=val('mName')||'AERA Event';ev.start=fromLocal(val('mStartT'));ev.len=+val('mLen')||120;ev.lvl=+val('mLvl');ev.signupOpen=val('mOpen')==='1';ev.id=ev.id||'ev-'+Date.now();ev.apt=val('mApt')||ev.apt||'EDDF';M.ev=ev;}
   const val=id=>{const e=document.getElementById(id);return e?e.value:'';};
   function payload(){readMeta();const ev=M.ev;return{id:ev.id,name:ev.name,apt:ev.apt,start:ev.start,meet:ev.start,end:0,lvl:ev.lvl,len:ev.len,split:true,signupOpen:ev.signupOpen,
-    groups:M.groups.map((g,i)=>({n:g.n||i+1,lang:g.lang||'',members:g.members.map(m=>({id:m.id,name:m.name,pos:m.pos}))}))};}
+    groups:M.groups.map((g,i)=>({n:g.n||i+1,lang:g.lang||'',members:g.members.map(m=>({id:m.id,name:m.name,pos:m.pos}))})),
+    pool:M.signups.filter(x=>!M.groups.some(g=>g.members.some(m=>String(m.id)===String(x.id)))).map(x=>({id:x.id,name:x.name,pos:x.pos||[]}))};}
 
   function wire(){
     const g=id=>document.getElementById(id);
     if(g('mReload'))g('mReload').onclick=()=>manager();
     if(g('mApt'))g('mApt').onchange=()=>{readMeta();renderManager();};
     if(g('mOut'))g('mOut').onclick=()=>{setTok('');boot();};
-    if(g('mAddG'))g('mAddG').onclick=()=>{readMeta();const n=(M.groups.reduce((a,x)=>Math.max(a,x.n),0)||0)+1;M.groups.push({n,lang:'',members:[]});renderManager();};
+    if(g('mAddG'))g('mAddG').onclick=()=>{readMeta();const n=(M.groups.reduce((a,x)=>Math.max(a,x.n),0)||0)+1;M.groups.push({n,lang:'',members:[]});renderManager();autosave();};
     if(g('mSave'))g('mSave').onclick=async()=>{const isNew=!M.ev;if(isNew&&!M.groups.length)M.groups=[{n:1,lang:'',members:[]}];const r=await save(false);if(isNew&&r&&r.ok)manager();};
     if(g('mStart'))g('mStart').onclick=async()=>{await save(true);const delay=prompt(T('Start in wie vielen Sekunden?','Start in how many seconds?'),'60');if(delay===null)return;const r=await api(EV+'/start',{method:'POST',body:JSON.stringify({delay:+delay||60})}).then(r=>r.json());msg(r.ok?T('Event gestartet.','Event started.'):r.error,!r.ok);setTimeout(manager,800);};
     if(g('mStop'))g('mStop').onclick=async()=>{if(!confirm(T('Event wirklich stoppen?','Really stop the event?')))return;await api(EV+'/stop',{method:'POST'});manager();};
     // delete group
-    root.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{readMeta();const gi=+b.dataset.del;const g2=M.groups[gi];if(g2&&g2.members.length&&!confirm(T('Gruppe mit Spielern löschen? Spieler wandern zurück in den Pool.','Delete group with players? They move back to the pool.')))return;M.groups.splice(gi,1);renderManager();});
+    root.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{readMeta();const gi=+b.dataset.del;const g2=M.groups[gi];if(g2&&g2.members.length&&!confirm(T('Gruppe mit Spielern löschen? Spieler wandern zurück in den Pool.','Delete group with players? They move back to the pool.')))return;
+      for(const m of (g2?g2.members:[]))if(!M.signups.some(x=>String(x.id)===String(m.id)))M.signups.push({id:m.id,name:m.name,avatar:'',pos:(m.pos||[]).slice(),mates:[],lang:'',note:'',t:Date.now(),group:null});
+      M.groups.splice(gi,1);renderManager();autosave();});
     // position chips
-    root.querySelectorAll('.ev-pcard .chips button').forEach(b=>b.onclick=e=>{e.stopPropagation();readMeta();const card=b.closest('.ev-pcard');const id=card.dataset.id;const gi=+card.closest('.ev-col').dataset.g;const g2=M.groups[gi];if(!g2)return;const m=g2.members.find(x=>String(x.id)===String(id));if(!m)return;const p=b.dataset.pos;const i=m.pos.indexOf(p);if(i<0)m.pos.push(p);else m.pos.splice(i,1);b.classList.toggle('on');});
+    root.querySelectorAll('.ev-pcard .chips button').forEach(b=>b.onclick=e=>{e.stopPropagation();readMeta();const card=b.closest('.ev-pcard');const id=card.dataset.id;const gi=+card.closest('.ev-col').dataset.g;const g2=M.groups[gi];if(!g2)return;const m=g2.members.find(x=>String(x.id)===String(id));if(!m)return;const p=b.dataset.pos;const i=m.pos.indexOf(p);if(i<0)m.pos.push(p);else m.pos.splice(i,1);b.classList.toggle('on');autosave();});
     // drag & drop
     root.querySelectorAll('.ev-pcard').forEach(c=>{
       c.addEventListener('dragstart',e=>{M.drag=c.dataset.id;c.classList.add('drag');e.dataTransfer.effectAllowed='move';});
@@ -183,8 +186,12 @@
     M.groups.forEach(g=>{const i=g.members.findIndex(m=>String(m.id)===String(id));if(i>=0){moved=g.members.splice(i,1)[0];}});
     if(!moved){const s=sById(id);moved={id:s.id,name:s.name,pos:(s.pos||[]).slice(0,3)};}
     if(gi>=0&&M.groups[gi])M.groups[gi].members.push(moved);
-    renderManager();
+    else if(!M.signups.some(x=>String(x.id)===String(moved.id)))M.signups.push({id:moved.id,name:moved.name,avatar:'',pos:(moved.pos||[]).slice(),mates:[],lang:'',note:'',t:Date.now(),group:null});
+    renderManager();autosave();
   }
+  // every change is saved right away (the button stays for peace of mind)
+  let AS=null;
+  function autosave(){if(!M.ev||!M.ev.id)return;clearTimeout(AS);msg(T('Speichert …','Saving …'));AS=setTimeout(async()=>{const r=await save(true);msg(r&&r.ok?T('Gespeichert ✓','Saved ✓'):T('Speichern fehlgeschlagen','Save failed'),!(r&&r.ok));},500);}
   const msg=(t,err)=>{const m=document.getElementById('mMsg');if(m){m.textContent=t;m.className='msg'+(err?' err':'');}};
   async function save(quiet){try{const r=await api(EV+'/roster',{method:'POST',body:JSON.stringify(payload())}).then(r=>r.json());
     if(!quiet)msg(r.ok?T('Roster gespeichert.','Roster saved.'):(r.error||'Fehler'),!r.ok);

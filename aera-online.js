@@ -298,6 +298,9 @@ function evClean(b, old) {
     state: old && old.id === String(b.id || 'event') ? old.state : 'scheduled', t0: old && old.id === String(b.id || 'event') ? old.t0 : null, seed: old && old.id === String(b.id || 'event') ? old.seed : null, groups,
     signups: (old && old.id === String(b.id || 'event') && old.signups) || {}, signupOpen: b.signupOpen !== false };
   for (const g of ev.groups) if (!g.code) g.code = evCode(g.n);
+  // people the manager moved out of a lobby (no website sign-up of their own) stay in the pool
+  for (const x of (Array.isArray(b.pool) ? b.pool : []).slice(0, 400)) { const id = String(x && x.id || '').replace(/[^\w-]/g, '').slice(0, 32); if (!id || ev.signups[id]) continue;
+    ev.signups[id] = { id, name: String(x.name || '?').slice(0, 40), avatar: '', pos: (Array.isArray(x.pos) ? x.pos : []).filter(y => EV_POS.includes(y)).slice(0, 8), mates: [], lang: '', note: '', t: Date.now(), byMgr: true }; }
   return ev;
 }
 // 0.17.6: sign-ups live on the website. A player picks the positions he can work and who he'd like to be grouped with;
