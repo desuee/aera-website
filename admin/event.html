@@ -56,11 +56,12 @@
 .hidden{display:none!important}
 @media(max-width:760px){.ev h1{font-size:32px}}
 </style>
-<style>body{margin:0;background:#050c17}.ev{margin-top:0;min-height:100vh}.ev-top{max-width:1280px;margin:0 auto;padding:18px 22px 0;font:14px Arial,Helvetica,sans-serif}.ev-top a{color:#8fc7ff;text-decoration:none;margin-right:14px}</style>
+<style>body{margin:0;background:#050c17}.ev{margin-top:0;min-height:100vh}.ev-top{max-width:1280px;margin:0 auto;padding:18px 22px 0;font:14px Arial,Helvetica,sans-serif}.ev-top a{color:#8fc7ff;text-decoration:none;margin-right:14px}.ev-top{display:flex;align-items:center}.lsw{margin-left:auto;display:flex;gap:4px}.lsw button{font:700 12px Arial,Helvetica,sans-serif;padding:6px 10px;border-radius:7px;border:1px solid rgba(255,255,255,.18);background:transparent;color:#9fb0c6;cursor:pointer}.lsw button.on{background:#1e88e5;border-color:#1e88e5;color:#fff}
+</style>
 </head>
 <body data-mode="admin">
-<div class="ev"><div class="ev-top"><a href="/admin/">← Admin</a><a href="/admin/aktiv">Aktivität</a><a href="/aera/event" target="_blank" rel="noopener">Anmeldeseite für Spieler ↗</a></div>
+<div class="ev"><div class="ev-top"><a href="/admin/">← Admin</a><a href="/admin/aktiv" data-de="Aktivität" data-en="Activity">Aktivität</a><a href="/aera/event" target="_blank" rel="noopener" data-de="Anmeldeseite für Spieler ↗" data-en="Player sign-up page ↗">Anmeldeseite für Spieler ↗</a><span class="lsw"><button data-lang="de">DE</button><button data-lang="en">EN</button></span></div>
 <div class="ev-in" id="root"><p class="muted">…</p></div></div>
-<script src="/aera-event.js?v=2"></script>
+<script src="/aera-event.js?v=4"></script>
 </body>
 </html>

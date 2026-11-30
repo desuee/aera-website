@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>Beta-Aktivität – AERA</title>
+<title>Beta – AERA</title>
 <link rel="icon" type="image/png" href="/img/brand-favicon-64.png">
 <link rel="stylesheet" href="/admin/style.css?v=4">
-<script src="/admin/aktiv.js?v=4" defer></script>
+<script src="/admin/aktiv.js?v=5" defer></script>
 <style>
 .ak{max-width:1180px;margin:0 auto;padding:28px 20px 60px;font-family:Arial,Helvetica,sans-serif}
 .ak h1{font:900 26px Arial,Helvetica,sans-serif;margin:0 0 4px}.ak .sub{opacity:.7;margin:0 0 20px;font-size:14px;line-height:1.5}
@@ -30,6 +30,7 @@
 .ak .st.never{background:rgba(255,107,107,.16);color:#ff8a8a}.ak .st.old{background:rgba(245,176,65,.16);color:#f5b041}.ak .st.ok{background:rgba(62,207,142,.14);color:#3ecf8e}
 .ak .err{color:#ff6b6b;font-weight:700;line-height:1.5}.ak .note{opacity:.65;font-size:13px;margin-top:14px;line-height:1.5}
 .ak .wrap{overflow-x:auto}
+.ak .lsw{float:right;display:flex;gap:4px}.ak .lsw button{font:700 12px Arial,Helvetica,sans-serif;padding:6px 10px;border-radius:7px;border:1px solid rgba(127,127,127,.35);background:transparent;color:inherit;cursor:pointer}.ak .lsw button.on{background:#2F7BFF;border-color:#2F7BFF;color:#fff}
 .ak td.nt{display:flex;gap:6px;align-items:center;min-width:260px}.ak td.nt label{cursor:pointer;font-size:15px;display:flex;gap:3px;align-items:center}
 .ak td.nt input[type=text]{flex:1;min-width:200px;padding:5px 8px;border-radius:6px;border:1px solid rgba(127,127,127,.35);background:transparent;color:inherit;font:13px Arial,Helvetica,sans-serif}
 .ak .st.keep{background:rgba(90,169,255,.16);color:#5AA9FF}
@@ -37,22 +38,22 @@
 </head>
 <body>
 <main class="ak">
-  <a class="back" href="/admin/#beta">← Admin</a> · <a class="back" href="/aera/live">Live-Karte</a>
-  <h1>AERA Beta – Aktivität</h1>
-  <p class="sub" id="sub">Lade …</p>
+  <a class="back" href="/admin/#beta">← Admin</a> · <a class="back" href="/aera/live" data-de="Live-Karte" data-en="Live map">Live-Karte</a> · <a class="back" href="/admin/event">Event</a><span class="lsw"><button data-lang="de">DE</button><button data-lang="en">EN</button></span>
+  <h1 data-de="AERA Beta – Aktivität" data-en="AERA beta – activity">AERA Beta – Aktivität</h1>
+  <p class="sub" id="sub">…</p>
   <div class="cards" id="cards"></div>
   <div class="bar">
-    <input type="search" id="q" placeholder="Name oder Discord-Name suchen …">
-    <label><input type="checkbox" id="team"> Team ausblenden</label>
-    <label>inaktiv ab <select id="lim"><option value="14">14 Tagen</option><option value="30">30 Tagen</option><option value="7">7 Tagen</option></select></label>
-    <label>Schonfrist <select id="grace"><option value="7">7 Tage</option><option value="14">14 Tage</option><option value="3">3 Tage</option></select></label>
-    <button id="reload">Neu laden</button>
-    <button id="copy">Namen kopieren</button>
-    <button id="csv" class="pri">CSV exportieren</button>
+    <input type="search" id="q" placeholder="Name oder Discord-Name suchen …" data-ph-de="Name oder Discord-Name suchen …" data-ph-en="Search name or Discord name …">
+    <label><input type="checkbox" id="team"> <span data-de="Team ausblenden" data-en="Hide team">Team ausblenden</span></label>
+    <label><span data-de="inaktiv ab" data-en="inactive after">inaktiv ab</span> <select id="lim"><option value="14" data-de="14 Tagen" data-en="14 days">14 Tagen</option><option value="30" data-de="30 Tagen" data-en="30 days">30 Tagen</option><option value="7" data-de="7 Tagen" data-en="7 days">7 Tagen</option></select></label>
+    <label><span data-de="Schonfrist" data-en="Grace period">Schonfrist</span> <select id="grace"><option value="7" data-de="7 Tage" data-en="7 days">7 Tage</option><option value="14" data-de="14 Tage" data-en="14 days">14 Tage</option><option value="3" data-de="3 Tage" data-en="3 days">3 Tage</option></select></label>
+    <button id="reload" data-de="Neu laden" data-en="Reload">Neu laden</button>
+    <button id="copy" data-de="Namen kopieren" data-en="Copy names">Namen kopieren</button>
+    <button id="csv" class="pri" data-de="CSV exportieren" data-en="Export CSV">CSV exportieren</button>
   </div>
   <div class="wrap"><table id="t"><thead><tr>
-    <th data-s="name">Tester</th><th data-s="st">Status</th><th data-s="note">Notiz</th><th data-s="got" class="n">Beta seit</th><th data-s="lastAny" class="n">Zuletzt aktiv</th><th data-s="played" class="n">Zuletzt gespielt</th>
-    <th data-s="opened" class="n">Spiel geöffnet</th><th data-s="min" class="n">Minuten</th><th data-s="shifts" class="n">Schichten</th><th data-s="mp" class="n">MP</th><th data-s="ranked" class="n">Ranked</th><th data-s="ver">Version</th><th data-s="joined" class="n">Auf Discord seit</th>
+    <th data-s="name" data-de="Tester" data-en="Tester">Tester</th><th data-s="st">Status</th><th data-s="note" data-de="Notiz" data-en="Note">Notiz</th><th data-s="got" class="n" data-de="Beta seit" data-en="Beta since">Beta seit</th><th data-s="lastAny" class="n" data-de="Zuletzt aktiv" data-en="Last active">Zuletzt aktiv</th><th data-s="played" class="n" data-de="Zuletzt gespielt" data-en="Last played">Zuletzt gespielt</th>
+    <th data-s="opened" class="n" data-de="Spiel geöffnet" data-en="Game opened">Spiel geöffnet</th><th data-s="min" class="n" data-de="Minuten" data-en="Minutes">Minuten</th><th data-s="shifts" class="n" data-de="Schichten" data-en="Shifts">Schichten</th><th data-s="mp" class="n">MP</th><th data-s="ranked" class="n">Ranked</th><th data-s="ver">Version</th><th data-s="joined" class="n" data-de="Auf Discord seit" data-en="On Discord since">Auf Discord seit</th>
   </tr></thead><tbody></tbody></table></div>
   <p class="note" id="note"></p>
 </main>

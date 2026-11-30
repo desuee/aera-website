@@ -55,6 +55,7 @@
 </style>
 <section class="ad"><div class="ad-in" id="root"><p class="muted">…</p></div></section>
 </main>
+<script src="/aera.js?v=4"></script>
 <script>
 (function(){
   const en=()=>(document.documentElement.lang||'de')==='en';const T=(de,e)=>en()?e:de;
@@ -86,6 +87,7 @@
     document.getElementById('out').onclick=()=>{setTok('');boot();};
   }
   boot();
+  document.querySelectorAll('[data-lang]').forEach(b=>b.addEventListener('click',()=>setTimeout(boot,50)));
 })();
 </script>
 </body>

@@ -260,7 +260,27 @@ async function nluRun(body) {
 const EVENT_KEY = process.env.AERA_EVENT_KEY || '';
 const ADMINS = () => (process.env.AERA_ADMIN_IDS || '').split(',').map(x => x.trim()).filter(Boolean);
 const isAdmin = me => !!me && ADMINS().includes(String(me.id));
-const EV_POS = ['DEL', 'GND', 'TWR', 'APP', 'ARR', 'DEP', 'CTR', 'RHN'];
+const EV_POS = ['DEL', 'GND', 'GNDW', 'GNDC', 'GNDE', 'TWR', 'TWRN', 'TWRS', 'APP', 'ARR', 'DEP', 'CTR', 'RHN'];   // split seats: Frankfurt N/S tower, W/E ground; Heathrow 1/2/3 GND, INT (APP), FIN (ARR), TC (CTR)
+const EV_APT = ['EDDF', 'EGLL'];
+const DAPI = () => (process.env.DISCORD_API_URL || 'https://discord.com/api/v10').replace(/\/$/, '');   // test override, like beta.js
+const EV_TWR = ['TWR', 'TWRN', 'TWRS'], EV_GND = ['DEL', 'GND', 'GNDW', 'GNDC', 'GNDE'];
+// event managers: AERA admins plus everyone with the Discord role "Event Manager" (or the roles in AERA_EVENT_ROLE_IDS)
+let EVR = { t: 0, ids: [] };
+async function evRoleIds() {
+  const env = (process.env.AERA_EVENT_ROLE_IDS || '').split(',').map(x => x.trim()).filter(Boolean);
+  if (Date.now() - EVR.t < 600e3) return env.concat(EVR.ids);
+  const bot = process.env.DISCORD_BOT_TOKEN, g = process.env.DISCORD_GUILD_ID; EVR.t = Date.now();
+  if (bot && g) { try { const r = await fetch(`${DAPI()}/guilds/${g}/roles`, { headers: { Authorization: 'Bot ' + bot }, signal: AbortSignal.timeout(8000) });
+    if (r.ok) EVR.ids = (await r.json()).filter(x => /event[\s-]*manag/i.test(x.name || '')).map(x => String(x.id)); } catch (_) {} }
+  return env.concat(EVR.ids);
+}
+const EVM = new Map();   // user id -> { t, ok }   (roles are asked at most once a minute per person)
+async function evMgr(me) {
+  if (!me) return false; if (isAdmin(me)) return true;
+  const c = EVM.get(String(me.id)); if (c && Date.now() - c.t < 60e3) return c.ok;
+  const want = await evRoleIds(); const have = want.length ? await memberRoles(me.id) : [];
+  const ok = have.some(x => want.includes(String(x))); EVM.set(String(me.id), { t: Date.now(), ok }); return ok;
+}
 const keyOk = req => { const k = String(req.headers['x-event-key'] || ''); if (!EVENT_KEY || k.length !== EVENT_KEY.length) return false; return crypto.timingSafeEqual(Buffer.from(k), Buffer.from(EVENT_KEY)); };
 const evCode = n => { let c; do { c = 'E' + String(n).padStart(2, '0').slice(-2) + Array.from(crypto.randomBytes(2), b => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[b % 32]).join(''); } while ((ROOMS.has(c) && !(ROOMS.get(c).event)) || (DB.event && DB.event.groups.some(g => g.code === c))); return c; };
 const evPub = ev => ev && { id: ev.id, name: ev.name, apt: ev.apt, start: ev.start, meet: ev.meet, end: ev.end, split: ev.split, lvl: ev.lvl, state: ev.state, t0: ev.t0 || null, seed: ev.state === 'live' ? ev.seed : null, len: ev.len, now: Date.now(), groups: ev.groups.length };
@@ -269,11 +289,11 @@ function evClean(b, old) {
   const groups = (Array.isArray(b.groups) ? b.groups : []).slice(0, 40).map((g, i) => {
     const n = Math.max(1, Math.min(99, +g.n || i + 1));
     const members = (Array.isArray(g.members) ? g.members : []).slice(0, 6).map(m => ({ id: String(m.id || '').replace(/[^\w-]/g, '').slice(0, 32), name: String(m.name || '?').slice(0, 40), pos: (Array.isArray(m.pos) ? m.pos : []).filter(x => EV_POS.includes(x)).slice(0, 3) })).filter(m => m.id);
-    const tw = members.find(m => m.pos.includes('TWR')) || members.find(m => m.pos.some(x => ['DEL', 'GND'].includes(x))) || members[0];
+    const tw = members.find(m => m.pos.some(x => EV_TWR.includes(x))) || members.find(m => m.pos.some(x => EV_GND.includes(x))) || members[0];
     const keep = old && old.groups.find(x => x.n === n);
     return { n, lang: String(g.lang || '').slice(0, 8), code: keep ? keep.code : null, host: tw ? tw.id : null, members };
   });
-  const ev = { id: String(b.id || 'event').slice(0, 40), name: String(b.name || 'AERA Event').slice(0, 80), apt: 'EDDF', start: +b.start || 0, meet: +b.meet || 0, end: +b.end || 0,
+  const ev = { id: String(b.id || 'event').slice(0, 40), name: String(b.name || 'AERA Event').slice(0, 80), apt: EV_APT.includes(String(b.apt || '').toUpperCase()) ? String(b.apt).toUpperCase() : 'EDDF', start: +b.start || 0, meet: +b.meet || 0, end: +b.end || 0,
     split: b.split !== false, lvl: Math.max(0, Math.min(3, b.lvl == null ? 1 : +b.lvl)), len: Math.max(30, Math.min(180, +b.len || 120)),
     state: old && old.id === String(b.id || 'event') ? old.state : 'scheduled', t0: old && old.id === String(b.id || 'event') ? old.t0 : null, seed: old && old.id === String(b.id || 'event') ? old.seed : null, groups,
     signups: (old && old.id === String(b.id || 'event') && old.signups) || {}, signupOpen: b.signupOpen !== false };
@@ -301,7 +321,7 @@ function evRooms() {   // one room per group; rooms of groups that are gone are 
   if (!ev) return;
   for (const g of ev.groups) {
     let r = ROOMS.get(g.code);
-    const cfg = { mode: 'MIX', apt: 'EDDF', lvl: ev.lvl, wxs: 'LIVE', rwy: 'AUTO', event: ev.id, evName: ev.name, evGroup: g.n, len: ev.len };
+    const cfg = { mode: 'MIX', apt: ev.apt || 'EDDF', lvl: ev.lvl, wxs: 'LIVE', rwy: 'AUTO', event: ev.id, evName: ev.name, evGroup: g.n, len: ev.len };
     if (!r) { r = { code: g.code, host: g.host, cfg, state: 'lobby', members: new Map(), event: true }; ROOMS.set(g.code, r); }
     else { r.cfg = Object.assign(r.cfg, cfg); if (!r.members.has(r.host) || r.state !== 'run') r.host = g.host; }
     r.allow = new Map(g.members.map(m => [m.id, m.pos]));
@@ -316,7 +336,7 @@ function evFixHosts() {   // at the start: whoever is really there runs the towe
     const here = id => { const m = r.members.get(id); return m && !m.away && m.ws.readyState === 1; };
     if (here(r.host)) continue;
     const ids = [...r.members.keys()].filter(here); if (!ids.length) continue;
-    const nh = ids.find(id => (r.members.get(id).pos || []).some(x => ['TWR', 'GND', 'DEL'].includes(x))) || ids[0];
+    const nh = ids.find(id => (r.members.get(id).pos || []).some(x => EV_TWR.concat(EV_GND).includes(x))) || ids[0];
     r.host = nh; const me = r.members.get(nh); const taken = new Set([...r.members.values()].filter(x => x !== me).flatMap(x => x.pos || []));
     me.pos = ['DEL', 'GND', 'TWR'].filter(x => !taken.has(x)); bcast(r, roomInfo(r));
   }
@@ -355,7 +375,7 @@ const addonOwned = (me, apt) => !!me && addonsOf(me.id).includes(String(apt || '
 async function addonRole(uid, icao) {
   const a = ADDONS().find(x => x.icao === icao), bot = process.env.DISCORD_BOT_TOKEN, g = process.env.DISCORD_GUILD_ID;
   if (!a || !a.role || !bot || !g || !/^\d+$/.test(String(uid))) return;
-  const r = await fetch(`https://discord.com/api/v10/guilds/${g}/members/${uid}/roles/${a.role}`, { method: 'PUT', headers: { Authorization: 'Bot ' + bot, 'X-Audit-Log-Reason': 'AERA add-on ' + icao }, signal: AbortSignal.timeout(10000) });
+  const r = await fetch(`${DAPI()}/guilds/${g}/members/${uid}/roles/${a.role}`, { method: 'PUT', headers: { Authorization: 'Bot ' + bot, 'X-Audit-Log-Reason': 'AERA add-on ' + icao }, signal: AbortSignal.timeout(10000) });
   if (!r.ok && r.status !== 204) console.warn('add-on role', icao, uid, r.status);
 }
 function addonGrant(uid, icao, src) {
@@ -367,7 +387,7 @@ function addonGrant(uid, icao, src) {
 // Discord roles of a member (bot token) – people who got the add-on role by hand count as owners too
 async function memberRoles(uid) {
   const bot = process.env.DISCORD_BOT_TOKEN, g = process.env.DISCORD_GUILD_ID; if (!bot || !g || !/^\d+$/.test(String(uid))) return [];
-  try { const r = await fetch(`https://discord.com/api/v10/guilds/${g}/members/${uid}`, { headers: { Authorization: 'Bot ' + bot }, signal: AbortSignal.timeout(8000) }); if (!r.ok) return []; return (await r.json()).roles || []; } catch (_) { return []; }
+  try { const r = await fetch(`${DAPI()}/guilds/${g}/members/${uid}`, { headers: { Authorization: 'Bot ' + bot }, signal: AbortSignal.timeout(8000) }); if (!r.ok) return []; return (await r.json()).roles || []; } catch (_) { return []; }
 }
 const readForm = req => new Promise((resolve, reject) => { let n = 0; const c = []; req.on('data', d => { n += d.length; if (n > 2e5) { reject(new Error('too large')); req.destroy(); } else c.push(d); }); req.on('end', () => resolve(Buffer.concat(c).toString())); req.on('error', reject); });
 const aptOk = (apt, me) => { apt = String(apt || '').toUpperCase(); if (!apt) return true; if (PLAY_APT.includes(apt)) return true; return addonOwned(me, apt); };
@@ -676,17 +696,17 @@ async function handle(req, res, u, p, send, readJson) {
     if (!uid || !ADDONS().some(a => a.icao === ic)) { J(400, { error: 'id / icao' }); return true; }
     if (b.revoke) { const L = addonsOf(uid); const i = L.indexOf(ic); if (i >= 0) L.splice(i, 1); save(); J(200, { ok: true, owned: addonsOf(uid) }); return true; }
     addonGrant(uid, ic, 'admin ' + me.name); J(200, { ok: true, owned: addonsOf(uid) }); return true; }
-  if (p === '/api/aera/event/me') { const ev = DB.event; J(200, { event: evPub(ev), mine: evMine(ev, me.id), admin: isAdmin(me), signup: ev && ev.signups && ev.signups[String(me.id)] || null, signupOpen: !!(ev && ev.signupOpen !== false) }); return true; }
+  if (p === '/api/aera/event/me') { const ev = DB.event; J(200, { event: evPub(ev), mine: evMine(ev, me.id), admin: await evMgr(me), signup: ev && ev.signups && ev.signups[String(me.id)] || null, signupOpen: !!(ev && ev.signupOpen !== false) }); return true; }
   if (p === '/api/aera/event/signup' && req.method === 'POST') { const b = await readJson(req); const r = evSignup(DB.event, me, b); J(r.error ? 409 : 200, r); return true; }
   if (p === '/api/aera/event/signup' && req.method === 'DELETE') { const ev = DB.event; if (ev && ev.signups) { delete ev.signups[String(me.id)]; save(); evBroadcast(); } J(200, { ok: true }); return true; }
   // event manager: full roster control on the website (drag & drop). Admins only.
-  if (p === '/api/aera/event/roster' && req.method === 'GET') { if (!isAdmin(me)) { J(403, { error: 'no access' }); return true; }
+  if (p === '/api/aera/event/roster' && req.method === 'GET') { if (!(await evMgr(me))) { J(403, { error: 'no access' }); return true; }
     const ev = DB.event; J(200, { event: ev ? Object.assign(evPub(ev), { split: ev.split, signupOpen: ev.signupOpen !== false }) : null, status: evStatus(), signups: evSignupPub(ev) }); return true; }
-  if (p === '/api/aera/event/roster' && req.method === 'POST') { if (!isAdmin(me)) { J(403, { error: 'no access' }); return true; }
+  if (p === '/api/aera/event/roster' && req.method === 'POST') { if (!(await evMgr(me))) { J(403, { error: 'no access' }); return true; }
     const b = await readJson(req); DB.event = b && b.clear ? null : evClean(b || {}, DB.event); save(); evRooms(); evBroadcast(); J(200, Object.assign({ ok: true }, evStatus())); return true; }
-  if (p === '/api/aera/event/start' && req.method === 'POST') { if (!isAdmin(me)) { J(403, { error: 'no access' }); return true; } const b = await readJson(req); const r = evStart(b && b.delay); J(r.error ? 409 : 200, r); return true; }
-  if (p === '/api/aera/event/stop' && req.method === 'POST') { if (!isAdmin(me)) { J(403, { error: 'no access' }); return true; } if (DB.event) { DB.event.state = 'scheduled'; DB.event.t0 = null; DB.event.seed = null; save(); for (const r of ROOMS.values()) if (r.event) { r.state = 'lobby'; bcast(r, roomInfo(r)); } evBroadcast(); } J(200, { ok: true }); return true; }
-  if (p === '/api/aera/event/status') { if (!isAdmin(me)) { J(403, { error: 'no access' }); return true; } J(200, evStatus()); return true; }
+  if (p === '/api/aera/event/start' && req.method === 'POST') { if (!(await evMgr(me))) { J(403, { error: 'no access' }); return true; } const b = await readJson(req); const r = evStart(b && b.delay); J(r.error ? 409 : 200, r); return true; }
+  if (p === '/api/aera/event/stop' && req.method === 'POST') { if (!(await evMgr(me))) { J(403, { error: 'no access' }); return true; } if (DB.event) { DB.event.state = 'scheduled'; DB.event.t0 = null; DB.event.seed = null; save(); for (const r of ROOMS.values()) if (r.event) { r.state = 'lobby'; bcast(r, roomInfo(r)); } evBroadcast(); } J(200, { ok: true }); return true; }
+  if (p === '/api/aera/event/status') { if (!(await evMgr(me))) { J(403, { error: 'no access' }); return true; } J(200, evStatus()); return true; }
     if (p === '/api/aera/studio') {
     const ids = (process.env.AERA_ADMIN_IDS || '').split(',').map(x => x.trim()).filter(Boolean);
     if (!ids.includes(String(me.id))) { J(403, { error: 'no access' }); return true; }
@@ -850,4 +870,4 @@ function betaNoteSet(id, note, keep, by) {
   if (!note && !keep) delete N[id]; else N[id] = { note, keep, by: String(by || '').slice(0, 60), t: Date.now() };
   save(); return { ok: true, note: N[id] || null };
 }
-module.exports = { evAdmin, betaNotes, betaNoteSet, handle, attach, liveAdmin, seen, betaActivity, perf, rankOf, check, makeToken, readToken, sttStats: () => STT_STATS, nluStats: () => NLU_STATS };
+module.exports = { evMgr, evAdmin, betaNotes, betaNoteSet, handle, attach, liveAdmin, seen, betaActivity, perf, rankOf, check, makeToken, readToken, sttStats: () => STT_STATS, nluStats: () => NLU_STATS };
