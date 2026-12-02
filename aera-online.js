@@ -290,7 +290,8 @@ const evMine = (ev, id) => { if (!ev) return null; for (const g of ev.groups) { 
 function evClean(b, old) {
   const groups = (Array.isArray(b.groups) ? b.groups : []).slice(0, 40).map((g, i) => {
     const n = Math.max(1, Math.min(99, +g.n || i + 1));
-    const members = (Array.isArray(g.members) ? g.members : []).slice(0, 6).map(m => ({ id: String(m.id || '').replace(/[^\w-]/g, '').slice(0, 32), name: String(m.name || '?').slice(0, 40), pos: (Array.isArray(m.pos) ? m.pos : []).filter(x => EV_POS.includes(x)).slice(0, 3) })).filter(m => m.id);
+    // a group can hold a full split crew (all EV_POS seats) – before only 6 players / 3 positions were kept and the rest fell back to "unassigned"
+    const members = (Array.isArray(g.members) ? g.members : []).slice(0, EV_POS.length + 4).map(m => ({ id: String(m.id || '').replace(/[^\w-]/g, '').slice(0, 32), name: String(m.name || '?').slice(0, 40), pos: (Array.isArray(m.pos) ? m.pos : []).filter(x => EV_POS.includes(x)).slice(0, EV_POS.length) })).filter(m => m.id);
     const tw = members.find(m => m.pos.some(x => EV_TWR.includes(x))) || members.find(m => m.pos.some(x => EV_GND.includes(x))) || members[0];
     const keep = old && old.groups.find(x => x.n === n);
     return { n, lang: String(g.lang || '').slice(0, 8), code: keep ? keep.code : null, host: tw ? tw.id : null, members };
@@ -298,7 +299,8 @@ function evClean(b, old) {
   const ev = { id: String(b.id || 'event').slice(0, 40), name: String(b.name || 'AERA Event').slice(0, 80), apt: EV_APT.includes(String(b.apt || '').toUpperCase()) ? String(b.apt).toUpperCase() : 'EDDF', start: +b.start || 0, meet: +b.meet || 0, end: +b.end || 0,
     split: b.split !== false, lvl: Math.max(0, Math.min(3, b.lvl == null ? 1 : +b.lvl)), len: Math.max(30, Math.min(180, +b.len || 120)),
     state: old && old.id === String(b.id || 'event') ? old.state : 'scheduled', t0: old && old.id === String(b.id || 'event') ? old.t0 : null, seed: old && old.id === String(b.id || 'event') ? old.seed : null, groups,
-    signups: (old && old.id === String(b.id || 'event') && old.signups) || {}, signupOpen: b.signupOpen !== false };
+    signups: (old && old.id === String(b.id || 'event') && old.signups) || {}, signupOpen: b.signupOpen !== false,
+    rev: ((old && old.rev) || 0) + 1 };
   for (const g of ev.groups) if (!g.code) g.code = evCode(g.n);
   // people the manager moved out of a lobby (no website sign-up of their own) stay in the pool
   for (const x of (Array.isArray(b.pool) ? b.pool : []).slice(0, 400)) { const id = String(x && x.id || '').replace(/[^\w-]/g, '').slice(0, 32); if (!id || ev.signups[id]) continue;
@@ -316,6 +318,9 @@ function evSignup(ev, me, b) {
   (ev.signups || (ev.signups = {}))[String(me.id)] = { id: String(me.id), name: me.name, avatar: me.avatar || '', pos, mates, lang: String(b.lang || '').slice(0, 8), note: String(b.note || '').slice(0, 200), t: Date.now() };
   save(); evBroadcast(); return { ok: true };
 }
+// roster saves carry the revision the page loaded; an older one means somebody else saved in between
+const evStale = b => !!(b && !b.clear && b.rev != null && DB.event && +b.rev !== (DB.event.rev || 0));
+const evSaveRes = () => Object.assign({ ok: true, rev: DB.event ? DB.event.rev || 0 : 0 }, evStatus());
 const evSignupPub = ev => Object.values((ev && ev.signups) || {}).map(s => {
   const g = ev.groups.find(x => x.members.some(m => String(m.id) === String(s.id)));
   return { id: s.id, name: s.name, avatar: s.avatar, pos: s.pos, mates: s.mates, lang: s.lang, note: s.note, t: s.t, group: g ? g.n : null };
@@ -724,9 +729,10 @@ async function handle(req, res, u, p, send, readJson) {
   if (p === '/api/aera/event/signup' && req.method === 'DELETE') { const ev = DB.event; if (ev && ev.signups) { delete ev.signups[String(me.id)]; save(); evBroadcast(); } J(200, { ok: true }); return true; }
   // event manager: full roster control on the website (drag & drop). Admins only.
   if (p === '/api/aera/event/roster' && req.method === 'GET') { if (!(await evMgr(me))) { J(403, { error: 'no access' }); return true; }
-    const ev = DB.event; J(200, { event: ev ? Object.assign(evPub(ev), { split: ev.split, signupOpen: ev.signupOpen !== false }) : null, status: evStatus(), signups: evSignupPub(ev) }); return true; }
+    const ev = DB.event; J(200, { event: ev ? Object.assign(evPub(ev), { split: ev.split, signupOpen: ev.signupOpen !== false, rev: ev.rev || 0 }) : null, status: evStatus(), signups: evSignupPub(ev) }); return true; }
   if (p === '/api/aera/event/roster' && req.method === 'POST') { if (!(await evMgr(me))) { J(403, { error: 'no access' }); return true; }
-    const b = await readJson(req); DB.event = b && b.clear ? null : evClean(b || {}, DB.event); save(); evRooms(); evBroadcast(); J(200, Object.assign({ ok: true }, evStatus())); return true; }
+    const b = await readJson(req); if (evStale(b)) { J(409, { error: 'conflict', rev: DB.event.rev || 0 }); return true; }
+    DB.event = b && b.clear ? null : evClean(b || {}, DB.event); save(); evRooms(); evBroadcast(); J(200, evSaveRes()); return true; }
   if (p === '/api/aera/event/start' && req.method === 'POST') { if (!(await evMgr(me))) { J(403, { error: 'no access' }); return true; } const b = await readJson(req); const r = evStart(b && b.delay); J(r.error ? 409 : 200, r); return true; }
   if (p === '/api/aera/event/stop' && req.method === 'POST') { if (!(await evMgr(me))) { J(403, { error: 'no access' }); return true; } if (DB.event) { DB.event.state = 'scheduled'; DB.event.t0 = null; DB.event.seed = null; save(); for (const r of ROOMS.values()) if (r.event) { r.state = 'lobby'; bcast(r, roomInfo(r)); } evBroadcast(); } J(200, { ok: true }); return true; }
   if (p === '/api/aera/event/status') { if (!(await evMgr(me))) { J(403, { error: 'no access' }); return true; } J(200, evStatus()); return true; }
@@ -881,8 +887,8 @@ function attach(server) {
 
 // /admin/event (admin login on the website, no Discord admin id needed) and /admin/aktiv notes
 const evAdmin = {
-  roster: () => { const ev = DB.event; return { event: ev ? Object.assign(evPub(ev), { split: ev.split, signupOpen: ev.signupOpen !== false }) : null, status: evStatus(), signups: evSignupPub(ev) }; },
-  save: b => { DB.event = b && b.clear ? null : evClean(b || {}, DB.event); save(); evRooms(); evBroadcast(); return Object.assign({ ok: true }, evStatus()); },
+  roster: () => { const ev = DB.event; return { event: ev ? Object.assign(evPub(ev), { split: ev.split, signupOpen: ev.signupOpen !== false, rev: ev.rev || 0 }) : null, status: evStatus(), signups: evSignupPub(ev) }; },
+  save: b => { if (evStale(b)) return { error: 'conflict', rev: DB.event.rev || 0 }; DB.event = b && b.clear ? null : evClean(b || {}, DB.event); save(); evRooms(); evBroadcast(); return evSaveRes(); },
   start: delay => evStart(delay),
   stop: () => { if (DB.event) { DB.event.state = 'scheduled'; DB.event.t0 = null; DB.event.seed = null; save(); for (const r of ROOMS.values()) if (r.event) { r.state = 'lobby'; bcast(r, roomInfo(r)); } evBroadcast(); } return { ok: true }; },
 };

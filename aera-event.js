@@ -35,12 +35,14 @@
 
   function gate(msg){REDRAW=()=>gate(msg);root.innerHTML=`<h1>AERA Event</h1><p class="lead">${T('Melde dich mit Discord an, um dich für das Event anzumelden und deine Positionen zu wählen.','Sign in with Discord to join the event and pick your positions.')}</p>${msg?`<p class="msg err">${esc(msg)}</p>`:''}${login()}`;}
 
+  let ME=null,VIEW='';   // team members with manager rights can switch to their own sign-up
   async function boot(){
     if(ADMIN){manager();return;}
     if(!tok()){gate();return;}
     let d;try{d=await api('/api/aera/event/me').then(r=>r.json());}catch(_){gate(T('Verbindung fehlgeschlagen.','Connection failed.'));return;}
     if(d&&d.error==='Not signed in'){setTok('');gate();return;}
-    if(d&&d.admin){manager();return;}
+    ME=d;
+    if(d&&d.admin&&VIEW!=='player'){manager();return;}
     player(d);
   }
 
@@ -48,6 +50,7 @@
   function player(d){
     REDRAW=()=>player(d);
     const ev=d&&d.event;
+    if(!ev&&d.admin){root.innerHTML=`<h1>AERA Event</h1><p class="lead">${T('Gerade ist kein Event geplant.','No event is scheduled right now.')}</p><p><button class="btn b" id="pMgr">${T('Zum Event-Manager','Open event manager')}</button></p>`;document.getElementById('pMgr').onclick=()=>{VIEW='';manager();};return;}
     if(!ev){root.innerHTML=`<h1>AERA Event</h1><p class="lead">${T('Gerade ist kein Event geplant. Schau später wieder vorbei oder halte den Discord im Blick.','No event is scheduled right now. Check back later or watch the Discord.')}</p>`;return;}
     const su=d.signup;const mine=d.mine;const open=d.signupOpen;
     let pos=su?su.pos.slice():[];let note=su?su.note:'';let lang=su?su.lang:(en()?'en':'de');
@@ -70,7 +73,7 @@
       h.push(`<label class="f">${T('Wunsch-Mitspieler / Anmerkung','Preferred teammates / note')}</label><textarea id="pNote" placeholder="${T('Mit wem möchtest du zusammenspielen? Namen reinschreiben.','Who would you like to play with? Add names.')}">${esc(note)}</textarea>`);
       h.push(`<div class="act"><button class="btn b" id="pSave">${su?T('Anmeldung aktualisieren','Update sign-up'):T('Anmelden','Sign up')}</button>${su?`<button class="btn r" id="pDel">${T('Abmelden','Withdraw')}</button>`:''}</div><div class="msg" id="pMsg"></div></div>`);
     }
-    h.push(`<p class="muted"><button class="btn gh" id="pOut">${T('Abmelden (Discord)','Sign out')}</button></p>`);
+    h.push(`<p class="muted">${d.admin?`<button class="btn b" id="pMgr">${T('Zum Event-Manager','Open event manager')}</button> `:''}<button class="btn gh" id="pOut">${T('Abmelden (Discord)','Sign out')}</button></p>`);
     root.innerHTML=h.join('');
     const posEl=document.getElementById('pPos');
     if(posEl)posEl.addEventListener('click',e=>{const b=e.target.closest('button[data-p]');if(!b)return;const p=b.dataset.p;const i=pos.indexOf(p);if(i<0)pos.push(p);else pos.splice(i,1);b.classList.toggle('on');});
@@ -81,14 +84,15 @@
         if(r.ok){msg(T('Gespeichert! Du stehst auf der Liste.','Saved! You are on the list.'));setTimeout(boot,700);}else msg(r.error||'Fehler',1);}catch(_){msg(T('Fehler beim Speichern.','Could not save.'),1);}sv.disabled=false;};
     const del=document.getElementById('pDel');
     if(del)del.onclick=async()=>{del.disabled=true;await api('/api/aera/event/signup',{method:'DELETE'});boot();};
-    document.getElementById('pOut').onclick=()=>{setTok('');boot();};
+    document.getElementById('pOut').onclick=()=>{setTok('');VIEW='';boot();};
+    const mg=document.getElementById('pMgr');if(mg)mg.onclick=()=>{VIEW='';manager();};
   }
 
   // ---------------- MANAGER ----------------
-  let M={ev:null,groups:[],signups:[],status:null,drag:null};
+  let M={ev:null,groups:[],signups:[],status:null,drag:null,rev:0};
   async function manager(){
     let d;try{d=await api(EV+'/roster').then(r=>r.json());}catch(_){gate(T('Verbindung fehlgeschlagen.','Connection failed.'));return;}
-    M.ev=d.event;M.signups=d.signups||[];M.status=d.status;
+    M.ev=d.event;M.signups=d.signups||[];M.status=d.status;M.rev=d.event?d.event.rev||0:0;
     M.groups=(d.status&&d.status.groups||[]).map(g=>({n:g.n,lang:g.lang||'',members:g.members.map(m=>({id:m.id,name:m.name,pos:(m.pos||[]).slice()}))}));
     renderManager();
   }
@@ -107,7 +111,7 @@
       if(state==='live')h.push(`<button class="btn r" id="mStop">${T('Event stoppen','Stop event')}</button>`);
       else h.push(`<button class="btn y" id="mStart">${T('Event starten','Start event')}</button>`);
       h.push(`<button class="btn gh" id="mNew">${T('Neues Event','New event')}</button>`);}
-    h.push(ADMIN?`<span style="flex:1"></span><a class="btn gh" href="/aera/event" target="_blank" rel="noopener">${T('Anmeldeseite \u2197','Sign-up page \u2197')}</a></div>`:`<span style="flex:1"></span><button class="btn gh" id="mOut">${T('Abmelden','Sign out')}</button></div>`);
+    h.push(ADMIN?`<span style="flex:1"></span><a class="btn gh" href="/aera/event" target="_blank" rel="noopener">${T('Anmeldeseite \u2197','Sign-up page \u2197')}</a></div>`:`<span style="flex:1"></span>${ev?`<button class="btn b" id="mMe">${ME&&ME.signup?T('Meine Anmeldung','My sign-up'):T('Selbst anmelden','Sign myself up')}</button>`:''}<button class="btn gh" id="mOut">${T('Abmelden','Sign out')}</button></div>`);
 
     // event meta
     h.push(`<div class="card"><h2>${ev?T('Event','Event'):T('Neues Event anlegen','Create event')}</h2>`);
@@ -153,6 +157,7 @@
   const val=id=>{const e=document.getElementById(id);return e?e.value:'';};
   function payload(){readMeta();const ev=M.ev;return{id:ev.id,name:ev.name,apt:ev.apt,start:ev.start,meet:ev.start,end:0,lvl:ev.lvl,len:ev.len,split:true,signupOpen:ev.signupOpen,
     groups:M.groups.map((g,i)=>({n:g.n||i+1,lang:g.lang||'',members:g.members.map(m=>({id:m.id,name:m.name,pos:m.pos}))})),
+    rev:M.ev?M.rev:undefined,
     pool:M.signups.filter(x=>!M.groups.some(g=>g.members.some(m=>String(m.id)===String(x.id)))).map(x=>({id:x.id,name:x.name,pos:x.pos||[]}))};}
 
   function wire(){
@@ -161,9 +166,10 @@
     if(g('mNew'))g('mNew').onclick=async()=>{
       if(!confirm(T('Neues Event anlegen?\n\nDas aktuelle Event wird komplett gelöscht: alle Gruppen, alle Anmeldungen und die Event-Lobbys. Danach legst du das neue Event an und die Anmeldung auf der Website startet frisch.',
                     'Create a new event?\n\nThe current event is deleted completely: all groups, all sign-ups and the event lobbies. Then you create the new event and sign-ups on the website start fresh.')))return;
-      clearTimeout(AS);await api(EV+'/roster',{method:'POST',body:JSON.stringify({clear:true})});M={ev:null,groups:[],signups:[],status:null,drag:null};manager();};
+      clearTimeout(AS);await api(EV+'/roster',{method:'POST',body:JSON.stringify({clear:true})});M={ev:null,groups:[],signups:[],status:null,drag:null,rev:0};manager();};
     if(g('mApt'))g('mApt').onchange=()=>{readMeta();renderManager();};
-    if(g('mOut'))g('mOut').onclick=()=>{setTok('');boot();};
+    if(g('mOut'))g('mOut').onclick=()=>{setTok('');VIEW='';boot();};
+    if(g('mMe'))g('mMe').onclick=async()=>{clearTimeout(AS);if(PEND)await PEND;VIEW='player';boot();};
     if(g('mAddG'))g('mAddG').onclick=()=>{readMeta();const n=(M.groups.reduce((a,x)=>Math.max(a,x.n),0)||0)+1;M.groups.push({n,lang:'',members:[]});renderManager();autosave();};
     if(g('mSave'))g('mSave').onclick=async()=>{const isNew=!M.ev;if(isNew&&!M.groups.length)M.groups=[{n:1,lang:'',members:[]}];const r=await save(false);if(isNew&&r&&r.ok)manager();};
     if(g('mStart'))g('mStart').onclick=async()=>{await save(true);const delay=prompt(T('Start in wie vielen Sekunden?','Start in how many seconds?'),'60');if(delay===null)return;const r=await api(EV+'/start',{method:'POST',body:JSON.stringify({delay:+delay||60})}).then(r=>r.json());msg(r.ok?T('Event gestartet.','Event started.'):r.error,!r.ok);setTimeout(manager,800);};
@@ -189,18 +195,27 @@
     readMeta();
     let moved=null;
     M.groups.forEach(g=>{const i=g.members.findIndex(m=>String(m.id)===String(id));if(i>=0){moved=g.members.splice(i,1)[0];}});
-    if(!moved){const s=sById(id);moved={id:s.id,name:s.name,pos:(s.pos||[]).slice(0,3)};}
+    if(!moved){const s=sById(id);moved={id:s.id,name:s.name,pos:(s.pos||[]).slice()};}
     if(gi>=0&&M.groups[gi])M.groups[gi].members.push(moved);
     else if(!M.signups.some(x=>String(x.id)===String(moved.id)))M.signups.push({id:moved.id,name:moved.name,avatar:'',pos:(moved.pos||[]).slice(),mates:[],lang:'',note:'',t:Date.now(),group:null});
     renderManager();autosave();
   }
   // every change is saved right away (the button stays for peace of mind)
   let AS=null;
-  function autosave(){if(!M.ev||!M.ev.id)return;clearTimeout(AS);msg(T('Speichert …','Saving …'));AS=setTimeout(async()=>{const r=await save(true);msg(r&&r.ok?T('Gespeichert ✓','Saved ✓'):T('Speichern fehlgeschlagen','Save failed'),!(r&&r.ok));},500);}
+  function autosave(){if(!M.ev||!M.ev.id)return;clearTimeout(AS);msg(T('Speichert …','Saving …'));AS=setTimeout(async()=>{const r=await save(true);if(r&&r.conflict)return;msg(r&&r.ok?T('Gespeichert ✓','Saved ✓'):T('Speichern fehlgeschlagen','Save failed'),!(r&&r.ok));},500);}
   const msg=(t,err)=>{const m=document.getElementById('mMsg');if(m){m.textContent=t;m.className='msg'+(err?' err':'');}};
-  async function save(quiet){try{const r=await api(EV+'/roster',{method:'POST',body:JSON.stringify(payload())}).then(r=>r.json());
+  let PEND=null;
+  function save(quiet){const run=async()=>{try{const resp=await api(EV+'/roster',{method:'POST',body:JSON.stringify(payload())});const r=await resp.json();
+    if(resp.status===409&&r.error==='conflict'){await manager();msg(T('Ein anderer Event-Manager hat gerade gespeichert. Board neu geladen – bitte die letzte Änderung wiederholen.','Another event manager just saved. Board reloaded – please redo your last change.'),1);return{conflict:1};}
+    if(r.ok&&r.rev!=null)M.rev=r.rev;
     if(!quiet)msg(r.ok?T('Roster gespeichert.','Roster saved.'):(r.error||'Fehler'),!r.ok);
-    if(r.ok&&r.event===null){} if(r.groups)M.status={event:M.ev,groups:r.groups};return r;}catch(_){msg(T('Speichern fehlgeschlagen.','Save failed.'),1);return{};}}
+    if(r.groups)M.status={event:M.ev,groups:r.groups};return r;}catch(_){msg(T('Speichern fehlgeschlagen.','Save failed.'),1);return{};}};
+    const p=(PEND||Promise.resolve()).then(run);PEND=p.finally(()=>{if(PEND===q)PEND=null;});const q=PEND;return p;}
+  // other managers' changes and new sign-ups show up without a manual reload
+  setInterval(async()=>{if(ADMIN?false:VIEW==='player')return;if(!document.getElementById('mBoard')||PEND||M.drag!=null||document.hidden)return;
+    const a=document.activeElement;if(a&&/INPUT|SELECT|TEXTAREA/.test(a.tagName))return;
+    try{const d=await api(EV+'/roster').then(r=>r.json());if(PEND||M.drag!=null)return;const rv=d.event?d.event.rev||0:0;
+      if(rv!==M.rev||(d.signups||[]).length!==M.signups.length||JSON.stringify(d.signups)!==JSON.stringify(M.signups))manager();}catch(_){}},15000);
 
   boot();
 })();

@@ -527,7 +527,7 @@ const SERVER = http.createServer(async (req, res) => {
     if (p === '/api/beta/note' && req.method === 'POST') { const b = await readJson(req).catch(() => ({})); const r = aeraOnline.betaNoteSet(b.id, b.note, b.keep, s.user); return send(res, r.error ? 400 : 200, r); }
     // /admin/event: event roster with the admin login (sign-ups, drag & drop teams, start / stop)
     if (p === '/api/admin/event/roster' && req.method === 'GET') return send(res, 200, aeraOnline.evAdmin.roster());
-    if (p === '/api/admin/event/roster' && req.method === 'POST') { const b = await readJson(req).catch(() => ({})); return send(res, 200, aeraOnline.evAdmin.save(b)); }
+    if (p === '/api/admin/event/roster' && req.method === 'POST') { const b = await readJson(req).catch(() => ({})); const r = aeraOnline.evAdmin.save(b); return send(res, r.error ? 409 : 200, r); }
     if (p === '/api/admin/event/start' && req.method === 'POST') { const b = await readJson(req).catch(() => ({})); const r = aeraOnline.evAdmin.start(b && b.delay); return send(res, r.error ? 409 : 200, r); }
     if (p === '/api/admin/event/stop' && req.method === 'POST') return send(res, 200, aeraOnline.evAdmin.stop());
     if (p === '/api/beta/activity') {   // /admin/aktiv: beta testers (Discord role) and when they last played / opened the game
