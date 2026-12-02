@@ -209,6 +209,38 @@ async function betaMembers(force) {
   }
   memCache = { t: Date.now(), data: out }; return out;
 }
+// admin (/admin/aktiv): take the beta role(s) away from several testers at once. Only the roles from BETA_ROLE_IDS are
+// removed; team members are never touched. Needs "Manage Roles" for the bot, and the bot role must be above the beta role.
+async function betaRevoke(ids, by) {
+  if (!BOT) { const e = new Error('DISCORD_BOT_TOKEN fehlt auf dem Server'); e.status = 503; throw e; }
+  if (!GUILD || !ROLES.length) { const e = new Error('DISCORD_GUILD_ID / BETA_ROLE_IDS fehlen'); e.status = 503; throw e; }
+  const H = { Authorization: 'Bot ' + BOT };
+  const call = async (url, opt) => { for (let i = 0; i < 6; i++) {
+    const r = await fetch(url, Object.assign({ signal: AbortSignal.timeout(15000) }, opt));
+    if (r.status === 429) { const j = await r.json().catch(() => ({})); await new Promise(z => setTimeout(z, Math.min(10000, (j.retry_after || 1) * 1000 + 100))); continue; }
+    return r; } throw new Error('Discord rate limit'); };
+  const done = [], skipped = [], failed = [];
+  for (const id of [...new Set(ids.map(String))].filter(x => /^\d{5,25}$/.test(x))) {
+    try {
+      const mr = await call(`${DAPI}/guilds/${GUILD}/members/${id}`, { headers: H });
+      if (mr.status === 404) { skipped.push({ id, why: 'not on the server' }); continue; }
+      if (!mr.ok) { failed.push({ id, why: 'Discord ' + mr.status }); continue; }
+      const m = await mr.json(); const roles = m.roles || [], name = m.nick || (m.user && (m.user.global_name || m.user.username)) || id;
+      if (roles.some(x => TEAM.includes(x))) { skipped.push({ id, name, why: 'team' }); continue; }
+      const take = roles.filter(x => ROLES.includes(x));
+      if (!take.length) { skipped.push({ id, name, why: 'no beta role' }); continue; }
+      let ok = true, why = '';
+      for (const rid of take) {
+        const r = await call(`${DAPI}/guilds/${GUILD}/members/${id}/roles/${rid}`, { method: 'DELETE', headers: Object.assign({ 'X-Audit-Log-Reason': encodeURIComponent('AERA beta removed by ' + (by || 'admin')) }, H) });
+        if (!(r.ok || r.status === 204)) { ok = false; why = r.status === 403 ? 'bot may not remove the role (Manage Roles / role order)' : 'Discord ' + r.status; break; }
+      }
+      (ok ? done : failed).push(ok ? { id, name } : { id, name, why });
+    } catch (e) { failed.push({ id, why: e.message }); }
+  }
+  memCache = { t: 0, data: null };
+  console.log('beta revoke by', by, 'done', done.length, 'skipped', skipped.length, 'failed', failed.length);
+  return { ok: true, done, skipped, failed };
+}
 // when somebody got a beta role: Discord keeps the audit log for 45 days ("member role update", type 25).
 // Needs "View Audit Log" for the bot. Returns { userId: { t, by } } with the LATEST time a beta role was added.
 let grCache = { t: 0, data: null };
@@ -229,4 +261,4 @@ async function betaGrants(force) {
   }
   grCache = { t: Date.now(), data: out }; return out;
 }
-module.exports = { handle, stats, releases, memberCheck, pipeAsset, gateReady, DAYS, betaMembers, betaGrants, teamReady: () => TEAM.length > 0 };
+module.exports = { handle, stats, releases, memberCheck, pipeAsset, gateReady, DAYS, betaMembers, betaGrants, betaRevoke, teamReady: () => TEAM.length > 0 };

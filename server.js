@@ -518,6 +518,11 @@ const SERVER = http.createServer(async (req, res) => {
     s.last = Date.now();
 
     if (p === '/api/aera-live/admin') return send(res, 200, aeraOnline.liveAdmin());
+    if (p === '/api/beta/revoke' && req.method === 'POST') {   // /admin/aktiv: take the beta role away from the ticked testers
+      const b = await readJson(req).catch(() => ({})); const ids = Array.isArray(b.ids) ? b.ids.slice(0, 300) : [];
+      if (!ids.length) return send(res, 400, { error: 'nobody selected' });
+      try { return send(res, 200, await beta.betaRevoke(ids, s.user)); } catch (e) { return send(res, e.status || 500, { error: e.message }); }
+    }
     if (p === '/api/beta/note' && req.method === 'POST') { const b = await readJson(req).catch(() => ({})); const r = aeraOnline.betaNoteSet(b.id, b.note, b.keep, s.user); return send(res, r.error ? 400 : 200, r); }
     // /admin/event: event roster with the admin login (sign-ups, drag & drop teams, start / stop)
     if (p === '/api/admin/event/roster' && req.method === 'GET') return send(res, 200, aeraOnline.evAdmin.roster());

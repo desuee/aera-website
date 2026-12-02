@@ -9,6 +9,9 @@
   const dt = t => t ? new Date(t).toLocaleDateString(LANG === 'en' ? 'en-GB' : 'de-DE', { day: '2-digit', month: '2-digit', year: '2-digit' }) : '–';
   const ago = d => d == null ? '–' : d === 0 ? T('heute', 'today') : d === 1 ? T('gestern', 'yesterday') : T(`vor ${d} T.`, `${d} d ago`);
   let D = null, J = null, filter = 'all', sort = { k: 'lastAny', dir: 1 };
+  const PICK = new Set();   // ticked for "remove beta"
+  // who may be ticked: not team, not 🛡, not in the grace period
+  const canPick = r => !r.team && !r.keep && status(r) !== 'new';
   const lim = () => +$('lim').value || 14;
   // never = nothing at all since tracking started; old = last activity older than the limit; ok = active
   const grace = () => +$('grace').value || 7;
@@ -49,21 +52,24 @@
       + card('keep', T('Mit Notiz / behalten', 'With note / kept'), all.filter(r => r.keep || r.note).length, 'blu') + card('out', T('Rauswurf-Kandidaten', 'Kick candidates'), out, 'red');
     const L = rows();
     $('t').querySelector('tbody').innerHTML = L.map(r => { const s = status(r);
-      return `<tr><td class="nm">${r.avatar ? `<img src="${esc(r.avatar)}" alt="">` : '<i></i>'}<span><b>${esc(r.name)}</b>${r.online ? ' ●' : ''} <span class="u">@${esc(r.user)}</span>${r.team ? ' <span class="tag">TEAM</span>' : ''}</span></td>`
+      return `<tr class="${PICK.has(String(r.id)) ? 'picked' : ''}"><td class="sel">${canPick(r) ? `<input type="checkbox" data-pick="${esc(r.id)}" ${PICK.has(String(r.id)) ? 'checked' : ''}>` : ''}</td><td class="nm">${r.avatar ? `<img src="${esc(r.avatar)}" alt="">` : '<i></i>'}<span><b>${esc(r.name)}</b>${r.online ? ' ●' : ''} <span class="u">@${esc(r.user)}</span>${r.team ? ' <span class="tag">TEAM</span>' : ''}</span></td>`
         + `<td><span class="st ${s}">${S[s]}</span></td><td class="nt"><label title="${T('Behalten – nie Rauswurf-Kandidat', 'Keep – never a kick candidate')}"><input type="checkbox" data-keep="${esc(r.id)}" ${r.keep ? 'checked' : ''}>🛡</label><input type="text" data-note="${esc(r.id)}" value="${esc(r.note || '')}" placeholder="${T('Notiz (z. B. Urlaub bis 15.12.)', 'Note (e.g. on holiday until 15 Dec)')}" maxlength="300"></td>`
         + `<td class="n" title="${r.got ? T('aus dem Discord-Audit-Log', 'from the Discord audit log') : T('Audit-Log kennt es nicht – Rolle bekannt seit', 'not in the audit log – role known since')}">${r.got ? dt(r.got) + ' <span class=u>(' + ago(r.gotDays) + ')</span>' : '<span class=u>≤ ' + dt(r.firstSeen) + '</span>'}</td><td class="n">${ago(r.lastDays)}</td><td class="n">${r.played ? dt(r.played) : '–'}</td><td class="n">${r.opened ? dt(r.opened) : '–'}</td>`
         + `<td class="n">${r.min}</td><td class="n">${r.shifts}</td><td class="n">${r.mp}</td><td class="n">${r.ranked || 0}</td><td>${esc(r.ver || '–')}</td><td class="n">${dt(r.joined)}</td></tr>`; }).join('')
-      || `<tr><td colspan="13" style="opacity:.6">${T('Niemand in dieser Auswahl.', 'Nobody in this selection.')}</td></tr>`;
-    $('t').querySelectorAll('th').forEach(th => th.textContent = th.textContent.replace(/ [▲▼]$/, '') + (th.dataset.s === sort.k ? (sort.dir > 0 ? ' ▲' : ' ▼') : ''));
+      || `<tr><td colspan="14" style="opacity:.6">${T('Niemand in dieser Auswahl.', 'Nobody in this selection.')}</td></tr>`;
+    for (const id of [...PICK]) { const r = D.list.find(x => String(x.id) === id); if (!r || !canPick(r)) PICK.delete(id); }
+    $('revoke').disabled = !PICK.size; $('revoke').textContent = PICK.size ? T(`Beta entziehen (${PICK.size})`, `Remove beta (${PICK.size})`) : T('Beta entziehen', 'Remove beta');
+    const vis = L.filter(canPick); $('selAll').checked = vis.length > 0 && vis.every(r => PICK.has(String(r.id)));
+    $('t').querySelectorAll('th[data-s]').forEach(th => th.textContent = th.textContent.replace(/ [▲▼]$/, '') + (th.dataset.s === sort.k ? (sort.dir > 0 ? ' ▲' : ' ▼') : ''));
   }
   function head(j) {
     $('sub').innerHTML = T(`${j.list.length} Tester mit der Beta-Rolle. Aktiv heißt: gespielt, das Spiel geöffnet oder auf /beta angemeldet.`,
       `${j.list.length} testers with the beta role. Active means: played, opened the game or signed in on /beta.`);
     $('note').innerHTML = T(`Rückblick: Schichten seit <b>${dt(j.since)}</b> (Live-Karte, ab Spielversion 0.16.44 und nur mit Discord-Login im Spiel), Ranked seit <b>${dt(j.rankedSince)}</b>, „Spiel geöffnet“ und /beta-Login seit <b>${dt(j.seenSince)}</b>. ` +
-        'Was davor war, wurde nirgends gespeichert. „Nie aktiv“ heißt also: in diesem Zeitraum nichts. Die Rolle wird hier nicht entfernt.' +
+        'Was davor war, wurde nirgends gespeichert. „Nie aktiv“ heißt also: in diesem Zeitraum nichts. Ankreuzen und „Beta entziehen“ nimmt die Beta-Rolle auf Discord weg (Team, 🛡 und Schonfrist nie).' +
         '<br>„Beta seit“ kommt aus dem Discord-Audit-Log (45 Tage) und wird ab jetzt gespeichert. Wer in der Schonfrist ist oder den 🛡-Haken hat, steht nie bei den Rauswurf-Kandidaten.',
       `Looking back: shifts since <b>${dt(j.since)}</b> (live map, from game version 0.16.44 and only with Discord sign-in in the game), ranked since <b>${dt(j.rankedSince)}</b>, "game opened" and /beta sign-in since <b>${dt(j.seenSince)}</b>. ` +
-        'Nothing before that was stored anywhere, so "never active" means: nothing in this period. The role is not removed here.' +
+        'Nothing before that was stored anywhere, so "never active" means: nothing in this period. Tick and "Remove beta" takes the beta role away on Discord (never team, 🛡 or grace period).' +
         '<br>"Beta since" comes from the Discord audit log (45 days) and is stored from now on. Anyone in the grace period or with the 🛡 tick is never a kick candidate.')
       + (j.grantErr ? `<br><span class="err">${T('Beta seit fehlt', '"Beta since" missing')}: ${esc(j.grantErr)} – ${T('Server-Einstellungen → Rollen → Bot-Rolle → „Audit-Log anzeigen“ an.', 'Server settings → Roles → bot role → turn on "View Audit Log".')}</span>` : '');
   }
@@ -100,6 +106,25 @@
     try { const res = await fetch('/api/beta/note', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', 'X-Dsue': '1' }, body: JSON.stringify({ id, note: r.note, keep: r.keep }) });
       if (box) { box.style.borderColor = res.ok ? '#3ecf8e' : '#ff6b6b'; setTimeout(() => { box.style.borderColor = ''; }, 1200); } } catch { if (box) box.style.borderColor = '#ff6b6b'; }
   }
+  document.addEventListener('change', e => { const t = e.target; if (t.dataset.pick) { t.checked ? PICK.add(t.dataset.pick) : PICK.delete(t.dataset.pick); render(); } });
+  $('selAll').addEventListener('change', () => { const on = $('selAll').checked; for (const r of rows().filter(canPick)) on ? PICK.add(String(r.id)) : PICK.delete(String(r.id)); render(); });
+  $('pickOut').addEventListener('click', () => { if (!D) return; PICK.clear(); for (const r of D.list) { const s = status(r); if ((s === 'never' || s === 'old') && canPick(r)) PICK.add(String(r.id)); } filter = 'out'; render(); });
+  $('revoke').addEventListener('click', async () => {
+    if (!D || !PICK.size) return; const L = D.list.filter(r => PICK.has(String(r.id)));
+    const names = L.map(r => r.name + ' (@' + r.user + ')'); const show = names.slice(0, 25).join('\n') + (names.length > 25 ? '\n' + T(`… und ${names.length - 25} weitere`, `… and ${names.length - 25} more`) : '');
+    if (!confirm(T(`${L.length} Testern die Beta-Rolle auf Discord wegnehmen?\n\n${show}\n\nSie bleiben auf dem Discord. Das Spiel startet für sie erst wieder, wenn sie die Rolle zurückbekommen.`, `Take the beta role away from ${L.length} testers on Discord?\n\n${show}\n\nThey stay on the Discord. The game only starts for them again once they get the role back.`))) return;
+    const b = $('revoke'); b.disabled = true; b.textContent = T('Entziehe …', 'Removing …');
+    try {
+      const res = await fetch('/api/beta/revoke', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', 'X-Dsue': '1' }, body: JSON.stringify({ ids: L.map(r => String(r.id)) }) });
+      if (res.status === 401) { location.href = '/admin/'; return; }
+      const j = await res.json().catch(() => ({}));
+      if (!res.ok) { alert(T('Fehler: ', 'Error: ') + (j.error || res.status)); render(); return; }
+      PICK.clear();
+      const f = (j.failed || []).map(x => (x.name || x.id) + ': ' + x.why), sk = (j.skipped || []).map(x => (x.name || x.id) + ': ' + x.why);
+      alert(T(`Beta entzogen: ${(j.done || []).length}`, `Beta removed: ${(j.done || []).length}`) + (sk.length ? '\n\n' + T('Übersprungen', 'Skipped') + ':\n' + sk.join('\n') : '') + (f.length ? '\n\n' + T('Fehlgeschlagen', 'Failed') + ':\n' + f.join('\n') : ''));
+      load(true);
+    } catch (err) { alert(T('Fehler: ', 'Error: ') + err.message); render(); }
+  });
   document.addEventListener('change', e => { const t = e.target; if (t.dataset.keep) { saveNote(t.dataset.keep).then(render); } else if (t.dataset.note) saveNote(t.dataset.note); });
   document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.dataset && e.target.dataset.note) e.target.blur(); });
   $('q').addEventListener('input', render); $('team').addEventListener('change', render); $('lim').addEventListener('change', render); $('grace').addEventListener('change', render);
