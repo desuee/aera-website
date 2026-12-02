@@ -16,6 +16,9 @@
 //   BETA_GITHUB_TOKEN      fine-grained token with Contents: Read for BETA_REPO (falls back to GITHUB_TOKEN)
 //   BETA_SECRET            optional, signs the session cookie (default: derived from the client secret)
 //   SESSION_DAYS           default 7
+//   RAMP_ROLE_IDS          comma separated role IDs for the AERA Ramp Control beta (own role, separate from BETA_ROLE_IDS; the team always gets in)
+//   RAMP_REPO              default desuee/aera-ramp-beta     (private repository with the Ramp Control releases)
+//   RAMP_GITHUB_TOKEN      optional token for RAMP_REPO (falls back to BETA_GITHUB_TOKEN / GITHUB_TOKEN – that token then needs access to both repositories)
 const crypto = require('crypto');
 const { Readable } = require('stream');
 
@@ -28,6 +31,11 @@ const TEAM = (process.env.TEAM_ROLE_IDS || '').split(',').map(s => s.trim()).fil
 const PUBLIC_URL = (process.env.PUBLIC_URL || 'https://www.dev-dsue.de').replace(/\/$/, '');
 const REPO = process.env.BETA_REPO || 'desuee/aera-beta';
 const TOKEN = process.env.BETA_GITHUB_TOKEN || process.env.GITHUB_TOKEN || '';
+// AERA Ramp Control: own private release repository and own Discord role
+const RAMP_ROLES = (process.env.RAMP_ROLE_IDS || '').split(',').map(s => s.trim()).filter(Boolean);
+const RAMP_REPO = process.env.RAMP_REPO || 'desuee/aera-ramp-beta';
+const RAMP_TOKEN = process.env.RAMP_GITHUB_TOKEN || TOKEN;
+const tokOf = repo => repo === RAMP_REPO ? RAMP_TOKEN : TOKEN;
 const SECRET = crypto.createHash('sha256').update(process.env.BETA_SECRET || ('aera-beta:' + CSECRET)).digest();
 const DAYS = +process.env.SESSION_DAYS || 7;
 const REDIRECT = PUBLIC_URL + '/beta/callback';
@@ -51,19 +59,21 @@ const secure = req => (req.headers['x-forwarded-proto'] === 'https' || PUBLIC_UR
 const user = req => readToken(cookie(req, 'aera_beta'));
 
 // ---------------- GitHub (private releases) ----------------
-async function gh(path) {
-  if (!TOKEN) { const e = new Error('Beta downloads are not set up yet (token missing)'); e.status = 503; throw e; }
-  const r = await fetch('https://api.github.com' + path, { headers: { Authorization: 'Bearer ' + TOKEN, Accept: 'application/vnd.github+json', 'User-Agent': 'aera-beta' } });
+async function gh(path, tok) {
+  tok = tok || TOKEN;
+  if (!tok) { const e = new Error('Beta downloads are not set up yet (token missing)'); e.status = 503; throw e; }
+  const r = await fetch('https://api.github.com' + path, { headers: { Authorization: 'Bearer ' + tok, Accept: 'application/vnd.github+json', 'User-Agent': 'aera-beta' } });
   if (!r.ok) { const e = new Error(r.status === 404 ? 'No beta release found' : 'GitHub error ' + r.status); e.status = r.status === 404 ? 404 : 502; throw e; }
   return r.json();
 }
-let cache = { t: 0, data: null };
-async function releases() {
+const caches = {};
+async function releases(repo) {
+  repo = repo || REPO; const cache = caches[repo] || (caches[repo] = { t: 0, data: null });
   if (cache.data && Date.now() - cache.t < 60000) return cache.data;
-  const list = (await gh(`/repos/${REPO}/releases?per_page=30`)).filter(r => !r.draft);
-  cache = { t: Date.now(), data: list.map(r => ({
+  const list = (await gh(`/repos/${repo}/releases?per_page=30`, tokOf(repo))).filter(r => !r.draft);
+  Object.assign(cache, { t: Date.now(), data: list.map(r => ({
     tag: r.tag_name, name: r.name || r.tag_name, notes: (r.body || '').slice(0, 6000), date: r.published_at, pre: r.prerelease,
-    assets: (r.assets || []).map(a => ({ id: a.id, name: a.name, size: a.size, downloads: a.download_count || 0, sha256: /^sha256:[0-9a-f]{64}$/.test(a.digest || '') ? a.digest.slice(7) : '' })) })) };
+    assets: (r.assets || []).map(a => ({ id: a.id, name: a.name, size: a.size, downloads: a.download_count || 0, sha256: /^sha256:[0-9a-f]{64}$/.test(a.digest || '') ? a.digest.slice(7) : '' })) })) });
   return cache.data;
 }
 
@@ -96,9 +106,11 @@ async function handle(req, res, u, p, send, serveFile, pagePath) {
       if (mr.status === 404) return fail('notmember');
       if (!mr.ok) return fail('discord');
       const m = await mr.json();
-      if (!(m.roles || []).some(r => ROLES.includes(r))) return fail('norole');
+      const rl = m.roles || [], team = rl.some(r => TEAM.includes(r));
+      const aera = team || rl.some(r => ROLES.includes(r)), ramp = team || rl.some(r => RAMP_ROLES.includes(r));
+      if (!aera && !ramp) return fail('norole');
       const du = m.user || {};
-      const t = makeToken({ id: du.id, name: m.nick || du.global_name || du.username, avatar: du.avatar ? `https://cdn.discordapp.com/avatars/${du.id}/${du.avatar}.png?size=64` : '', exp: Date.now() + DAYS * 864e5 });
+      const t = makeToken({ id: du.id, name: m.nick || du.global_name || du.username, avatar: du.avatar ? `https://cdn.discordapp.com/avatars/${du.id}/${du.avatar}.png?size=64` : '', exp: Date.now() + DAYS * 864e5, aera: aera ? 1 : 0, ramp: ramp ? 1 : 0 });
       res.writeHead(302, { Location: '/beta', 'Set-Cookie': [`aera_beta=${encodeURIComponent(t)}; HttpOnly; SameSite=Lax; Max-Age=${DAYS * 86400}; Path=/${secure(req)}`, 'aera_state=; Max-Age=0; Path=/beta'], 'Cache-Control': 'no-store' });
       res.end(); console.log('beta sign-in', du.username); try { if (module.exports.onSeen) module.exports.onSeen(du.id, m.nick || du.global_name || du.username); } catch {} return true;
     } catch (e) { console.warn('beta callback', e.message); return fail('discord'); }
@@ -106,26 +118,30 @@ async function handle(req, res, u, p, send, serveFile, pagePath) {
 
   if (p === '/beta/logout') { res.writeHead(302, { Location: '/beta', 'Set-Cookie': 'aera_beta=; Max-Age=0; Path=/' }); res.end(); return true; }
 
-  if (p === '/api/beta/me') { const s = user(req); send(res, 200, { user: s ? { name: s.name, avatar: s.avatar } : null, ready: configured() }); return true; }
+  // cookies from before Ramp Control carry neither flag: they were AERA testers
+  const may = (s, app) => !!s && (app === 'ramp' ? s.ramp === 1 : s.aera !== 0);
+  if (p === '/api/beta/me') { const s = user(req); send(res, 200, { user: s ? { name: s.name, avatar: s.avatar } : null, aera: may(s, 'aera'), ramp: may(s, 'ramp'), ready: configured() }); return true; }
 
-  if (p === '/api/beta/releases') {
-    if (!user(req)) { send(res, 401, { error: 'Not signed in' }); return true; }
-    try { send(res, 200, { releases: await releases() }); } catch (e) { send(res, e.status || 500, { error: e.message }); }
+  if (p === '/api/beta/releases' || p === '/api/beta/ramp/releases') {
+    const s = user(req), app = p.includes('/ramp/') ? 'ramp' : 'aera';
+    if (!s) { send(res, 401, { error: 'Not signed in' }); return true; }
+    if (!may(s, app)) { send(res, 403, { error: 'No beta role for this program' }); return true; }
+    try { send(res, 200, { releases: await releases(app === 'ramp' ? RAMP_REPO : REPO) }); } catch (e) { send(res, e.status || 500, { error: e.message }); }
     return true;
   }
 
-  const m = p.match(/^\/beta\/download\/(\d+)$/);
+  const m = p.match(/^\/beta\/download\/(?:(ramp)\/)?(\d+)$/);
   if (m) {
-    const s = user(req);
-    if (!s) { res.writeHead(302, { Location: '/beta' }); res.end(); return true; }
+    const s = user(req), app = m[1] ? 'ramp' : 'aera', repo = app === 'ramp' ? RAMP_REPO : REPO, id = m[2];
+    if (!s || !may(s, app)) { res.writeHead(302, { Location: '/beta' }); res.end(); return true; }
     try {
-      const rel = await releases(), a = rel.flatMap(r => r.assets).find(x => String(x.id) === m[1]);
+      const rel = await releases(repo), a = rel.flatMap(r => r.assets).find(x => String(x.id) === id);
       if (!a) { send(res, 404, { error: 'File not found' }); return true; }
       // the file itself comes from GitHub (short-lived signed link) – it does not go through this server (Railway bills every byte)
-      const loc = await signedUrl(a.id);
+      const loc = await signedUrl(a.id, repo);
       if (loc) { res.writeHead(302, { Location: loc, 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' }); res.end();
         console.log('beta download (redirect)', a.name, 'by', s.name); LOG.unshift({ t: Date.now(), file: a.name, user: s.name }); if (LOG.length > 1000) LOG.length = 1000; return true; }
-      const r = await fetch(`https://api.github.com/repos/${REPO}/releases/assets/${a.id}`, { headers: { Authorization: 'Bearer ' + TOKEN, Accept: 'application/octet-stream', 'User-Agent': 'aera-beta' }, redirect: 'follow' });
+      const r = await fetch(`https://api.github.com/repos/${repo}/releases/assets/${a.id}`, { headers: { Authorization: 'Bearer ' + tokOf(repo), Accept: 'application/octet-stream', 'User-Agent': 'aera-beta' }, redirect: 'follow' });
       if (!r.ok || !r.body) { send(res, 502, { error: 'Download failed (' + r.status + ')' }); return true; }
       res.writeHead(200, { 'Content-Type': 'application/octet-stream', 'Content-Length': r.headers.get('content-length') || a.size,
         'Content-Disposition': `attachment; filename*=UTF-8''${encodeURIComponent(a.name)}`, 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' });
@@ -140,9 +156,10 @@ async function handle(req, res, u, p, send, serveFile, pagePath) {
 
 // GitHub answers an asset request with a redirect to a signed, short-lived storage link (a few minutes): hand that to the
 // player instead of streaming 145 MB through this server. Returns null if GitHub did not redirect (then we stream as before).
-async function signedUrl(id) {
+async function signedUrl(id, repo) {
+  repo = repo || REPO;
   try {
-    const r = await fetch(`https://api.github.com/repos/${REPO}/releases/assets/${id}`, { headers: { Authorization: 'Bearer ' + TOKEN, Accept: 'application/octet-stream', 'User-Agent': 'aera-beta' }, redirect: 'manual' });
+    const r = await fetch(`https://api.github.com/repos/${repo}/releases/assets/${id}`, { headers: { Authorization: 'Bearer ' + tokOf(repo), Accept: 'application/octet-stream', 'User-Agent': 'aera-beta' }, redirect: 'manual' });
     const loc = r.headers.get('location');
     try { if (r.body) await r.body.cancel(); } catch (_) {}
     return (r.status >= 300 && r.status < 400 && loc && /^https:\/\//.test(loc)) ? loc : null;
@@ -151,7 +168,7 @@ async function signedUrl(id) {
 // download statistics for /admin/downloads: counts from GitHub (kept forever) + who downloaded since the last restart
 const LOG = [];
 async function stats() {
-  cache.t = 0;   // fresh numbers
+  for (const k in caches) caches[k].t = 0;   // fresh numbers
   const rel = await releases();
   return { since: STARTED, releases: rel.map(r => ({ tag: r.tag, name: r.name, date: r.date, assets: r.assets.map(a => ({ name: a.name, size: a.size, downloads: a.downloads })) })),
     log: LOG.slice(0, 300), users: Object.entries(LOG.reduce((m, x) => (m[x.user] = (m[x.user] || 0) + 1, m), {})).sort((a, b) => b[1] - a[1]) };
@@ -168,16 +185,18 @@ async function memberCheck(accessToken) {
   const m = await mr.json();
   const team = (m.roles || []).some(r => TEAM.includes(r));
   const beta = team || (m.roles || []).some(r => ROLES.includes(r));   // the team always gets in
-  return { ok: true, beta, team, reason: beta ? '' : 'norole', nick: m.nick || '' };
+  const ramp = team || (m.roles || []).some(r => RAMP_ROLES.includes(r));   // AERA Ramp Control beta (own role)
+  return { ok: true, beta, ramp, team, reason: beta ? '' : 'norole', nick: m.nick || '' };
 }
 // stream one release asset (by id) to the response; returns false when the asset is unknown
-async function pipeAsset(res, id, who) {
-  const rel = await releases(), a = rel.flatMap(r => r.assets).find(x => String(x.id) === String(id));
+async function pipeAsset(res, id, who, repo) {
+  repo = repo || REPO;
+  const rel = await releases(repo), a = rel.flatMap(r => r.assets).find(x => String(x.id) === String(id));
   if (!a) return false;
-  const loc = await signedUrl(a.id);
+  const loc = await signedUrl(a.id, repo);
   if (loc) { res.writeHead(302, { Location: loc, 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' }); res.end();
     console.log('aera update download (redirect)', a.name, 'by', who); LOG.unshift({ t: Date.now(), file: a.name, user: who + ' (in-game)' }); if (LOG.length > 1000) LOG.length = 1000; return true; }
-  const r = await fetch(`https://api.github.com/repos/${REPO}/releases/assets/${a.id}`, { headers: { Authorization: 'Bearer ' + TOKEN, Accept: 'application/octet-stream', 'User-Agent': 'aera-beta' }, redirect: 'follow' });
+  const r = await fetch(`https://api.github.com/repos/${repo}/releases/assets/${a.id}`, { headers: { Authorization: 'Bearer ' + tokOf(repo), Accept: 'application/octet-stream', 'User-Agent': 'aera-beta' }, redirect: 'follow' });
   if (!r.ok || !r.body) { const e = new Error('Download failed (' + r.status + ')'); e.status = 502; throw e; }
   res.writeHead(200, { 'Content-Type': 'application/octet-stream', 'Content-Length': r.headers.get('content-length') || a.size,
     'Content-Disposition': `attachment; filename*=UTF-8''${encodeURIComponent(a.name)}`, 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' });
@@ -261,4 +280,4 @@ async function betaGrants(force) {
   }
   grCache = { t: Date.now(), data: out }; return out;
 }
-module.exports = { handle, stats, releases, memberCheck, pipeAsset, gateReady, DAYS, betaMembers, betaGrants, betaRevoke, teamReady: () => TEAM.length > 0 };
+module.exports = { RAMP_REPO, rampReady: () => RAMP_ROLES.length > 0, handle, stats, releases, memberCheck, pipeAsset, gateReady, DAYS, betaMembers, betaGrants, betaRevoke, teamReady: () => TEAM.length > 0 };

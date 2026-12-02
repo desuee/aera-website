@@ -20,7 +20,7 @@
         discord: "Discord sign-in didn't work – please try again.", state: 'The sign-in expired – please try again.',
         setup: 'The beta sign-in is not set up yet.' }, fail: 'Could not load the builds: ' }
   };
-  var card = document.getElementById('card'), me = null, rel = null, err = new URLSearchParams(location.search).get('e');
+  var card = document.getElementById('card'), me = null, rel = null, ramp = null, err = new URLSearchParams(location.search).get('e');
   var esc = function (t) { return String(t || '').replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
   // tiny markdown for the release notes: headings, lists, bold, italics, code, links, rules
   var md = function (t) {
@@ -56,25 +56,28 @@
       return;
     }
     var head = '<div class="bt-user">' + (me.user.avatar ? '<img src="' + esc(me.user.avatar) + '" alt="">' : '') + '<span>' + t.hi + ' <b style="color:#fff">' + esc(me.user.name) + '</b></span><a href="/beta/logout">' + t.logout + '</a></div>';
+    // AERA Ramp Control: own role, own releases – shown in its own box under the AERA build
+    var rampBox = '';
+    if (me.ramp) {
+      var rr = ramp && ramp.releases && ramp.releases[0];
+      rampBox = '<div class="bt-notes"><b style="color:#fff">AERA Ramp Control' + (rr ? ' ' + esc(String(rr.tag).replace(/^(ramp-|v)/i, '')) : '') + '</b>' + (rr ? ' <span class="bt-meta">' + day(rr.date) + '</span>' : '') +
+        (!ramp ? '<p class="bt-meta">' + t.loading + '</p>' : ramp.error ? '<div class="bt-err">' + t.fail + esc(ramp.error) + '</div>' : !rr ? '<p>' + t.none + '</p>' :
+          '<div class="bt-files" style="margin-top:12px">' + rr.assets.map(function (a) { return '<a class="btn primary" href="/beta/download/ramp/' + a.id + '"><span style="display:inline-flex;gap:10px;align-items:center">' + dIco + esc(a.name) + '</span><small>' + mb(a.size) + '</small></a>'; }).join('') + '</div>' +
+          (rr.notes ? '<div style="margin-top:10px">' + md(rr.notes) + '</div>' : '')) + '</div>';
+    }
+    if (!me.aera) { card.innerHTML = head + (rampBox || '<p>' + t.none + '</p>'); return; }
     if (!rel) { card.innerHTML = head + '<p class="bt-meta">' + t.loading + '</p>'; return; }
-    if (rel.error) { card.innerHTML = head + '<div class="bt-err">' + t.fail + esc(rel.error) + '</div>'; return; }
-    if (!rel.releases.length) { card.innerHTML = head + '<p>' + t.none + '</p>'; return; }
-    // AERA and AERA Ramp Control share the releases: the big card is the newest AERA release, Ramp Control gets its own box
-    var isRamp = function (o) { return /^ramp-/i.test(o.tag || '') || (o.assets || []).some(function (a) { return /^AERA-RampControl-Setup-/i.test(a.name); }); };
-    var aeraRel = rel.releases.filter(function (o) { return !isRamp(o); }), rampRel = rel.releases.filter(isRamp);
-    var rampBox = rampRel.length ? '<div class="bt-notes"><b style="color:#fff">AERA Ramp Control ' + esc(rampRel[0].tag.replace(/^ramp-/i, '')) + '</b> <span class="bt-meta">' + day(rampRel[0].date) + '</span><div class="bt-files" style="margin-top:12px">' +
-      rampRel[0].assets.map(function (a) { return '<a class="btn primary" href="/beta/download/' + a.id + '"><span style="display:inline-flex;gap:10px;align-items:center">' + dIco + esc(a.name) + '</span><small>' + mb(a.size) + '</small></a>'; }).join('') + '</div></div>' : '';
-    if (!aeraRel.length) { card.innerHTML = head + rampBox; return; }
-    var r = aeraRel[0];
+    if (rel.error) { card.innerHTML = head + '<div class="bt-err">' + t.fail + esc(rel.error) + '</div>' + rampBox; return; }
+    if (!rel.releases.length) { card.innerHTML = head + '<p>' + t.none + '</p>' + rampBox; return; }
+    var r = rel.releases[0];
     var files = r.assets.map(function (a) { return '<a class="btn primary" href="/beta/download/' + a.id + '"><span style="display:inline-flex;gap:10px;align-items:center">' + dIco + esc(a.name) + '</span><small>' + mb(a.size) + '</small></a>'; }).join('');
-    var old = aeraRel.slice(1).concat(rampRel.slice(1)).map(function (o) {
+    var old = rel.releases.slice(1).map(function (o) {
       return '<li><b style="color:#fff;font-family:var(--mono)">' + esc(o.tag) + '</b><span>' + day(o.date) + '</span>' + o.assets.map(function (a) { return '<a href="/beta/download/' + a.id + '">' + esc(a.name) + '</a>'; }).join(' ') + '</li>';
     }).join('');
     card.innerHTML = head + '<p class="bt-meta">' + t.latest + '</p><div class="bt-ver"><b>' + esc(r.tag) + '</b>' + (r.name && r.name !== r.tag ? '<span style="font-size:18px;color:#fff">' + esc(r.name) + '</span>' : '') +
       '<span class="bt-pill">BETA</span><span class="bt-meta">' + day(r.date) + '</span></div>' +
       '<div class="bt-files">' + (files || '<p>' + t.none + '</p>') + '</div>' +
-      (r.notes ? '<div class="bt-notes">' + md(r.notes) + '</div>' : '') +
-      rampBox +
+      (r.notes ? '<div class="bt-notes">' + md(r.notes) + '</div>' : '') + rampBox +
       (old ? '<details class="bt-older"><summary>' + t.older + '</summary><ul>' + old + '</ul></details>' : '');
   }
 
@@ -86,6 +89,7 @@
   draw();
   fetch('/api/beta/me', { credentials: 'same-origin' }).then(function (r) { return r.json(); }).then(function (j) {
     me = j; draw();
-    if (j.user) return fetch('/api/beta/releases', { credentials: 'same-origin' }).then(function (r) { return r.json(); }).then(function (k) { rel = k.releases ? k : { error: k.error || 'error' }; draw(); });
+    if (j.user && j.ramp) fetch('/api/beta/ramp/releases', { credentials: 'same-origin' }).then(function (r) { return r.json(); }).then(function (k) { ramp = k.releases ? k : { error: k.error || 'error' }; draw(); }).catch(function () { ramp = { error: 'error' }; draw(); });
+    if (j.user && j.aera) return fetch('/api/beta/releases', { credentials: 'same-origin' }).then(function (r) { return r.json(); }).then(function (k) { rel = k.releases ? k : { error: k.error || 'error' }; draw(); });
   }).catch(function (e) { me = { user: null, ready: true }; draw(); });
 })();

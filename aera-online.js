@@ -108,11 +108,11 @@ const SETUP = /^AERA-Setup-\d+\.\d+\.\d+.*\.exe$/i;
 const SETUP_RAMP = /^AERA-RampControl-Setup-\d+\.\d+\.\d+.*\.exe$/i;   // AERA Ramp Control: same private releases, own installer name
 // release text: the first ``` block if there is one (the Discord part below it is left out), else the whole text
 const notesOf = b => { const m = String(b || '').match(/```[a-z]*\r?\n([\s\S]*?)```/); return (m ? m[1] : String(b || '')).trim().slice(0, 4000); };
-async function updateInfo(v, re) {
+async function updateInfo(v, re, repo) {
   re = re || SETUP;
   const cur = verOf(v);
   if (!cur) { const e = new Error('version missing'); e.status = 400; throw e; }
-  const rel = MOCK_UPD ? JSON.parse(fs.readFileSync(path.join(MOCK_UPD, 'releases.json'), 'utf8')) : await beta.releases();
+  const rel = MOCK_UPD ? JSON.parse(fs.readFileSync(path.join(MOCK_UPD, 'releases.json'), 'utf8')) : await beta.releases(repo);
   const newer = rel.map(r => ({ r, v: verOf(r.tag) || verOf(r.name), a: (r.assets || []).find(a => re.test(a.name)) }))
     .filter(x => x.v && x.a && verCmp(x.v, cur) > 0).sort((a, b) => verCmp(b.v, a.v));
   if (!newer.length) return { update: false, current: v };
@@ -562,7 +562,7 @@ async function handle(req, res, u, p, send, readJson) {
       let mc = { beta: false, reason: 'off' };
       try { mc = await beta.memberCheck(tok.access_token); } catch (e) { mc = { beta: false, reason: 'discord' }; }
       const t = makeToken({ id: du.id, name: du.global_name || du.username, avatar: du.avatar ? `https://cdn.discordapp.com/avatars/${du.id}/${du.avatar}.png?size=64` : '', exp: Date.now() + TOKEN_DAYS * 864e5,
-        beta: mc.beta ? 1 : 0, br: mc.beta ? '' : (mc.reason || 'norole'), bt: Date.now(), team: mc.team ? 1 : 0 });
+        beta: mc.beta ? 1 : 0, br: mc.beta ? '' : (mc.reason || 'norole'), bt: Date.now(), team: mc.team ? 1 : 0, ramp: mc.ramp ? 1 : 0 });
       res.writeHead(302, { Location: '/aera/auth/done#t=' + t, 'Set-Cookie': `aera_ostate=; Max-Age=0; Path=/aera/auth`, 'Cache-Control': 'no-store' }); res.end();
       console.log('aera sign-in', du.username); return true;
     } catch (e) { console.warn('aera callback', e.message); return fail('discord'); }
@@ -579,21 +579,23 @@ async function handle(req, res, u, p, send, readJson) {
     send(res, 200, page('AERA', '<p id="m">Signed in – you can close this window and go back to AERA.</p>' + js), 'text/html; charset=utf-8', extra); return true; }
   if (p === '/aera/auth/dev' && DEV) { const n = (u.searchParams.get('name') || 'Tester').slice(0, 32); const id = 'dev-' + crypto.createHash('sha1').update(n).digest('hex').slice(0, 10);
     const b = u.searchParams.get('beta'), bt = Date.now() - (u.searchParams.get('stale') ? (beta.DAYS + 1) * 864e5 : 0);
-    J(200, { token: makeToken(Object.assign({ id, name: n, avatar: '', exp: Date.now() + 864e5 }, b === 'none' ? {} : { beta: b === '0' ? 0 : 1, br: b === '0' ? (u.searchParams.get('why') || 'norole') : '', bt }, u.searchParams.get('team') === '1' ? { team: 1 } : {})) }); return true; }
+    J(200, { token: makeToken(Object.assign({ id, name: n, avatar: '', exp: Date.now() + 864e5 }, b === 'none' ? {} : { beta: b === '0' ? 0 : 1, br: b === '0' ? (u.searchParams.get('why') || 'norole') : '', bt }, u.searchParams.get('team') === '1' ? { team: 1 } : {}, u.searchParams.get('ramp') != null ? { ramp: u.searchParams.get('ramp') === '1' ? 1 : 0 } : {})) }); return true; }
 
   if (!p.startsWith('/api/aera/')) return false;
-  // ---- AERA Ramp Control: same beta gate, its own installer (AERA-RampControl-Setup-x.y.z.exe in the private releases) ----
-  if (p === '/api/aera/ramp/update' || p.startsWith('/api/aera/ramp/update/file/')) {
-    const g = gateCheck(req);
-    if (!g.ok) { J(g.code, { error: g.error, reason: g.reason }); return true; }
-    if (p === '/api/aera/ramp/update') { seen(g.me.id, g.me.name, 'ramp', String(u.searchParams.get('v') || ''));
-      try { J(200, await updateInfo(String(u.searchParams.get('v') || ''), SETUP_RAMP)); } catch (e) { J(e.status || 500, { error: e.message }); } return true; }
+  // ---- AERA Ramp Control: own Discord role (RAMP_ROLE_IDS) and own private releases (RAMP_REPO, see beta.js) ----
+  if (p === '/api/aera/ramp/access' || p === '/api/aera/ramp/update' || p.startsWith('/api/aera/ramp/update/file/')) {
+    const me = bearer(req);
+    if (!me) { J(401, { error: 'Not signed in', reason: 'login' }); return true; }
+    // tokens from before Ramp Control have no "ramp" flag: sign in again once
+    if (!('ramp' in me) || Date.now() - (me.bt || 0) > beta.DAYS * 864e5) { J(403, { error: 'Please sign in again', reason: 'relogin' }); return true; }
+    if (!(me.ramp === 1 || me.team === 1)) { J(403, { error: beta.rampReady() ? 'No AERA Ramp Control beta role' : 'Ramp Control beta is not set up on the server', reason: 'norole' }); return true; }
+    if (p === '/api/aera/ramp/access') { seen(me.id, me.name, 'ramp', String(u.searchParams.get('v') || '')); J(200, { ok: true, name: me.name }); return true; }
+    if (p === '/api/aera/ramp/update') { seen(me.id, me.name, 'ramp', String(u.searchParams.get('v') || ''));
+      try { J(200, await updateInfo(String(u.searchParams.get('v') || ''), SETUP_RAMP, beta.RAMP_REPO)); } catch (e) { J(e.status || 500, { error: e.message }); } return true; }
     const id = p.slice('/api/aera/ramp/update/file/'.length);
     try {
-      const rel = MOCK_UPD ? JSON.parse(fs.readFileSync(path.join(MOCK_UPD, 'releases.json'), 'utf8')) : await beta.releases();
-      const a = /^\d+$/.test(id) && rel.flatMap(r => r.assets || []).find(x => String(x.id) === id && SETUP_RAMP.test(x.name));
-      if (!a) { J(404, { error: 'File not found' }); return true; }
-      const ok = MOCK_UPD ? mockPipe(res, id) : await beta.pipeAsset(res, id, g.me.name);
+      if (!/^\d+$/.test(id)) { J(404, { error: 'File not found' }); return true; }
+      const ok = MOCK_UPD ? mockPipe(res, id) : await beta.pipeAsset(res, id, me.name, beta.RAMP_REPO);
       if (!ok) J(404, { error: 'File not found' });
     } catch (e) { if (!res.headersSent) J(e.status || 500, { error: e.message }); else res.destroy(); }
     return true;
