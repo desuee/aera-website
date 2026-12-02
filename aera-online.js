@@ -105,13 +105,15 @@ function gateCheck(req) {
 const verOf = t => { const m = String(t || '').match(/(\d+)\.(\d+)\.(\d+)(?:\.(\d+))?/); return m ? (m[4] != null ? [+m[1], +m[2], +m[3], +m[4]] : [+m[1], +m[2], +m[3]]) : null; };   // 0.13.11 or 0.13.0.4
 const verCmp = (a, b) => a[0] - b[0] || a[1] - b[1] || a[2] - b[2] || (a[3] || 0) - (b[3] || 0);
 const SETUP = /^AERA-Setup-\d+\.\d+\.\d+.*\.exe$/i;
+const SETUP_RAMP = /^AERA-RampControl-Setup-\d+\.\d+\.\d+.*\.exe$/i;   // AERA Ramp Control: same private releases, own installer name
 // release text: the first ``` block if there is one (the Discord part below it is left out), else the whole text
 const notesOf = b => { const m = String(b || '').match(/```[a-z]*\r?\n([\s\S]*?)```/); return (m ? m[1] : String(b || '')).trim().slice(0, 4000); };
-async function updateInfo(v) {
+async function updateInfo(v, re) {
+  re = re || SETUP;
   const cur = verOf(v);
   if (!cur) { const e = new Error('version missing'); e.status = 400; throw e; }
   const rel = MOCK_UPD ? JSON.parse(fs.readFileSync(path.join(MOCK_UPD, 'releases.json'), 'utf8')) : await beta.releases();
-  const newer = rel.map(r => ({ r, v: verOf(r.tag) || verOf(r.name), a: (r.assets || []).find(a => SETUP.test(a.name)) }))
+  const newer = rel.map(r => ({ r, v: verOf(r.tag) || verOf(r.name), a: (r.assets || []).find(a => re.test(a.name)) }))
     .filter(x => x.v && x.a && verCmp(x.v, cur) > 0).sort((a, b) => verCmp(b.v, a.v));
   if (!newer.length) return { update: false, current: v };
   const top = newer[0];
@@ -580,6 +582,22 @@ async function handle(req, res, u, p, send, readJson) {
     J(200, { token: makeToken(Object.assign({ id, name: n, avatar: '', exp: Date.now() + 864e5 }, b === 'none' ? {} : { beta: b === '0' ? 0 : 1, br: b === '0' ? (u.searchParams.get('why') || 'norole') : '', bt }, u.searchParams.get('team') === '1' ? { team: 1 } : {})) }); return true; }
 
   if (!p.startsWith('/api/aera/')) return false;
+  // ---- AERA Ramp Control: same beta gate, its own installer (AERA-RampControl-Setup-x.y.z.exe in the private releases) ----
+  if (p === '/api/aera/ramp/update' || p.startsWith('/api/aera/ramp/update/file/')) {
+    const g = gateCheck(req);
+    if (!g.ok) { J(g.code, { error: g.error, reason: g.reason }); return true; }
+    if (p === '/api/aera/ramp/update') { seen(g.me.id, g.me.name, 'ramp', String(u.searchParams.get('v') || ''));
+      try { J(200, await updateInfo(String(u.searchParams.get('v') || ''), SETUP_RAMP)); } catch (e) { J(e.status || 500, { error: e.message }); } return true; }
+    const id = p.slice('/api/aera/ramp/update/file/'.length);
+    try {
+      const rel = MOCK_UPD ? JSON.parse(fs.readFileSync(path.join(MOCK_UPD, 'releases.json'), 'utf8')) : await beta.releases();
+      const a = /^\d+$/.test(id) && rel.flatMap(r => r.assets || []).find(x => String(x.id) === id && SETUP_RAMP.test(x.name));
+      if (!a) { J(404, { error: 'File not found' }); return true; }
+      const ok = MOCK_UPD ? mockPipe(res, id) : await beta.pipeAsset(res, id, g.me.name);
+      if (!ok) J(404, { error: 'File not found' });
+    } catch (e) { if (!res.headersSent) J(e.status || 500, { error: e.message }); else res.destroy(); }
+    return true;
+  }
   // ---- beta gate + auto-update (desktop app asks this before the main menu) ----
   if (p === '/api/aera/stt' && req.method === 'POST') {
     const g = gateCheck(req);

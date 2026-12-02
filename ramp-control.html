@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="de">
+<head><script src="/consent.js?v=1"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AERA Ramp Control – Vorfeldkontrolle, A-CDM und Abfertigung</title>
+<meta name="description" content="AERA Ramp Control: Vorfeldkontrolle zum Spielen – Standplanung, A-CDM mit TOBT, TSAT und CTOT, Abfertigung und Enteisung für EDDK, EDDF, EDDM, LEPA und LEBL.">
+<meta property="og:title" content="AERA Ramp Control">
+<meta property="og:description" content="Vorfeldkontrolle, A-CDM und Abfertigung – von AERA.">
+<meta property="og:image" content="https://www.aerastudios.de/img/ramp-map.webp">
+<meta property="og:url" content="https://www.aerastudios.de/ramp-control">
+<meta name="theme-color" content="#07111F">
+<link rel="icon" type="image/png" href="img/ramp-icon.png">
+<link rel="preload" href="/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:Archivo;src:url(/fonts/archivo.woff2) format("woff2");font-weight:100 900;font-stretch:62% 125%;font-display:swap}
+@font-face{font-family:Plex;src:url(/fonts/ibm-plex-mono-latin-400-normal.woff2) format("woff2");font-display:swap}
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--blue:#1E88E5;--night:#07111F;--navy:#0B1D33;--sky:#8CC8FF;--cloud:#F5F7FA;--steel:#8597AD;--line:#16304f}
+html{background:var(--night);color:var(--cloud);font:16px/1.55 Archivo,system-ui,sans-serif;-webkit-font-smoothing:antialiased;scroll-behavior:smooth;scroll-padding-top:80px}
+a{color:inherit;text-decoration:none}
+img{max-width:100%;height:auto}
+.in{max-width:1200px;margin:0 auto;padding:0 32px}
+.x{font-stretch:125%;font-weight:800;letter-spacing:-.01em;line-height:1.04}
+.lab{font:12px Plex,monospace;letter-spacing:.2em;text-transform:uppercase;color:var(--sky)}
+.nav{position:sticky;top:0;z-index:9;background:rgba(7,17,31,.85);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.nav .in{display:flex;align-items:center;height:68px;gap:30px}.nav .wm img{height:24px;display:block}
+.nav nav{margin-left:auto;display:flex;gap:26px;font-size:14px}.nav nav a{color:#c9d4e2}.nav nav a:hover{color:#fff}
+.lang{display:flex;gap:2px;font:12px Plex}.lang button{all:unset;cursor:pointer;padding:4px 7px;border-radius:5px;color:var(--steel)}.lang button.on{color:#fff;background:var(--navy)}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:13px 22px;border-radius:8px;font-weight:600;font-size:15px;border:1px solid transparent;transition:.15s}
+.btn.p{background:var(--blue);color:#fff}.btn.p:hover{background:#3698ef}
+.btn.g{border-color:#26476f;color:#fff}.btn.g:hover{border-color:var(--blue)}.btn.s{padding:9px 16px;font-size:13px}
+.lead{color:#b5c3d4;font-size:19px;max-width:640px}
+.hero{position:relative;overflow:hidden;padding:150px 0 130px;border-bottom:1px solid var(--line);background:radial-gradient(900px 520px at 50% 40%,rgba(30,136,229,.18),transparent 70%)}
+.hero:before{content:"";position:absolute;left:-10%;right:-10%;top:58%;height:120px;background:linear-gradient(90deg,transparent,rgba(140,200,255,.07),transparent);transform:rotate(-9deg)}
+.hero:after{content:"";position:absolute;left:-10%;right:-10%;top:48%;height:2px;background:linear-gradient(90deg,transparent,rgba(30,136,229,.55),transparent);transform:rotate(-9deg)}
+.hero .in{position:relative;z-index:2;text-align:center}
+.hero .logo{width:min(640px,86%);margin:0 auto 40px;display:block}
+.hero h1{font-size:62px}.hero .lead{margin:18px auto 0}
+.hero .cats{margin-top:26px;font:13px Plex;letter-spacing:.2em;color:var(--sky)}
+.hero .cta{display:flex;gap:12px;justify-content:center;margin-top:40px;flex-wrap:wrap}
+.sec{padding-top:120px}.hd{margin-bottom:36px}.hd h2{font-size:40px;margin-top:10px}
+.pillars{display:grid;grid-template-columns:repeat(2,1fr);gap:18px}
+.pl{background:var(--navy);border:1px solid var(--line);border-radius:16px;padding:30px;display:flex;flex-direction:column;min-height:300px;transition:.2s}
+.pl .n{font:12px Plex;color:var(--steel)}.pl h3{font-size:26px;margin:16px 0 10px}.pl p{color:#a9b8ca;font-size:15px;flex:1}
+.pl .st{font:12px Plex;letter-spacing:.14em;margin-top:22px;color:var(--steel)}
+.pl.on{border-color:var(--blue);background:linear-gradient(180deg,#0f2a4a,#0B1D33)}.pl.on .st{color:var(--sky)}.pl.on:hover{transform:translateY(-3px)}
+.game{display:grid;grid-template-columns:1.15fr 1fr;gap:56px;align-items:center}
+.game .shot{border-radius:12px;border:1px solid #1d3a5e;box-shadow:0 30px 80px rgba(0,0,0,.5);width:100%;display:block}
+.game .gl{width:300px;max-width:100%;margin:18px 0 20px;display:block}.game p{color:#b5c3d4}
+.game ul{list-style:none;margin:24px 0 32px;display:grid;grid-template-columns:1fr 1fr;gap:10px 24px}.game li{font:13px Plex;color:#c9d4e2}.game li:before{content:"// ";color:var(--blue)}
+.game .cta{display:flex;gap:12px;flex-wrap:wrap}
+.about{display:grid;grid-template-columns:1fr 1.3fr;gap:60px;border-top:1px solid var(--line);padding-top:60px;margin-top:120px}
+.about h2{font-size:40px;margin-top:10px}.about p{color:#b5c3d4;margin-bottom:16px}.about .cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:8px}
+.contact{display:grid;grid-template-columns:1fr 1.15fr;gap:56px;background:var(--navy);border:1px solid var(--line);border-radius:18px;padding:52px}
+.contact .sym{height:54px;width:auto;margin-bottom:22px;display:block}.contact h2{font-size:38px;margin:8px 0 14px}.contact p{color:#a9b8ca}.contact .alt{margin-top:22px;font-size:14px;line-height:1.9}.contact .alt a{color:var(--sky)}
+.cf{display:flex;flex-direction:column;gap:14px}.cf .row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.cf label{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--steel)}
+.cf input,.cf select,.cf textarea{font:15px Archivo,sans-serif;color:var(--cloud);background:var(--night);border:1px solid #23446b;border-radius:8px;padding:11px 12px;outline:none;width:100%}
+.cf input:focus,.cf select:focus,.cf textarea:focus{border-color:var(--blue)}.cf textarea{resize:vertical}
+.cf .ck{flex-direction:row;align-items:flex-start;gap:10px;font-size:13px}.cf .ck input{width:auto;margin-top:3px}.cf .ck a{color:var(--sky)}
+.cf .hp{position:absolute;left:-9999px;width:1px;height:1px}
+.cf .send{display:flex;align-items:center;gap:16px}.cfm{font-size:14px}.cfm.ok{color:#4fd69c}.cfm.err{color:#ff8a8a}
+.cta2{margin-top:120px;background:var(--navy);border:1px solid var(--line);border-radius:18px;padding:52px;display:flex;align-items:center;gap:30px}
+.cta2 img{height:64px}.cta2 h2{font-size:32px}.cta2 p{color:#a9b8ca;margin-top:6px}.cta2 .b{margin-left:auto;display:flex;gap:12px}
+.foot{border-top:1px solid var(--line);margin-top:120px;padding:34px 0;color:var(--steel);font-size:13px}
+.foot .in{display:flex;align-items:center;gap:22px;flex-wrap:wrap}.foot .sp{flex:1}.foot img{height:16px}.foot a:hover{color:#fff}
+@media (max-width:900px){.contact{grid-template-columns:1fr;padding:30px}.cf .row{grid-template-columns:1fr}.pl{min-height:0}.pl .st{margin-top:16px}.game{padding-top:90px!important}.game>a{display:block}.nav nav{display:none}.hero{padding:100px 0 90px}.hero h1{font-size:38px}.pillars,.game,.about{grid-template-columns:1fr}.sec{padding-top:80px}.hd h2,.about h2{font-size:30px}.cta2{flex-direction:column;align-items:flex-start;padding:34px}.cta2 .b{margin-left:0}.in{padding:0 20px}}
+</style>
+<style>
+.rh{padding:120px 0 90px;border-bottom:1px solid var(--line);background:radial-gradient(900px 520px at 70% 30%,rgba(30,136,229,.16),transparent 70%)}
+.rh .in{display:grid;grid-template-columns:1fr 1.25fr;gap:56px;align-items:center}
+.rh .ic{width:96px;height:96px;border-radius:22px;display:block;margin-bottom:26px}
+.rh h1{font-size:56px}.rh .lead{margin-top:16px}.rh .cta{display:flex;gap:12px;margin-top:34px;flex-wrap:wrap}
+.rh .shot,.fs .shot{border-radius:12px;border:1px solid #1d3a5e;box-shadow:0 30px 80px rgba(0,0,0,.5);width:100%;display:block}
+.feat{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.ft{background:var(--navy);border:1px solid var(--line);border-radius:16px;padding:28px}
+.ft .n{font:12px Plex;color:var(--sky);letter-spacing:.14em}.ft h3{font-size:22px;margin:12px 0 8px}.ft p{color:#a9b8ca;font-size:15px}
+.fs{display:grid;grid-template-columns:1.25fr 1fr;gap:56px;align-items:center}.fs p{color:#b5c3d4;margin-top:14px}
+.fs h2{font-size:34px;margin-top:10px}.fs ul{list-style:none;margin:22px 0 0;display:grid;gap:9px}.fs li{font:13px Plex;color:#c9d4e2}.fs li:before{content:"// ";color:var(--blue)}
+.apts{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}.apts span{font:13px Plex;border:1px solid #26476f;border-radius:6px;padding:7px 11px;color:#c9d4e2}
+.note{color:var(--steel);font-size:14px;margin-top:18px}
+@media (max-width:900px){.rh .in,.fs,.feat{grid-template-columns:1fr}.rh h1{font-size:38px}.rh{padding:80px 0 60px}}
+</style>
+</head>
+<body>
+<header class="nav"><div class="in">
+  <a class="wm" href="/" aria-label="AERA"><img src="img/brand-wortmarke.svg" alt="AERA"></a>
+  <nav>
+    <a href="/aera" data-de="AERA (Spiel)" data-en="AERA (game)">AERA (Spiel)</a>
+    <a href="#funktionen" data-de="Funktionen" data-en="Features">Funktionen</a>
+    <a href="#flughaefen" data-de="Flughäfen" data-en="Airports">Flughäfen</a>
+    <a href="/#kontakt" data-de="Kontakt" data-en="Contact">Kontakt</a>
+  </nav>
+  <div class="lang"><button data-lang="de">DE</button><button data-lang="en">EN</button></div>
+  <a class="btn g s" href="https://discord.gg/aera" target="_blank" rel="noopener">Discord</a>
+</div></header>
+
+<main>
+<section class="rh"><div class="in">
+  <div>
+    <img class="ic" src="img/ramp-icon.png" alt="AERA Ramp Control" width="96" height="96">
+    <p class="lab" data-de="Neu · Beta" data-en="New · Beta">Neu · Beta</p>
+    <h1 class="x">AERA Ramp Control</h1>
+    <p class="lead" data-de="Die Vorfeldkontrolle zum Spielen: Positionen planen, Abfertigung steuern, TOBT und TSAT im Griff behalten – und jeden Flieger pünktlich vom Block bringen." data-en="Apron control to play: plan stands, run the ground handling, keep TOBT and TSAT under control – and get every aircraft off block on time.">Die Vorfeldkontrolle zum Spielen: Positionen planen, Abfertigung steuern, TOBT und TSAT im Griff behalten – und jeden Flieger pünktlich vom Block bringen.</p>
+    <div class="cta"><a class="btn p" href="/beta"><span data-de="Zur Beta" data-en="Join the beta">Zur Beta</span> →</a><a class="btn g" href="/aera" data-de="AERA (Spiel)" data-en="AERA (game)">AERA (Spiel)</a></div>
+  </div>
+  <img class="shot" src="img/ramp-map.webp" alt="AERA Ramp Control – Vorfeldkarte" width="1600" height="900">
+</div></section>
+
+<section class="in sec" id="funktionen">
+  <div class="hd"><p class="lab" data-de="Funktionen" data-en="Features">Funktionen</p><h2 class="x" data-de="Alles, was auf dem Vorfeld passiert." data-en="Everything that happens on the apron.">Alles, was auf dem Vorfeld passiert.</h2></div>
+  <div class="feat">
+<div class="ft"><span class="n" data-de="A-CDM" data-en="A-CDM">A-CDM</span><h3 class="x" data-de="TOBT, TSAT, CTOT" data-en="TOBT, TSAT, CTOT">TOBT, TSAT, CTOT</h3><p data-de="Ein Pre-Departure-Sequencer verteilt die TSATs nach Pistenkapazität und Slots. Du hältst die TOBTs aktuell und gibst Anlassen und Pushback im TSAT-Fenster frei." data-en="A pre-departure sequencer hands out TSATs by runway capacity and slots. You keep the TOBTs up to date and approve start-up and pushback inside the TSAT window.">Ein Pre-Departure-Sequencer verteilt die TSATs nach Pistenkapazität und Slots. Du hältst die TOBTs aktuell und gibst Anlassen und Pushback im TSAT-Fenster frei.</p></div>
+<div class="ft"><span class="n" data-de="STANDPLAN" data-en="STAND PLAN">STANDPLAN</span><h3 class="x" data-de="Positionen planen" data-en="Plan stands">Positionen planen</h3><p data-de="Gantt-Plan aller Positionen mit Spannweite, Brücke oder Vorfeld und Schengen. Balken ziehen, Konflikte sehen, Flugzeuge schleppen." data-en="Gantt plan of every stand with wingspan limit, bridge or remote and Schengen. Drag bars, see conflicts, tow aircraft.">Gantt-Plan aller Positionen mit Spannweite, Brücke oder Vorfeld und Schengen. Balken ziehen, Konflikte sehen, Flugzeuge schleppen.</p></div>
+<div class="ft"><span class="n" data-de="ABFERTIGUNG" data-en="GROUND HANDLING">ABFERTIGUNG</span><h3 class="x" data-de="Bodenverkehrsdienste" data-en="Ground handling">Bodenverkehrsdienste</h3><p data-de="Treppen, Busse, Gepäck, Reinigung, Catering, Treibstoff, Wasser, Toiletten-Service und Schlepper – jedes Fahrzeug fährt wirklich übers Vorfeld." data-en="Stairs, buses, baggage, cleaning, catering, fuel, water, lavatory service and tugs – every vehicle really drives across the apron.">Treppen, Busse, Gepäck, Reinigung, Catering, Treibstoff, Wasser, Toiletten-Service und Schlepper – jedes Fahrzeug fährt wirklich übers Vorfeld.</p></div>
+<div class="ft"><span class="n" data-de="BODENRADAR" data-en="GROUND RADAR">BODENRADAR</span><h3 class="x" data-de="A-SMGCS wie in AERA" data-en="A-SMGCS like in AERA">A-SMGCS wie in AERA</h3><p data-de="Die Vorfeldkarte im Look des AERA-Bodenradars: Radarziele, Labels mit Position und TSAT, Stil Night, Day oder ITWP." data-en="The apron map in the look of the AERA ground radar: radar targets, labels with stand and TSAT, night, day or ITWP style.">Die Vorfeldkarte im Look des AERA-Bodenradars: Radarziele, Labels mit Position und TSAT, Stil Night, Day oder ITWP.</p></div>
+<div class="ft"><span class="n" data-de="WINTER" data-en="WINTER">WINTER</span><h3 class="x" data-de="Enteisung" data-en="De-icing">Enteisung</h3><p data-de="Frost oder Schnee: Enteisung auf der Position oder auf dem Pad, weniger Pistenkapazität, neue CTOTs." data-en="Frost or snow: de-icing on the stand or on the pad, less runway capacity, new CTOTs.">Frost oder Schnee: Enteisung auf der Position oder auf dem Pad, weniger Pistenkapazität, neue CTOTs.</p></div>
+<div class="ft"><span class="n" data-de="SCHICHT" data-en="SHIFT">SCHICHT</span><h3 class="x" data-de="Bewertung" data-en="Grading">Bewertung</h3><p data-de="Pünktlichkeit, TSAT-Treue, CTOT-Einhaltung und wartende Ankünfte ergeben am Ende der Schicht deine Note." data-en="Punctuality, TSAT adherence, CTOT compliance and waiting arrivals make up your grade at the end of the shift.">Pünktlichkeit, TSAT-Treue, CTOT-Einhaltung und wartende Ankünfte ergeben am Ende der Schicht deine Note.</p></div>
+  </div>
+</section>
+
+<section class="in sec fs">
+  <img class="shot" src="img/ramp-plan.webp" alt="AERA Ramp Control – Standplan und A-CDM-Liste" width="1600" height="900" loading="lazy">
+  <div>
+    <p class="lab" data-de="Der Leitstand" data-en="The control position">Der Leitstand</p>
+    <h2 class="x" data-de="Klassisch. Wie im echten Betrieb." data-en="Classic. Like in real operations.">Klassisch. Wie im echten Betrieb.</h2>
+    <p data-de="Standplan, A-CDM-Liste, Flugdetails mit allen Abfertigungsaufträgen und Funkmeldungen der Piloten in einem Fenster – im Stil echter Vorfeld-Leitstände." data-en="Stand plan, A-CDM list, flight details with every handling job and the pilots' calls in one window – in the style of real apron control positions.">Standplan, A-CDM-Liste, Flugdetails mit allen Abfertigungsaufträgen und Funkmeldungen der Piloten in einem Fenster – im Stil echter Vorfeld-Leitstände.</p>
+    <ul><li data-de="Anlass- und Pushback-Freigaben" data-en="Start-up and pushback approvals">Anlass- und Pushback-Freigaben</li><li data-de="Push-Konflikte und wartende Ankünfte" data-en="Push conflicts and waiting arrivals">Push-Konflikte und wartende Ankünfte</li><li data-de="Fahrzeuge manuell oder automatisch disponieren" data-en="Dispatch vehicles by hand or automatically">Fahrzeuge manuell oder automatisch disponieren</li><li data-de="Schichtbericht mit Note" data-en="Shift report with grade">Schichtbericht mit Note</li></ul>
+  </div>
+</section>
+
+<section class="in sec" id="flughaefen">
+  <div class="hd"><p class="lab" data-de="Flughäfen" data-en="Airports">Flughäfen</p><h2 class="x" data-de="Fünf Flughäfen zum Start." data-en="Five airports at launch.">Fünf Flughäfen zum Start.</h2></div>
+  <div class="apts"><span>EDDK · Köln/Bonn</span><span>EDDF · Frankfurt</span><span>EDDM · München</span><span>LEPA · Palma de Mallorca</span><span>LEBL · Barcelona</span></div>
+  <p class="note" data-de="Eigene Windows-App mit automatischen Updates. Anmeldung mit deinem AERA-Discord-Konto – Ramp Control ist zuerst für AERA-Beta-Tester verfügbar." data-en="Its own Windows app with automatic updates. Sign in with your AERA Discord account – Ramp Control is available to AERA beta testers first.">Eigene Windows-App mit automatischen Updates. Anmeldung mit deinem AERA-Discord-Konto – Ramp Control ist zuerst für AERA-Beta-Tester verfügbar.</p>
+  <p class="note" data-de="Bodendaten: DFS AIP und © OpenStreetMap-Mitwirkende (ODbL). Airlines, Flüge und Zeiten sind simuliert." data-en="Ground data: DFS AIP and © OpenStreetMap contributors (ODbL). Airlines, flights and times are simulated.">Bodendaten: DFS AIP und © OpenStreetMap-Mitwirkende (ODbL). Airlines, Flüge und Zeiten sind simuliert.</p>
+</section>
+
+<section class="in"><div class="cta2"><img src="img/ramp-icon.png" alt="" width="64" height="64" style="border-radius:14px"><div><h2 class="x" data-de="Bereit für die erste Schicht?" data-en="Ready for your first shift?">Bereit für die erste Schicht?</h2><p data-de="Hol dir die Beta-Rolle auf dem AERA-Discord." data-en="Get the beta role on the AERA Discord.">Hol dir die Beta-Rolle auf dem AERA-Discord.</p></div><div class="b"><a class="btn p" href="https://discord.gg/aera" target="_blank" rel="noopener">Discord</a></div></div></section>
+</main>
+
+<footer class="foot"><div class="in">
+  <img src="img/brand-wortmarke.svg" alt="AERA"><span>© <span id="year">2026</span> AERA – Aviation Entertainment, Resources &amp; Add-ons</span><span class="sp"></span>
+  <a href="https://discord.gg/aera" target="_blank" rel="noopener">Discord</a><a href="https://www.tiktok.com/@aera_atc" target="_blank" rel="noopener">TikTok</a><a href="https://www.linkedin.com/company/aera-studios-germany/" target="_blank" rel="noopener">LinkedIn</a><a href="impressum.html">Impressum</a><a href="datenschutz.html" data-de="Datenschutz" data-en="Privacy">Datenschutz</a>
+</div></footer>
+<script>
+(function(){var L='de';try{L=localStorage.getItem('lang')||((navigator.language||'de').slice(0,2)==='de'?'de':'en');}catch(e){}
+function set(l){L=l;document.documentElement.lang=l;var n=document.querySelectorAll('[data-de]');for(var i=0;i<n.length;i++){var t=n[i].getAttribute('data-'+l);if(t!=null)n[i].innerHTML=t;}
+var b=document.querySelectorAll('[data-lang]');for(var j=0;j<b.length;j++)b[j].classList.toggle('on',b[j].getAttribute('data-lang')===l);try{localStorage.setItem('lang',l);}catch(e){}}
+document.addEventListener('click',function(e){var b=e.target.closest('[data-lang]');if(b)set(b.getAttribute('data-lang'));});set(L);
+var y=document.getElementById('year');if(y)y.textContent=new Date().getFullYear();})();
+</script>
+</body>
+</html>

@@ -60,7 +60,7 @@ async function gh(path) {
 let cache = { t: 0, data: null };
 async function releases() {
   if (cache.data && Date.now() - cache.t < 60000) return cache.data;
-  const list = (await gh(`/repos/${REPO}/releases?per_page=10`)).filter(r => !r.draft);
+  const list = (await gh(`/repos/${REPO}/releases?per_page=30`)).filter(r => !r.draft);
   cache = { t: Date.now(), data: list.map(r => ({
     tag: r.tag_name, name: r.name || r.tag_name, notes: (r.body || '').slice(0, 6000), date: r.published_at, pre: r.prerelease,
     assets: (r.assets || []).map(a => ({ id: a.id, name: a.name, size: a.size, downloads: a.download_count || 0, sha256: /^sha256:[0-9a-f]{64}$/.test(a.digest || '') ? a.digest.slice(7) : '' })) })) };
