@@ -11,6 +11,7 @@
 //   SESSION_MINUTES idle timeout, default 60
 //   MOCK=1          demo mailbox without a mail server (for testing the page)
 const http = require('http'), fs = require('fs'), path = require('path'), crypto = require('crypto');
+const mailrescue = require('./mailrescue');
 
 const PORT = +process.env.PORT || 8080;
 const ALLOWED = (process.env.ALLOWED_USERS || '').split(',').map(s => s.trim().toLowerCase()).filter(Boolean);
@@ -22,7 +23,7 @@ const SMTP_PORT = +process.env.SMTP_PORT || 465;
 const RESEND_KEY = process.env.RESEND_API_KEY || '';
 // Forms (contact, applications): everything goes to the mailbox you read in /admin. The sender address must be on a domain that
 // is verified at resend.com – so several are tried one after the other (aerastudios.de first, then the old dev-dsue.de one).
-const FORM_TO = process.env.CONTACT_MAIL_TO || 'kontakt@aerastudios.de';
+const FORM_TO = process.env.CONTACT_MAIL_TO || process.env.TEAM_MAIL_TO || 'apply@aerastudios.de';   // the team works in apply@ (Dec 2026)
 const FORM_FROMS = [...new Set([process.env.CONTACT_MAIL_FROM, process.env.TEAM_MAIL_FROM, 'kontakt@aerastudios.de', 'apply@aerastudios.de', 'apply-aera@dev-dsue.de', 'kontakt@dev-dsue.de'].filter(Boolean))];
 async function formMail(o, label) {
   let last = null;
@@ -523,6 +524,13 @@ const SERVER = http.createServer(async (req, res) => {
       const b = await readJson(req).catch(() => ({})); const ids = Array.isArray(b.ids) ? b.ids.slice(0, 300) : [];
       if (!ids.length) return send(res, 400, { error: 'nobody selected' });
       try { return send(res, 200, await beta.betaRevoke(ids, s.user)); } catch (e) { return send(res, e.status || 500, { error: e.message }); }
+    }
+    // /admin: mails that got stuck in Resend → Receiving (wrong MX record) are sent once more to the real mailbox (see mailrescue.js)
+    if (p === '/api/admin/mail-rescue' && req.method === 'POST') {
+      if (!RESEND_KEY) return send(res, 503, { error: 'RESEND_API_KEY fehlt' });
+      const b = await readJson(req).catch(() => ({}));
+      try { return send(res, 200, await mailrescue.run({ key: RESEND_KEY, formMail, to: process.env.TEAM_MAIL_TO || 'apply@aerastudios.de', dry: b.dry !== false, ids: b.ids })); }
+      catch (e) { console.error('mail rescue', e.message); return send(res, e.status || 500, { error: e.message }); }
     }
     if (p === '/api/beta/note' && req.method === 'POST') { const b = await readJson(req).catch(() => ({})); const r = aeraOnline.betaNoteSet(b.id, b.note, b.keep, s.user); return send(res, r.error ? 400 : 200, r); }
     // /admin/event: event roster with the admin login (sign-ups, drag & drop teams, start / stop)
