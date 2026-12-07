@@ -529,7 +529,7 @@ const SERVER = http.createServer(async (req, res) => {
     if (p === '/api/admin/mail-rescue' && req.method === 'POST') {
       if (!RESEND_KEY) return send(res, 503, { error: 'RESEND_API_KEY fehlt' });
       const b = await readJson(req).catch(() => ({}));
-      try { return send(res, 200, await mailrescue.run({ key: RESEND_KEY, formMail, to: process.env.TEAM_MAIL_TO || 'apply@aerastudios.de', dry: b.dry !== false, ids: b.ids })); }
+      try { return send(res, 200, await mailrescue.run({ key: RESEND_KEY, formMail, to: process.env.TEAM_MAIL_TO || 'apply@aerastudios.de', dry: b.dry !== false, ids: b.ids, items: b.items })); }
       catch (e) { console.error('mail rescue', e.message); return send(res, e.status || 500, { error: e.message }); }
     }
     if (p === '/api/beta/note' && req.method === 'POST') { const b = await readJson(req).catch(() => ({})); const r = aeraOnline.betaNoteSet(b.id, b.note, b.keep, s.user); return send(res, r.error ? 400 : 200, r); }

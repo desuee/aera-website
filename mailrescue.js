@@ -36,11 +36,16 @@ async function mxOk(domain) {
   catch (e) { return { ok: false, mx: [], error: e.code || e.message }; }
 }
 
-// opts: { key, formMail, to, dry, ids }
+// opts: { key, formMail, to, dry, ids, items }
+// items: the stuck mails as read from the Resend dashboard (the site's API key may only send, it cannot read received mails):
+// [{ id, created_at, from, to, subject, reply_to, text, html, attachments }]. They always go to opts.to, never anywhere else.
 async function run(opts) {
   const to = opts.to, domain = to.split('@')[1];
   const mx = await mxOk(domain);
-  const all = await listAll(opts.key), done = loadDone();
+  const given = Array.isArray(opts.items) ? opts.items.slice(0, 300).filter(m => m && m.id).map(m => ({
+    id: String(m.id), created_at: String(m.created_at || ''), from: addr(m.from), to: addr(m.to), subject: String(m.subject || '').slice(0, 300),
+    reply_to: addr(m.reply_to), text: String(m.text || '').slice(0, 60000), html: String(m.html || '').slice(0, 200000), attachments: Array.isArray(m.attachments) ? m.attachments : [] })) : null;
+  const all = given || await listAll(opts.key), done = loadDone();
   const items = all.filter(m => !isNoise(m) && addr(m.to).some(a => /@aerastudios\.de/i.test(a)))
     .map(m => ({ id: m.id, at: m.created_at, from: addr(m.from).join(', '), to: addr(m.to).join(', '), subject: m.subject || '', replyTo: addr(m.reply_to).join(', '), attachments: (m.attachments || []).length, done: done.has(m.id) }))
     .sort((a, b) => String(a.at).localeCompare(String(b.at)));
@@ -52,7 +57,7 @@ async function run(opts) {
   const sent = [], failed = [];
   for (const m of todo) {
     try {
-      const full = await rs(opts.key, '/emails/receiving/' + encodeURIComponent(m.id));
+      const full = given ? given.find(x => x.id === m.id) : await rs(opts.key, '/emails/receiving/' + encodeURIComponent(m.id));
       const replyTo = addr(full.reply_to).length ? addr(full.reply_to) : addr(full.from);
       const when = new Date(full.created_at || m.at).toLocaleString('de-DE', { timeZone: 'Europe/Berlin' });
       const head = `[Nachgeschickt – ursprünglich am ${when} an ${addr(full.to).join(', ')} eingegangen, hing wegen eines DNS-Fehlers bei Resend fest]\nVon: ${addr(full.from).join(', ')}${replyTo.length ? '\nAntwort an: ' + replyTo.join(', ') : ''}${m.attachments ? `\nAnhänge: ${m.attachments} (nur in Resend → Receiving abrufbar)` : ''}\n\n`;
@@ -62,7 +67,7 @@ async function run(opts) {
       await opts.formMail(mail, 'AERA Nachgeschickt');
       done.add(m.id); saveDone(done); sent.push({ id: m.id, subject: mail.subject });
     } catch (e) { console.error('mail rescue', m.id, e.message); failed.push({ id: m.id, subject: m.subject, error: e.message }); }
-    await sleep(700);   // Resend allows 2 requests per second
+    await sleep(given ? 550 : 700);   // Resend allows 2 requests per second
   }
   return { to, mx, sent: sent.length, failed, list: sent };
 }
