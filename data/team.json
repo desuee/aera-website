@@ -46,6 +46,14 @@
      "Maintains the Discord rules and moderation guidelines",
      "Helps new team members get started"
     ]
+   },
+   "needs": {
+    "de": [],
+    "en": []
+   },
+   "nice": {
+    "de": [],
+    "en": []
    }
   },
   {
@@ -72,6 +80,14 @@
      "Moderate and help keep the tone respectful",
      "Collect bugs and wishes and pass them on"
     ]
+   },
+   "needs": {
+    "de": [],
+    "en": []
+   },
+   "nice": {
+    "de": [],
+    "en": []
    }
   },
   {
@@ -98,6 +114,14 @@
      "Plans what goes out on which channel and when",
      "Keeps the look of videos and posts consistent"
     ]
+   },
+   "needs": {
+    "de": [],
+    "en": []
+   },
+   "nice": {
+    "de": [],
+    "en": []
    }
   },
   {
@@ -124,6 +148,14 @@
      "Record gameplay, show updates and new features",
      "Keep an eye on comments and reply in a friendly way"
     ]
+   },
+   "needs": {
+    "de": [],
+    "en": []
+   },
+   "nice": {
+    "de": [],
+    "en": []
    }
   },
   {
@@ -152,6 +184,14 @@
      "Report errors in charts, frequencies and procedures",
      "Ideal: experience as a controller on VATSIM or IVAO – or real-world ATC experience"
     ]
+   },
+   "needs": {
+    "de": [],
+    "en": []
+   },
+   "nice": {
+    "de": [],
+    "en": []
    }
   },
   {
@@ -180,6 +220,14 @@
      "Document bugs clearly: what happens, how to reproduce it, screenshots",
      "Check that reported bugs are really fixed"
     ]
+   },
+   "needs": {
+    "de": [],
+    "en": []
+   },
+   "nice": {
+    "de": [],
+    "en": []
    }
   },
   {
@@ -208,6 +256,14 @@
      "Check existing airspace for errors and improve it",
      "Ideal: experience with aviation charts (AIP) or sector files"
     ]
+   },
+   "needs": {
+    "de": [],
+    "en": []
+   },
+   "nice": {
+    "de": [],
+    "en": []
    }
   },
   {
@@ -233,6 +289,188 @@
      "Plan and run community events, ranked tournaments and challenges",
      "Organise giveaways and activities with the community team",
      "Announce events on Discord and share the results"
+    ]
+   },
+   "needs": {
+    "de": [],
+    "en": []
+   },
+   "nice": {
+    "de": [],
+    "en": []
+   }
+  },
+  {
+   "id": "game-developer",
+   "area": {
+    "de": "Softwareentwicklung",
+    "en": "Software development"
+   },
+   "name": "Game Developer – JavaScript",
+   "seats": 0,
+   "taken": false,
+   "about": {
+    "de": "Du entwickelst AERA und AERA Ramp Control mit: neue Features, Flughäfen und Bugfixes direkt im Spiel.",
+    "en": "You build AERA and AERA Ramp Control with us: new features, airports and bug fixes right inside the game."
+   },
+   "tasks": {
+    "de": [
+     "Features und Bugfixes in der Simulation: Lotsenlogik, KI-Verkehr, Radar- und Tower-Ansicht",
+     "Neue Flughäfen umsetzen: Rollwege, Parkpositionen, SIDs/STARs aus AIP und Charts",
+     "Bug-Reports aus Discord nachstellen, Ursache finden, Fix testen",
+     "Performance und Stabilität im großen bestehenden Code verbessern",
+     "Pull Requests anderer Entwickler reviewen"
+    ],
+    "en": [
+     "Features and bug fixes in the simulation: controller logic, AI traffic, radar and tower view",
+     "Build new airports: taxiways, stands, SIDs/STARs from AIP and charts",
+     "Reproduce bug reports from Discord, find the cause, test the fix",
+     "Improve performance and stability in a large existing codebase",
+     "Review pull requests from other developers"
+    ]
+   },
+   "needs": {
+    "de": [
+     "Sicheres modernes JavaScript (ES2020+): Closures, async/await, Module, DOM",
+     "Du findest dich in großem, fremdem Code zurecht und änderst gezielt, ohne Bestehendes kaputt zu machen",
+     "Git und GitHub: Branches, Commits, Pull Requests",
+     "Du testest deine Änderungen selbst, bevor du sie abgibst",
+     "Mindestens 18 Jahre, Deutsch oder Englisch, über Discord erreichbar"
+    ],
+    "en": [
+     "Solid modern JavaScript (ES2020+): closures, async/await, modules, DOM",
+     "You find your way around a large codebase you didn't write and change it carefully without breaking what works",
+     "Git and GitHub: branches, commits, pull requests",
+     "You test your changes yourself before handing them in",
+     "18 or older, German or English, reachable on Discord"
+    ]
+   },
+   "nice": {
+    "de": [
+     "Electron oder Node.js",
+     "Canvas-2D-Rendering und Performance",
+     "Lotsenerfahrung (VATSIM, IVAO) oder echtes Luftfahrt-Wissen",
+     "Luftfahrtdaten: AIP, AIRAC, GeoJSON, OpenStreetMap",
+     "Automatische Tests (z. B. Playwright)"
+    ],
+    "en": [
+     "Electron or Node.js",
+     "Canvas 2D rendering and performance",
+     "Controller experience (VATSIM, IVAO) or real aviation knowledge",
+     "Aviation data: AIP, AIRAC, GeoJSON, OpenStreetMap",
+     "Automated tests (e.g. Playwright)"
+    ]
+   }
+  },
+  {
+   "id": "backend-developer",
+   "area": {
+    "de": "Softwareentwicklung",
+    "en": "Software development"
+   },
+   "name": "Backend & Multiplayer Developer – Node.js",
+   "seats": 1,
+   "taken": false,
+   "about": {
+    "de": "Du entwickelst AERA und AERA Ramp Control mit: neue Features, Flughäfen und Bugfixes direkt im Spiel.",
+    "en": "You build AERA and AERA Ramp Control with us: new features, airports and bug fixes right inside the game."
+   },
+   "tasks": {
+    "de": [
+     "Multiplayer-Server weiterentwickeln: Räume, Synchronisation, Handoffs zwischen Spielern",
+     "Discord-Login, Ranked-System, Live-Map und Update-Dienst auf aerastudios.de",
+     "Server-Fehler finden und beheben, Ausfälle erkennen",
+     "Neue Online-Funktionen planen und sauber umsetzen"
+    ],
+    "en": [
+     "Develop the multiplayer server: rooms, synchronisation, handoffs between players",
+     "Discord login, ranked system, live map and update service on aerastudios.de",
+     "Find and fix server errors, detect outages",
+     "Plan and build new online features cleanly"
+    ]
+   },
+   "needs": {
+    "de": [
+     "Node.js ohne großes Framework: HTTP, REST, JSON",
+     "WebSockets und Echtzeit-Daten",
+     "Sicherheitsgrundlagen: Login und Sitzungen, Eingaben prüfen, keine Geheimnisse im Code",
+     "Git und GitHub, Linux-Grundlagen",
+     "Mindestens 18 Jahre, Deutsch oder Englisch, über Discord erreichbar"
+    ],
+    "en": [
+     "Node.js without a big framework: HTTP, REST, JSON",
+     "WebSockets and real-time data",
+     "Security basics: login and sessions, input validation, no secrets in code",
+     "Git and GitHub, Linux basics",
+     "18 or older, German or English, reachable on Discord"
+    ]
+   },
+   "nice": {
+    "de": [
+     "Railway oder Docker",
+     "Discord OAuth2",
+     "Netcode / Zustandsabgleich für Spiele",
+     "Python"
+    ],
+    "en": [
+     "Railway or Docker",
+     "Discord OAuth2",
+     "Netcode / state sync for games",
+     "Python"
+    ]
+   }
+  },
+  {
+   "id": "tools-bot-developer",
+   "area": {
+    "de": "Softwareentwicklung",
+    "en": "Software development"
+   },
+   "name": "Tools & Bot Developer – Python",
+   "seats": 1,
+   "taken": false,
+   "about": {
+    "de": "Du entwickelst AERA und AERA Ramp Control mit: neue Features, Flughäfen und Bugfixes direkt im Spiel.",
+    "en": "You build AERA and AERA Ramp Control with us: new features, airports and bug fixes right inside the game."
+   },
+   "tasks": {
+    "de": [
+     "Den AERA-Discord-Bot weiterentwickeln: Tickets, Beta-Verwaltung, Rollen, Bewerbungen",
+     "Interne Werkzeuge bauen, z. B. Datenimport aus AIP und OpenStreetMap",
+     "Abläufe im Team automatisieren"
+    ],
+    "en": [
+     "Develop the AERA Discord bot: tickets, beta management, roles, applications",
+     "Build internal tools, e.g. data import from AIP and OpenStreetMap",
+     "Automate team workflows"
+    ]
+   },
+   "needs": {
+    "de": [
+     "Python 3 mit async/await",
+     "discord.py oder eine andere Discord-Bibliothek",
+     "Git und GitHub, Linux-Grundlagen (systemd, SSH)",
+     "Sorgfältiger Umgang mit Tokens und Zugangsdaten",
+     "Mindestens 18 Jahre, Deutsch oder Englisch, über Discord erreichbar"
+    ],
+    "en": [
+     "Python 3 with async/await",
+     "discord.py or another Discord library",
+     "Git and GitHub, Linux basics (systemd, SSH)",
+     "Careful handling of tokens and credentials",
+     "18 or older, German or English, reachable on Discord"
+    ]
+   },
+   "nice": {
+    "de": [
+     "Discord-API: Berechtigungen, Komponenten, Modals",
+     "Datenverarbeitung: GeoJSON, CSV, PDF auslesen",
+     "GitHub Actions"
+    ],
+    "en": [
+     "Discord API: permissions, components, modals",
+     "Data processing: GeoJSON, CSV, reading PDFs",
+     "GitHub Actions"
     ]
    }
   }
