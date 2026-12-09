@@ -23,6 +23,7 @@
 .about .ab-cta a{padding:11px 18px;border-radius:12px;border:1px solid rgba(120,170,255,.35);text-decoration:none;font-weight:600}
 .about .ab-cta a.pri{background:#1e88e5;border-color:#1e88e5;color:#fff}
 </style><style>
+.about .role .req{font-weight:700;font-size:.82em;text-transform:uppercase;letter-spacing:.05em;margin:14px 0 4px;opacity:.85}
 .about .roles{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;margin:26px 0 8px}
 .about .role{border:1px solid rgba(120,170,255,.25);border-radius:16px;padding:20px 22px;background:rgba(30,136,229,.06)}
 .about .role h3{margin:0 0 8px;font:700 21px Archivo,system-ui,sans-serif}
@@ -144,9 +145,9 @@ html[lang=en] .about .role .pos.taken::after{content:'taken'}
  var groups=[],by={};R.forEach(function(r){var k=r.area.de;if(!by[k]){by[k]={area:r.area,about:r.about,roles:[]};groups.push(by[k]);}by[k].roles.push(r);});
  document.getElementById('roles').innerHTML=groups.map(function(g){
   return '<div class="role">'+t('h3',g.area.de,g.area.en)+(g.about&&(g.about.de||g.about.en)?t('p',g.about.de,g.about.en):'')+g.roles.map(function(r){
-   var de=r.tasks.de||[],en=r.tasks.en||[],n=Math.max(de.length,en.length),li='';
-   for(var i=0;i<n;i++)li+=t('li',de[i],en[i]);
-   return '<p class="pos'+(r.taken?' taken':'')+'" data-de="'+e2(r.name+' · '+seats(r,'de'))+'" data-en="'+e2(r.name+' · '+seats(r,'en'))+'">'+e1(r.name+' · '+seats(r,'de'))+'</p>'+(li?'<ul>'+li+'</ul>':'')+(r.taken?'':'<a class="apply" href="#form" data-role="'+e1(r.id)+'"><span data-de="Für diese Stelle bewerben →" data-en="Apply for this position →">Für diese Stelle bewerben →</span></a>');
+   var lst=function(o){o=o||{};var de=o.de||[],en=o.en||[],n=Math.max(de.length,en.length),s='';for(var i=0;i<n;i++)s+=t('li',de[i],en[i]);return s;};
+   var li=lst(r.tasks),nd=lst(r.needs),ni=lst(r.nice);
+   return '<p class="pos'+(r.taken?' taken':'')+'" data-de="'+e2(r.name+' · '+seats(r,'de'))+'" data-en="'+e2(r.name+' · '+seats(r,'en'))+'">'+e1(r.name+' · '+seats(r,'de'))+'</p>'+(li?'<ul>'+li+'</ul>':'')+(nd?t('p','Das musst du mitbringen','What you need','req')+'<ul>'+nd+'</ul>':'')+(ni?t('p','Gut, aber kein Muss','Nice to have','req')+'<ul>'+ni+'</ul>':'')+(r.taken?'':'<a class="apply" href="#form" data-role="'+e1(r.id)+'"><span data-de="Für diese Stelle bewerben →" data-en="Apply for this position →">Für diese Stelle bewerben →</span></a>');
   }).join('')+'</div>';}).join('');
  var sel=document.querySelector('#tf select[name=role]');
  sel.innerHTML=R.map(function(r){return '<option value="'+e1(r.id)+'"'+(r.taken?' disabled':'')+' data-de="'+e2(r.name+(r.taken?' (vergeben)':''))+'" data-en="'+e2(r.name+(r.taken?' (taken)':''))+'">'+e1(r.name)+'</option>';}).join('');

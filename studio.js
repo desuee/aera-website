@@ -135,7 +135,10 @@ function cleanTeam(d) {
     const area = { de: str(r.area && r.area.de, 60), en: str(r.area && r.area.en, 60) }; if (!area.de) area.de = area.en || name; if (!area.en) area.en = area.de;
     const about = { de: str(r.about && r.about.de, 200), en: str(r.about && r.about.en, 200) };
     const tasks = { de: lines(r.tasks && r.tasks.de), en: lines(r.tasks && r.tasks.en) };
-    return { id, area, name, seats: Math.max(0, Math.min(20, parseInt(r.seats, 10) || 0)), taken: !!r.taken, about, tasks };
+    // requirements: what you must bring / what helps but is not required (Dec 2026, developer positions)
+    const needs = { de: lines(r.needs && r.needs.de), en: lines(r.needs && r.needs.en) };
+    const nice = { de: lines(r.nice && r.nice.de), en: lines(r.nice && r.nice.en) };
+    return { id, area, name, seats: Math.max(0, Math.min(20, parseInt(r.seats, 10) || 0)), taken: !!r.taken, about, tasks, needs, nice };
   });
   const filled = roles.length ? roles.filter(r => r.taken).map(r => r.id) : (Array.isArray(d.filled) ? d.filled : []).filter(x => LEAD_SPOTS.includes(x));
   return { members, roles, filled };

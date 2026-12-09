@@ -484,6 +484,10 @@ function roleHtml(r, i, n) {
       <label>Kurzbeschreibung (Englisch)<input data-g="about.en" value="${esc(r.about && r.about.en || '')}" maxlength="200"></label>
       <label>Aufgaben (Deutsch, eine pro Zeile)<textarea data-g="tasks.de" rows="4">${esc((r.tasks && r.tasks.de || []).join('\n'))}</textarea></label>
       <label>Aufgaben (Englisch, eine pro Zeile)<textarea data-g="tasks.en" rows="4">${esc((r.tasks && r.tasks.en || []).join('\n'))}</textarea></label>
+      <label>Anforderungen – muss (Deutsch, eine pro Zeile)<textarea data-g="needs.de" rows="4">${esc((r.needs && r.needs.de || []).join('\n'))}</textarea></label>
+      <label>Anforderungen – muss (Englisch, eine pro Zeile)<textarea data-g="needs.en" rows="4">${esc((r.needs && r.needs.en || []).join('\n'))}</textarea></label>
+      <label>Gut, aber kein Muss (Deutsch, eine pro Zeile)<textarea data-g="nice.de" rows="3">${esc((r.nice && r.nice.de || []).join('\n'))}</textarea></label>
+      <label>Gut, aber kein Muss (Englisch, eine pro Zeile)<textarea data-g="nice.en" rows="3">${esc((r.nice && r.nice.en || []).join('\n'))}</textarea></label>
     </div></section>`;
 }
 $('teamRoles').addEventListener('input', e => {
@@ -491,7 +495,7 @@ $('teamRoles').addEventListener('input', e => {
   const r = TEAM.roles[+box.dataset.r];
   if (g === 'taken') r.taken = e.target.checked;
   else if (g === 'seats') r.seats = Math.max(0, parseInt(e.target.value, 10) || 0);
-  else if (g.startsWith('tasks.')) { r.tasks = r.tasks || {}; r.tasks[g.slice(6)] = e.target.value.split('\n'); }
+  else if (/^(tasks|needs|nice)\./.test(g)) { const [a, b] = g.split('.'); r[a] = r[a] || {}; r[a][b] = e.target.value.split('\n'); }
   else if (g.includes('.')) { const [a, b] = g.split('.'); r[a] = r[a] || {}; r[a][b] = e.target.value; }
   else r[g] = e.target.value;
   teamMark();
@@ -507,7 +511,7 @@ $('teamRoles').addEventListener('click', e => {
   else if (b.dataset.rt === 'del') { if (!b.dataset.arm) { b.dataset.arm = 1; b.classList.add('arm'); b.title = 'Nochmal klicken zum Entfernen'; setTimeout(() => { delete b.dataset.arm; b.classList.remove('arm'); }, 3000); return; } L.splice(i, 1); }
   teamMark(); drawTeam();
 });
-$('roleAdd').addEventListener('click', () => { TEAM.roles.push({ id: '', name: '', area: { de: '', en: '' }, seats: 1, taken: false, about: { de: '', en: '' }, tasks: { de: [], en: [] } }); teamMark(); drawTeam(); const l = document.querySelectorAll('.st-role'); const last = l[l.length - 1]; if (last) { last.scrollIntoView({ behavior: 'smooth', block: 'center' }); last.querySelector('input').focus(); } });
+$('roleAdd').addEventListener('click', () => { TEAM.roles.push({ id: '', name: '', area: { de: '', en: '' }, seats: 1, taken: false, about: { de: '', en: '' }, tasks: { de: [], en: [] }, needs: { de: [], en: [] }, nice: { de: [], en: [] } }); teamMark(); drawTeam(); const l = document.querySelectorAll('.st-role'); const last = l[l.length - 1]; if (last) { last.scrollIntoView({ behavior: 'smooth', block: 'center' }); last.querySelector('input').focus(); } });
 document.querySelector('.st-team-tabs').addEventListener('click', e => {
   const b = e.target.closest('[data-tt]'); if (!b) return;
   document.querySelectorAll('.st-team-tabs button').forEach(x => x.classList.toggle('on', x === b));
