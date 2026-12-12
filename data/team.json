@@ -274,7 +274,7 @@
    },
    "name": "Event Manager",
    "seats": 1,
-   "taken": false,
+   "taken": true,
    "about": {
     "de": "Du bringst Leben in die Community.",
     "en": "You bring the community to life."
@@ -479,6 +479,7 @@
   "community-lead",
   "social",
   "atc-procedures",
-  "qa"
+  "qa",
+  "events"
  ]
 }
