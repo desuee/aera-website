@@ -369,19 +369,26 @@ function evStatus() { const ev = DB.event; if (!ev) return { event: null };
 // (website login) sees everybody plus activity per player (last played, minutes, shifts) – to see which testers still play.
 const LIVE = new Map();   // user id -> { id, name, avatar, apt, mode, pos, cs, room, ver, share, foot, since, last }
 const LIVE_TTL = 90 * 1000;
-const POS_OK = ['DEL', 'GND', 'TWR', 'APP', 'ARR', 'DEP', 'CTR', 'RHN'];
-const PLAY_APT = ['EDDK', 'EDDF', 'EDDL', 'EGLL', 'LFLL'];   // airports you can play in AERA
+const POS_OK = ['DEL', 'GND', 'TWR', 'APP', 'ARR', 'DEP', 'DIR', 'CTR', 'RHN'];
+const PLAY_APT = ['EDDK', 'EDDF', 'EDDL', 'EGLL', 'LFLL', 'EDDM', 'LKPR'];   // airports you can play in AERA
 // ---------------- add-ons (paid airports) ----------------
 // Sold in the Ko-fi shop. Ko-fi's webhook (/api/aera/kofi) tells us about every shop order; the add-on is unlocked for the
 // buyer's Discord account – at once when his Ko-fi is linked to Discord, otherwise he claims it on /aera/addons with the
 // transaction ID from his Ko-fi receipt. Unlocked = DB.addons[discord id]; optional Discord role on top.
-//   AERA_ADDONS              LKPR:<ko-fi item code>:<discord role id>:Prague,LOWW:… (role and name optional)
+//   AERA_ADDONS              LKAA:<ko-fi item code>:<discord role id>:Praha Radar,…  (role and name optional)
+//                            LKAA = Prague radar (LKPR approach + Praha Radar centre); the Prague airport itself is free
 //   KOFI_VERIFICATION_TOKEN  from Ko-fi → Settings → API → Webhooks → Advanced
 //   AERA_KOFI_URL            link to the Ko-fi shop (shown on /aera/addons)
 const ADDONS = () => (process.env.AERA_ADDONS || '').split(',').map(x => x.trim()).filter(Boolean).map(x => { const [icao, code, role, ...nm] = x.split(':');
   return { icao: String(icao || '').toUpperCase(), code: String(code || '').toLowerCase(), role: String(role || '').replace(/\D/g, ''), name: nm.join(':') || String(icao || '').toUpperCase() }; }).filter(a => /^[A-Z]{4}$/.test(a.icao));
 const addonsOf = uid => (DB.addons && DB.addons[String(uid)]) || [];
-const addonOwned = (me, apt) => !!me && addonsOf(me.id).includes(String(apt || '').toUpperCase());
+const addonOwned = (me, apt) => !!me && (me.team === 1 || addonsOf(me.id).includes(String(apt || '').toUpperCase()));   // the AERA team plays every add-on
+// which add-on a multiplayer seat needs: Prague (LKPR) is free as an airport (DEL / GND / TWR), its radar (approach + Praha Radar
+// centre, LKAA) is the paid add-on "LKAA"
+const RADAR_POS = ['CTR', 'RHN', 'APP', 'ARR', 'DEP'];
+// switched off until Simon decides to charge for it: AERA_ADDON_LOCK=1 turns the seat check on
+const seatAddon = (room, ps) => { if (process.env.AERA_ADDON_LOCK !== '1') return null; const apt = String(room && room.cfg && room.cfg.apt || '').toUpperCase(); return apt === 'LKPR' && RADAR_POS.includes(ps) ? 'LKAA' : null; };
+const seatOk = (room, user, ps) => { const a = seatAddon(room, ps); return !a || addonOwned(user, a); };
 async function addonRole(uid, icao) {
   const a = ADDONS().find(x => x.icao === icao), bot = process.env.DISCORD_BOT_TOKEN, g = process.env.DISCORD_GUILD_ID;
   if (!a || !a.role || !bot || !g || !/^\d+$/.test(String(uid))) return;
@@ -401,7 +408,7 @@ async function memberRoles(uid) {
 }
 const readForm = req => new Promise((resolve, reject) => { let n = 0; const c = []; req.on('data', d => { n += d.length; if (n > 2e5) { reject(new Error('too large')); req.destroy(); } else c.push(d); }); req.on('end', () => resolve(Buffer.concat(c).toString())); req.on('error', reject); });
 const aptOk = (apt, me) => { apt = String(apt || '').toUpperCase(); if (!apt) return true; if (PLAY_APT.includes(apt)) return true; return addonOwned(me, apt); };
-const CTR_FIR = /^(EDGG|EDUU|EGTT|EDWW|EDMM|EDYY)_[A-Z0-9_]+_CTR$/;   // centre positions (Langen, Rhein, London, Bremen, München, Maastricht)
+const CTR_FIR = /^(EDGG|EDUU|EGTT|EDWW|EDMM|EDYY|LKAA)_[A-Z0-9_]+_CTR$/;   // centre positions (Langen, Rhein, London, Bremen, München, Maastricht, Praha)
 const pubId = id => crypto.createHash('sha1').update('aera-live:' + id).digest('hex').slice(0, 10);
 const liveClean = () => { const now = Date.now(); for (const [k, v] of LIVE) if (now - v.last > LIVE_TTL) LIVE.delete(k); };
 setInterval(liveClean, 30000).unref();
@@ -410,7 +417,7 @@ function liveBeat(me, b) {
   if (b.bye || b.run === false) { LIVE.delete(id); return; }
   const apt = /^[A-Z]{4}$/.test(String(b.apt || '')) ? b.apt : null; if (!apt) return;
   const mode = ['twr', 'app', 'ctr'].includes(b.mode) ? b.mode : 'app';
-  // only what can really be played in AERA (a custom airport made with the studio, e.g. LKPR, is not shown on the live map)
+  // only what can really be played in AERA (PLAY_APT; a custom airport made with the studio is not shown on the live map)
   if (mode !== 'ctr' && !PLAY_APT.includes(apt)) { LIVE.delete(id); return; }
   if (mode === 'ctr' && !(Array.isArray(b.cs) && b.cs.some(x => CTR_FIR.test(String(x))))) { LIVE.delete(id); return; }
   const pos = (Array.isArray(b.pos) ? b.pos : []).map(String).filter(x => POS_OK.includes(x)).slice(0, 4);
@@ -434,7 +441,7 @@ function livePub() {
   for (const r of ROOMS.values()) {
     if (r.state !== 'run' || !r.cfg) continue; const apt = String(r.cfg.apt || ''); if (!/^[A-Z]{4}$/.test(apt)) continue;
     for (const m of r.members.values()) { if (m.away) continue; const id = String(m.user.id); seen.add(id); const L = LIVE.get(id);
-      for (const ps of (m.pos || [])) st.push({ apt, pos: ps, cs: (L && L.cs && L.cs.find(x => x.endsWith('_' + ps))) || `${apt}_${ps === 'RHN' ? 'CTR' : (apt === 'EGLL' ? { TWRN: 'N_TWR', TWRS: 'S_TWR', GNDE: '1_GND', GNDC: '2_GND', GNDW: '3_GND' } : { TWRN: 'N_TWR', TWRS: 'S_TWR', GNDW: 'WA_GND', GNDE: 'EA_GND' })[ps] || ps}`, kind: r.event ? 'event' : 'mp', room: r.event ? 'Event' : r.cfg.pub ? r.code : 'private', name: L && !L.share ? null : m.user.name, since: L ? L.since : null, foot: L && ['CTR', 'RHN', 'APP', 'ARR', 'DEP'].includes(ps) ? L.foot : null }); }
+      for (const ps of (m.pos || [])) st.push({ apt, pos: ps, cs: (L && L.cs && L.cs.find(x => x.endsWith('_' + ps))) || `${apt}_${ps === 'RHN' ? 'CTR' : (apt === 'EGLL' ? { TWRN: 'N_TWR', TWRS: 'S_TWR', GNDE: '1_GND', GNDC: '2_GND', GNDW: '3_GND' } : apt === 'EDDM' ? { TWRN: 'N_TWR', TWRS: 'S_TWR', GNDW: 'N_GND', GNDE: 'S_GND', GNDA1: '1_GND', GNDA2: '2_GND', GNDA3: '3_GND' } : { TWRN: 'N_TWR', TWRS: 'S_TWR', GNDW: 'WA_GND', GNDE: 'EA_GND' })[ps] || ps}`, kind: r.event ? 'event' : 'mp', room: r.event ? 'Event' : r.cfg.pub ? r.code : 'private', name: L && !L.share ? null : m.user.name, since: L ? L.since : null, foot: L && ['CTR', 'RHN', 'APP', 'ARR', 'DEP'].includes(ps) ? L.foot : null }); }
   }
   for (const L of LIVE.values()) { if (seen.has(L.id)) continue; if (L.room && ROOMS.has(L.room)) continue;
     const pos = L.pos.length ? L.pos : [L.mode === 'twr' ? 'TWR' : L.mode === 'ctr' ? 'CTR' : 'APP'];
@@ -704,7 +711,8 @@ async function handle(req, res, u, p, send, readJson) {
   if (p === '/api/aera/addons' && req.method === 'GET') {   // the game and /aera/addons: what this account owns
     const cat = ADDONS(); const roles = await memberRoles(me.id);
     for (const a of cat) if (a.role && roles.includes(a.role) && !addonsOf(me.id).includes(a.icao)) addonGrant(me.id, a.icao, 'discord role');
-    J(200, { owned: addonsOf(me.id), shop: process.env.AERA_KOFI_URL || '', list: cat.map(a => ({ icao: a.icao, name: a.name, owned: addonsOf(me.id).includes(a.icao) })) }); return true; }
+    const own = me.team === 1 ? [...new Set([...addonsOf(me.id), ...cat.map(a => a.icao)])] : addonsOf(me.id);
+    J(200, { owned: own, team: me.team === 1, admin: isAdmin(me), shop: process.env.AERA_KOFI_URL || '', list: cat.map(a => ({ icao: a.icao, name: a.name, owned: own.includes(a.icao) })) }); return true; }
   { const m = p.match(/^\/api\/aera\/addons\/data\/([A-Z]{4})$/); if (m) {   // the add-on airport itself – only for owners
     if (!addonOwned(me, m[1]) && !isAdmin(me)) { J(403, { error: 'not owned' }); return true; }
     const f = path.join(DATA_DIR || os.tmpdir(), 'addons', m[1] + '.json');
@@ -777,8 +785,8 @@ const BOOT = crypto.randomBytes(4).toString('hex');   // changes with every serv
 const code6 = () => { let c; do { c = Array.from(crypto.randomBytes(5), b => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[b % 32]).join(''); } while (ROOMS.has(c)); return c; };
 // Frankfurt split seats (0.17.0.1): N_TWR/S_TWR (TWRN/TWRS) and WA_GND/EA_GND (GNDW/GNDE). A split seat and its whole
 // position (TWR / GND) exclude each other.
-const POSOK = ['DEL', 'GND', 'TWR', 'RHN', 'CTR', 'APP', 'ARR', 'DEP', 'TWRN', 'TWRS', 'GNDW', 'GNDE', 'GNDC'];   // GNDC: Heathrow 2_GND (0.17.6)
-const SUBG = { TWRN: 'TWR', TWRS: 'TWR', GNDW: 'GND', GNDE: 'GND', GNDC: 'GND' };
+const POSOK = ['DEL', 'GND', 'TWR', 'RHN', 'CTR', 'APP', 'ARR', 'DEP', 'DIR', 'TWRN', 'TWRS', 'GNDW', 'GNDE', 'GNDC', 'GNDA1', 'GNDA2', 'GNDA3'];   // GNDC: Heathrow 2_GND (0.17.6) · DIR: Director (0.18.25) · GNDA1-3: München Apron 1/2/3 (0.18.17)
+const SUBG = { TWRN: 'TWR', TWRS: 'TWR', GNDW: 'GND', GNDE: 'GND', GNDC: 'GND', GNDA1: 'GND', GNDA2: 'GND', GNDA3: 'GND' };
 function blockSet(list) { const t = new Set(list); for (const p of list) { if (SUBG[p]) t.add(SUBG[p]); for (const [k, g] of Object.entries(SUBG)) if (p === g) t.add(k); } return t; }
 function roomInfo(r) { return { t: 'room', event: !!r.event, code: r.code, host: r.host, state: r.state, cfg: r.cfg, members: [...r.members.values()].map(m => ({ id: m.user.id, name: m.user.name, avatar: m.user.avatar, pos: m.pos || [] })) }; }
 function bcast(r, msg, except) { const s = JSON.stringify(msg); for (const m of r.members.values()) if (m.ws !== except && m.ws.readyState === 1) m.ws.send(s); }
@@ -814,7 +822,8 @@ function attach(server) {
         // after a server restart the host brings its room back with the same code, guests then resume into it
         const want = String(m.restore || '').toUpperCase().trim(); if (/^[A-Z0-9]{5}$/.test(want) && !ROOMS.has(want)) c = want;
         const room = { code: c, host: ws.user.id, cfg: m.cfg || {}, state: m.restore && m.state === 'run' ? 'run' : 'lobby', members: new Map() };
-        room.members.set(ws.user.id, { ws, user: ws.user, pos: Array.isArray(m.pos) ? m.pos.slice(0, 3) : ['TWR'] });
+        room.members.set(ws.user.id, { ws, user: ws.user, pos: (Array.isArray(m.pos) ? m.pos.slice(0, 3) : ['TWR']).filter(x => seatOk(room, ws.user, x)) });
+        if (Array.isArray(m.pos) && m.pos.some(x => !seatOk(room, ws.user, x))) ws.send(JSON.stringify({ t: 'err', e: 'addon', addon: 'LKAA' }));
         ROOMS.set(c, room); ws.room = c; ws.send(JSON.stringify(roomInfo(room))); return;
       }
       if (m.t === 'list') {   // public rooms anyone can join (the host ticked "public")
@@ -844,7 +853,7 @@ function attach(server) {
         if (room && !me && room.event && !(room.allow && room.allow.has(String(ws.user.id))) && !ADMINS().includes(String(ws.user.id))) { ws.send(JSON.stringify({ t: 'err', e: 'event' })); return; }
         if (room && !me && room.members.size < ROOM_MAX) {   // room was brought back by the host after a restart: take your seat again
           const taken = blockSet([...room.members.values()].flatMap(x => x.pos || []));
-          me = { ws, user: ws.user, pos: (Array.isArray(m.pos) ? m.pos : []).filter(x => POSOK.includes(x) && !taken.has(x)) }; room.members.set(ws.user.id, me);
+          me = { ws, user: ws.user, pos: (Array.isArray(m.pos) ? m.pos : []).filter(x => POSOK.includes(x) && !taken.has(x) && seatOk(room, ws.user, x)) }; room.members.set(ws.user.id, me);
         }
         if (!me) { ws.send(JSON.stringify({ t: 'err', e: 'room' })); return; }
         const old = me.ws; me.ws = ws; me.away = 0; ws.room = room.code; if (old && old !== ws) { old.room = null; try { old.close(); } catch {} }
@@ -855,7 +864,7 @@ function attach(server) {
       if (m.t === 'pos') { const me = r.members.get(ws.user.id); const want = (Array.isArray(m.pos) ? m.pos : []).filter(x => POSOK.includes(x));   // CTR/APP: "Center × Approach" rooms
         // a position belongs to one controller only
         const taken = blockSet([...r.members.values()].filter(x => x !== me).flatMap(x => x.pos || []));
-        me.pos = want.filter(x => !taken.has(x)); bcast(r, roomInfo(r)); return; }
+        me.pos = want.filter(x => !taken.has(x) && seatOk(r, ws.user, x)); if (want.some(x => !seatOk(r, ws.user, x))) ws.send(JSON.stringify({ t: 'err', e: 'addon', addon: 'LKAA' })); bcast(r, roomInfo(r)); return; }
       if (m.t === 'cfg' && r.host === ws.user.id) { r.cfg = Object.assign(r.cfg, m.cfg || {}); bcast(r, roomInfo(r)); return; }
       if (m.t === 'host' && r.host === ws.user.id) { const k = r.members.get(String(m.id)); if (k && r.state !== 'run') { r.host = k.user.id; bcast(r, roomInfo(r)); } return; }   // hand the room to another member (Tower + Radar: the tower runs the shift)
       if (m.t === 'state' && r.host === ws.user.id) { r.state = m.state === 'run' ? 'run' : 'lobby'; bcast(r, roomInfo(r)); return; }
