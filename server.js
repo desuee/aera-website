@@ -25,6 +25,18 @@ const RESEND_KEY = process.env.RESEND_API_KEY || '';
 // is verified at resend.com – so several are tried one after the other (aerastudios.de first, then the old dev-dsue.de one).
 const FORM_TO = process.env.CONTACT_MAIL_TO || process.env.TEAM_MAIL_TO || 'apply@aerastudios.de';   // the team works in apply@ (Dec 2026)
 const FORM_FROMS = [...new Set([process.env.CONTACT_MAIL_FROM, process.env.TEAM_MAIL_FROM, 'kontakt@aerastudios.de', 'apply@aerastudios.de', 'apply-aera@dev-dsue.de', 'kontakt@dev-dsue.de'].filter(Boolean))];
+// beta requests from the contact form: the old "Request beta" template or a clear wish to join / get access
+function isBetaRequest(msg) {
+  const m = String(msg || '');
+  if (!/\bbeta\b/i.test(m)) return false;
+  return /AERA-Beta teilnehmen|join the AERA beta|beta[\s-]*(zugang|access|key|platz|slot|rolle|role|tester|teilnahme|bewerbung|anfrage|request)|(teilnehmen|mitmachen|bewerben|beitreten|aufnehmen|join|access|apply|zugang)[^.\n]{0,40}\bbeta\b|\bbeta\b[^.\n]{0,40}(teilnehmen|mitmachen|bewerben|beitreten|join|access|apply|zugang)/i.test(m);
+}
+function betaReply(name, de) {
+  const n = String(name || '').trim() || (de ? 'du' : 'there');
+  const deText = `Hallo ${n},\n\ndanke für dein Interesse an der AERA-Beta!\n\nBeta-Bewerbungen laufen ab sofort nur noch über unseren Discord – Anfragen per E-Mail können wir leider nicht mehr bearbeiten.\n\nSo kommst du in die Beta:\n1. Tritt unserem Discord bei: https://discord.gg/aera\n2. Öffne den Kanal „beta-apply“ und klick auf „Bewerben“.\n3. Nach der Freischaltung lädst du die Beta unter https://www.aerastudios.de/beta herunter (Anmeldung mit Discord).\n\nWir sehen uns im Discord!\n\nViele Grüße\nAERA Studios\n\n(Diese Nachricht wurde automatisch versendet.)`;
+  const enText = `Hi ${n},\n\nthanks for your interest in the AERA beta!\n\nBeta applications now go through our Discord only – we can no longer handle beta requests by email.\n\nHow to join the beta:\n1. Join our Discord: https://discord.gg/aera\n2. Open the channel "beta-apply" and click "Apply".\n3. Once you are approved, download the beta at https://www.aerastudios.de/beta (sign in with Discord).\n\nSee you on Discord!\n\nBest regards\nAERA Studios\n\n(This message was sent automatically.)`;
+  return de ? deText + '\n\n— English —\n\n' + enText : enText;
+}
 async function formMail(o, label) {
   let last = null;
   for (const from of FORM_FROMS) {
@@ -490,6 +502,12 @@ const SERVER = http.createServer(async (req, res) => {
       if (b.privacy !== true) return send(res, 400, { error: de ? 'Bitte den Datenschutzhinweis bestätigen.' : 'Please confirm the privacy note.' });
       h.push(now); teamHits.set('c|' + ip, h);
       const text = `Neue Nachricht über aerastudios.de\n\nName: ${d.name}\nE-Mail: ${d.email}\nThema: ${d.topic || '–'}\n\n${d.msg}\n`;
+      // beta requests only go through Discord now (Dec 2026): no mail to the team, the sender gets the Discord steps instead
+      if (isBetaRequest(d.msg)) {
+        if (MOCK) { console.log('[contact:beta → discord]', d.email); return send(res, 200, { ok: true, beta: true }); }
+        if (RESEND_KEY) await formMail({ to: [d.email], reply_to: FORM_TO, subject: de ? 'AERA Beta: Bewerbung nur über Discord' : 'AERA beta: apply via Discord only', text: betaReply(d.name, de) }, 'AERA Studios').catch(e => console.error('contact beta reply', e.message));
+        return send(res, 200, { ok: true, beta: true });
+      }
       if (MOCK) { console.log('[contact]', text); return send(res, 200, { ok: true }); }
       if (!RESEND_KEY) { console.error('contact: RESEND_API_KEY is not set'); return send(res, 503, { error: de ? 'Das Formular geht gerade nicht – bitte an kontakt@aerastudios.de schreiben.' : 'The form is not available right now – please write to kontakt@aerastudios.de.' }); }
       try {

@@ -21,8 +21,8 @@
     en: { subject: 'AERA beta request', body: 'Hi AERA team,\n\nI would like to join the AERA beta.\n\nName / nickname: \nSystem (e.g. Windows 11): \nATC experience (none / VATSIM / IVAO / other games): \nIn-game language (German / English): \n\nBest regards' },
   };
   function betaLinks() {
-    var href = '/?topic=beta#kontakt';   // contact form on the start page (a mailto link does nothing without a mail program)
-    document.querySelectorAll('a.beta').forEach(function (a) { a.href = href; });
+    var href = 'https://discord.gg/aera';   // beta applications only go through Discord (Dec 2026)
+    document.querySelectorAll('a.beta').forEach(function (a) { a.href = href; a.target = '_blank'; a.rel = 'noopener'; });
   }
   document.querySelector('.lang').addEventListener('click', function (e) {
     var b = e.target.closest('[data-lang]'); if (!b) return;
