@@ -5,13 +5,24 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Join us – AERA</title>
 <meta name="description" content="Mach mit bei AERA – Aviation Entertainment, Resources &amp; Add-ons: freiwillig, nebenbei, ab 18.">
-<meta name="theme-color" content="#07111F">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="AERA Studios">
 <meta property="og:title" content="Join us – AERA">
 <meta property="og:description" content="Mach mit bei AERA – Aviation Entertainment, Resources &amp; Add-ons.">
+<meta property="og:url" content="https://www.aerastudios.de/join">
 <meta property="og:image" content="https://www.aerastudios.de/img/brand-og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Join us – AERA">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Join us – AERA">
+<meta name="twitter:description" content="Mach mit bei AERA – Aviation Entertainment, Resources &amp; Add-ons.">
+<meta name="twitter:image" content="https://www.aerastudios.de/img/brand-og.jpg">
+<link rel="canonical" href="https://www.aerastudios.de/join">
+<meta name="theme-color" content="#07111F">
 <link rel="icon" type="image/png" href="/img/brand-favicon-64.png">
 <link rel="apple-touch-icon" href="/img/brand-touch-icon.png">
-<link rel="stylesheet" href="/brand.css?v=2">
+<link rel="stylesheet" href="/brand.css?v=3">
 <style>
 .about{max-width:760px;margin:0 auto;padding:150px 28px 40px}
 .about h1{margin:0 0 16px;font:700 clamp(36px,5vw,56px)/1.06 Archivo,system-ui,sans-serif;letter-spacing:-.025em}
@@ -20,21 +31,21 @@
 .about p{font-size:17.5px;line-height:1.72;margin:0 0 16px}
 .about .ab-sig{margin-top:28px;font:600 18px Archivo,system-ui,sans-serif;color:var(--sky)}
 .about .ab-cta{display:flex;gap:12px;flex-wrap:wrap;margin:36px 0 10px}
-.about .ab-cta a{padding:11px 18px;border-radius:12px;border:1px solid rgba(120,170,255,.35);text-decoration:none;font-weight:600}
+.about .ab-cta a{padding:11px 18px;border-radius:12px;border:1px solid rgba(120,192,255,.35);text-decoration:none;font-weight:600}
 .about .ab-cta a.pri{background:#1e88e5;border-color:#1e88e5;color:#fff}
 </style><style>
 .about .role .req{font-weight:700;font-size:.82em;text-transform:uppercase;letter-spacing:.05em;margin:14px 0 4px;opacity:.85}
 .about .roles{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;margin:26px 0 8px}
-.about .role{border:1px solid rgba(120,170,255,.25);border-radius:16px;padding:20px 22px;background:rgba(30,136,229,.06)}
+.about .role{border:1px solid rgba(120,192,255,.25);border-radius:16px;padding:20px 22px;background:rgba(30,136,229,.06)}
 .about .role h3{margin:0 0 8px;font:700 21px Archivo,system-ui,sans-serif}
 .about .role .pos{margin:18px 0 0;font:700 15px Archivo,system-ui,sans-serif;color:var(--sky)}
 .about .role ul{margin:8px 0 0;padding-left:20px;line-height:1.65;font-size:16px}
 .about .role .apply{display:inline-block;margin:10px 0 0;font-size:14px;font-weight:600;color:var(--sky);text-decoration:none}
 .about .role .apply:hover{text-decoration:underline}
 .about .facts{border-left:3px solid #1e88e5;padding:4px 0 4px 16px;margin:24px 0}
-.about form{display:grid;gap:14px;margin-top:20px}
-.about label{display:grid;gap:6px;font-weight:600;font-size:15px}
-.about input,.about select,.about textarea{font:inherit;font-weight:400;padding:11px 13px;border-radius:11px;border:1px solid rgba(120,170,255,.3);background:rgba(255,255,255,.04);color:inherit}
+.about form{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin-top:20px}
+.about label{display:grid;gap:6px;min-width:0;font-weight:600;font-size:15px}
+.about input,.about select,.about textarea{width:100%;min-width:0;font:inherit;font-weight:400;padding:11px 13px;border-radius:11px;border:1px solid rgba(120,192,255,.3);background:rgba(255,255,255,.04);color:inherit}
 .about textarea{min-height:110px;resize:vertical}
 .about .chk{display:flex;gap:10px;align-items:flex-start;font-weight:400;font-size:15px}
 .about .chk input{margin-top:4px}
@@ -43,7 +54,7 @@
 .about button.send:disabled{opacity:.6;cursor:wait}
 .about .msg{padding:12px 14px;border-radius:11px;display:none}
 .about .msg.ok{display:block;background:rgba(61,220,151,.12);border:1px solid rgba(61,220,151,.5)}
-.about .msg.err{display:block;background:rgba(255,90,106,.12);border:1px solid rgba(255,90,106,.5)}
+.about .msg.err{display:block;background:rgba(255,90,90,.12);border:1px solid rgba(255,90,90,.5)}
 .about .small{font-size:14px;opacity:.8}
 .about .role .pos.taken{opacity:.55}
 .about .role .pos.taken::after{content:'vergeben';margin-left:8px;font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;padding:2px 8px;border-radius:999px;background:rgba(255,255,255,.08);color:#b5c3d4}
@@ -57,9 +68,9 @@ html[lang=en] .about .role .pos.taken::after{content:'taken'}
 .about h2{font-size:22px}
 .about p,.about li{color:#c9d4e2}
 .about .role{border-color:var(--line);background:var(--navy);border-radius:12px}
-.about .role .pos{font-family:Plex,monospace;font-weight:400;font-size:13px;letter-spacing:.08em;text-transform:uppercase}
+.about .role .pos{font-family:Plex,monospace;font-weight:400;font-size:13px;letter-spacing:.08em;text-transform:uppercase;font-variant-numeric:slashed-zero}
 .about input,.about select,.about textarea{border-color:#26476f;background:var(--navy);border-radius:8px}
-.about input:focus,.about select:focus,.about textarea:focus{outline:0;border-color:var(--blue);box-shadow:0 0 0 3px #1e88e530}
+.about input:focus,.about select:focus,.about textarea:focus{border-color:var(--blue);box-shadow:0 0 0 3px #1e88e530}
 .about button.send{border-radius:8px;font-family:Archivo,sans-serif;font-weight:600}
 .about .ab-cta a{border-radius:8px;border-color:#26476f}
 .about a:not(.apply):not(.pri){color:var(--sky)}

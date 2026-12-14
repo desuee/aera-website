@@ -5,10 +5,24 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AERA – Live</title>
 <meta name="description" content="AERA Live: wo gerade gelotst wird – Delivery, Ground, Tower, Approach und Center, solo und im Multiplayer.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="AERA">
+<meta property="og:title" content="AERA – Live">
+<meta property="og:description" content="AERA Live: wo gerade gelotst wird – Delivery, Ground, Tower, Approach und Center, solo und im Multiplayer.">
+<meta property="og:url" content="https://www.aerastudios.de/aera/live">
+<meta property="og:image" content="https://www.aerastudios.de/img/aera-og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="AERA – Live">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="AERA – Live">
+<meta name="twitter:description" content="AERA Live: wo gerade gelotst wird – Delivery, Ground, Tower, Approach und Center, solo und im Multiplayer.">
+<meta name="twitter:image" content="https://www.aerastudios.de/img/aera-og.jpg">
+<link rel="canonical" href="https://www.aerastudios.de/aera/live">
 <meta name="theme-color" content="#07111f">
 <link rel="icon" type="image/png" href="/img/aera-favicon.png">
 <link rel="apple-touch-icon" href="/img/aera-touch-icon.png">
-<link rel="stylesheet" href="/aera.css?v=5">
+<link rel="stylesheet" href="/aera.css?v=6">
 </head>
 <body class="cl-page">
 
@@ -67,7 +81,7 @@
 .lv-l .a small{color:#9fb0c6;margin-left:6px}
 .lv-l .st{display:flex;align-items:center;gap:8px;font-size:13px;margin-top:6px}
 .lv-l .st i{font-style:normal;font:700 11px Arial,Helvetica,sans-serif;width:20px;height:18px;display:inline-flex;align-items:center;justify-content:center;border-radius:4px;color:#fff;flex:none}
-.lv-l .st .cs{font-family:"Lucida Console",Consolas,monospace;min-width:96px}
+.lv-l .st .cs{font-family:"Lucida Console",Consolas,monospace;min-width:96px;font-variant-numeric:slashed-zero}
 .lv-l .st .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .lv-l .st .k{margin-left:auto;font-size:10.5px;font-weight:700;color:#9fb0c6;text-transform:uppercase;white-space:nowrap}
 .lv-l .st .k.mp{color:#3ddc97}.lv-l .st .k.event{color:#ffd23f}
@@ -84,14 +98,14 @@
 .lv-adm th,.lv-adm td{padding:8px 8px;border-bottom:1px solid rgba(255,255,255,.07);text-align:left}
 .lv-adm th{color:#7f8ea6;font-size:11px;letter-spacing:.08em;text-transform:uppercase}
 .lv-adm td.n{text-align:right;font-variant-numeric:tabular-nums}
-.lv-adm .old{color:#ff6b7a}.lv-adm .on{color:#3ddc97;font-weight:700}
+.lv-adm .old{color:#ff6b6b}.lv-adm .on{color:#3ddc97;font-weight:700}
 .lv-l .ss{padding:12px;margin-top:8px;border:1px solid rgba(255,255,255,.08);border-radius:11px;background:rgba(255,255,255,.025);cursor:pointer}
 .lv-l .ss:hover{border-color:rgba(255,255,255,.2)}.lv-l .ss.sel{border-color:#1e88e5;background:rgba(30,136,229,.1)}
 .lv-l .ss .h{display:flex;align-items:baseline;gap:8px}.lv-l .ss .h b{font:700 17px Arial,Helvetica,sans-serif;flex:1;min-width:0}
 .lv-l .ss .kd{font-size:10.5px;font-weight:700;color:#9fb0c6;text-transform:uppercase;white-space:nowrap}.lv-l .ss .kd.mp{color:#3ddc97}.lv-l .ss .kd.event{color:#ffd23f}
 .lv-l .ss .ft{display:flex;justify-content:space-between;font-size:12px;color:#9fb0c6;margin-top:8px}
 .lv .ac rect{fill:#9fb8d8}.lv .ac line{stroke:#9fb8d8;stroke-width:1}.lv .ac.own rect{fill:#fff}.lv .ac.own line{stroke:#fff}.lv .ac.gnd rect{fill:#7f8ea6}
-.lv .ac text{font:700 11px "Lucida Console",Consolas,monospace;fill:#e8eef7;paint-order:stroke;stroke:#050c17;stroke-width:3px}.lv .ac text.lv2{font-weight:400;fill:#9fb8d8}
+.lv .ac text{font:700 11px "Lucida Console",Consolas,monospace;fill:#e8eef7;paint-order:stroke;stroke:#050c17;stroke-width:3px;font-variant-numeric:slashed-zero}.lv .ac text.lv2{font-weight:400;fill:#9fb8d8}
 .lv .app.sel,.lv .ctr.sel{stroke:#ffd23f}
 .lv #lvCoast path{fill:none;stroke:#4a6d96;stroke-width:1;vector-effect:non-scaling-stroke}
 .lv #lvRwy line{stroke:#c9d6e6;stroke-width:4;stroke-linecap:butt;vector-effect:non-scaling-stroke;opacity:.85}
@@ -107,7 +121,7 @@
     <div class="lv-big"><div><b id="lvN">0</b><span data-de="Lotsen" data-en="Controllers">Lotsen</span></div><div><b id="lvS">0</b><span data-de="Schichten" data-en="Shifts">Schichten</span></div><div><b id="lvM">0</b><span data-de="Flieger" data-en="Aircraft">Flieger</span></div></div>
     <div class="lv-f"><button data-f="all" class="on" data-de="Alle" data-en="All">Alle</button><button data-f="solo">Solo</button><button data-f="mp">Multiplayer</button></div>
     <div class="lv-l" id="lvList"><div class="lv-empty">…</div></div>
-    <div class="lv-key"><span><i style="background:#3b82f6"></i>Delivery</span><span><i style="background:#22c55e"></i>Ground</span><span><i style="background:#ef4444"></i>Tower</span><span><i style="border:2px solid #4aa3f0"></i>Approach</span><span><i style="border:2px solid #e8eef7"></i>Center</span><span data-de="gestrichelt = Solo" data-en="dashed = solo">gestrichelt = Solo</span><span><i style="background:#fff;width:8px;height:8px"></i><span data-de="Flieger (weiß = übernommen)" data-en="Aircraft (white = assumed)">Flieger (weiß = übernommen)</span></span></div><a href="/aera/replay" class="lv-rp" data-de="Deine Schichten als Replay ansehen →" data-en="Watch your shifts as a replay →">Deine Schichten als Replay ansehen →</a>
+    <div class="lv-key"><span><i style="background:#3b82f6"></i>Delivery</span><span><i style="background:#22c57e"></i>Ground</span><span><i style="background:#ef4444"></i>Tower</span><span><i style="border:2px solid #4aa3f0"></i>Approach</span><span><i style="border:2px solid #e8eef7"></i>Center</span><span data-de="gestrichelt = Solo" data-en="dashed = solo">gestrichelt = Solo</span><span><i style="background:#fff;width:8px;height:8px"></i><span data-de="Flieger (weiß = übernommen)" data-en="Aircraft (white = assumed)">Flieger (weiß = übernommen)</span></span></div><a href="/aera/replay" class="lv-rp" data-de="Deine Schichten als Replay ansehen →" data-en="Watch your shifts as a replay →">Deine Schichten als Replay ansehen →</a>
   </div>
   <div class="lv-zoom"><button id="lvZi" title="Zoom in">+</button><button id="lvZo" title="Zoom out">−</button></div>
 </section>
@@ -169,7 +183,7 @@
   svg.addEventListener('pointerup',up);svg.addEventListener('pointercancel',up);
   document.getElementById('lvZi').onclick=()=>zoom(1/1.4);document.getElementById('lvZo').onclick=()=>zoom(1.4);
   // ---- data
-  let D={sessions:[]},F='all',SEL=null;const COL={DEL:'#3b82f6',GND:'#22c55e',TWR:'#ef4444'};
+  let D={sessions:[]},F='all',SEL=null;const COL={DEL:'#3b82f6',GND:'#22c57e',TWR:'#ef4444'};
   const vis=()=>(D.sessions||[]).filter(s=>F==='all'||(F==='solo'?s.kind==='solo':s.kind!=='solo'));
   const posOf=s=>[...new Set(s.people.flatMap(p=>(p.pos||[]).map(base)))];
   const title=s=>{if(s.kind!=='solo'&&s.apt)return aptName(s.apt);const cs=(s.people[0]&&s.people[0].cs||[])[0];return cs?stName(cs):aptName(s.apt||'');};

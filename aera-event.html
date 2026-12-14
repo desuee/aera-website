@@ -5,10 +5,24 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AERA – Event</title>
 <meta name="description" content="AERA Events: Positionen wählen, Wunsch-Mitspieler angeben. Der Event-Manager stellt das Roster zusammen.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="AERA">
+<meta property="og:title" content="AERA – Event">
+<meta property="og:description" content="AERA Events: Positionen wählen, Wunsch-Mitspieler angeben. Der Event-Manager stellt das Roster zusammen.">
+<meta property="og:url" content="https://www.aerastudios.de/aera/event">
+<meta property="og:image" content="https://www.aerastudios.de/img/aera-og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="AERA – Event">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="AERA – Event">
+<meta name="twitter:description" content="AERA Events: Positionen wählen, Wunsch-Mitspieler angeben. Der Event-Manager stellt das Roster zusammen.">
+<meta name="twitter:image" content="https://www.aerastudios.de/img/aera-og.jpg">
+<link rel="canonical" href="https://www.aerastudios.de/aera/event">
 <meta name="theme-color" content="#07111f">
 <link rel="icon" type="image/png" href="/img/aera-favicon.png">
 <link rel="apple-touch-icon" href="/img/aera-touch-icon.png">
-<link rel="stylesheet" href="/aera.css?v=5">
+<link rel="stylesheet" href="/aera.css?v=6">
 </head>
 <body class="cl-page">
 
@@ -38,7 +52,7 @@
 .ev .lead{color:#9fb0c6;font-size:17px;max-width:720px;margin:0 0 24px;line-height:1.45}
 .ev .btn{display:inline-flex;align-items:center;gap:9px;white-space:nowrap;padding:12px 20px;border-radius:11px;border:0;background:#5865f2;color:#fff;font:700 15px Arial,Helvetica,sans-serif;cursor:pointer;text-decoration:none}
 .ev .btn.b{background:#1e88e5}.ev .btn.gh{background:transparent;border:1px solid rgba(255,255,255,.18);color:#e8eef7}
-.ev .btn.y{background:#ffc61a;color:#0a1830}.ev .btn.r{background:#e2415c}
+.ev .btn.y{background:#ffc61a;color:#0a1a30}.ev .btn.r{background:#e24141}
 .ev .btn:disabled{opacity:.45;cursor:default}
 .ev .btn,.ev-bar>*{flex:0 0 auto;white-space:nowrap;box-sizing:border-box}
 .ev .who{display:flex;align-items:center;gap:12px;margin-bottom:22px;color:#9fb0c6;font-size:14px}
@@ -54,11 +68,11 @@
 .ev textarea{min-height:66px;resize:vertical}
 .ev .row{display:flex;gap:12px;flex-wrap:wrap}.ev .row>div{flex:1;min-width:150px}
 .ev .act{margin-top:20px;display:flex;gap:10px;flex-wrap:wrap}
-.ev .msg{margin-top:12px;font-size:14px;color:#5fe08f}.ev .msg.err{color:#ff7d8a}
+.ev .msg{margin-top:12px;font-size:14px;color:#5fe0a8}.ev .msg.err{color:#ff7d7d}
 /* manager board */
 .ev-board{display:flex;flex-wrap:wrap;gap:16px;padding-bottom:10px;align-items:flex-start}
 .ev-col{flex:0 0 260px;background:#0a1526;border:1px solid rgba(255,255,255,.1);border-radius:13px;padding:12px;min-height:120px}
-.ev-col.un{flex:0 0 280px;background:#09111f}
+.ev-col.un{flex:0 0 280px;background:#09131f}
 .ev-col.over{border-color:#1e88e5;background:#0d1d33}
 .ev-col h3{font:700 15px Arial,Helvetica,sans-serif;margin:0 0 4px;display:flex;justify-content:space-between;align-items:center;gap:6px}
 .ev-col h3 .x{font:700 12px Arial,Helvetica,sans-serif;color:#9fb0c6;cursor:pointer;border:0;background:none;padding:2px 6px}
@@ -67,7 +81,7 @@
 .ev-pcard.drag{opacity:.4}
 .ev-pcard .nm{display:flex;align-items:center;gap:8px;font:700 14px Arial,Helvetica,sans-serif}
 .ev-pcard .nm img{width:22px;height:22px;border-radius:50%}
-.ev-pcard .nm .host{font-size:9px;background:#ffc61a;color:#0a1830;padding:1px 5px;border-radius:5px;font-weight:800;margin-left:auto}
+.ev-pcard .nm .host{font-size:9px;background:#ffc61a;color:#0a1a30;padding:1px 5px;border-radius:5px;font-weight:800;margin-left:auto}
 .ev-pcard .wish{font-size:11px;color:#8fa6c2;margin-top:4px}
 .ev-pcard .chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
 .ev-pcard .chips button{font:700 10px Arial,Helvetica,sans-serif;padding:3px 7px;border-radius:6px;border:1px solid rgba(255,255,255,.18);background:transparent;color:#9fb0c6;cursor:pointer}
@@ -75,7 +89,7 @@
 .ev-pcard .chips button.want{border-color:#ffc61a;color:#ffc61a}
 .ev-bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:0 0 18px}
 .ev-state{font:700 12px Arial,Helvetica,sans-serif;letter-spacing:.06em;text-transform:uppercase;padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.08);color:#9fb0c6}
-.ev-state.live{background:#1f8a4c;color:#fff}.ev-state.scheduled{background:#33455c;color:#cfe0ff}
+.ev-state.live{background:#1f8a5c;color:#fff}.ev-state.scheduled{background:#33455c;color:#cfe9ff}
 .ev-meta{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:16px}
 .ev-meta>div{flex:1;min-width:120px}
 .hidden{display:none!important}
