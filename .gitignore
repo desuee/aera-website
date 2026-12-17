@@ -1,1 +1,19 @@
 node_modules/
+
+# secrets – never in git (0.19.0)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.pfx
+*.p12
+*.cer
+*.crt
+*.jks
+*.keystore
+id_rsa*
+id_ed25519*
+aera_server*
+*.secret
+secrets/

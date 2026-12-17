@@ -76,3 +76,18 @@ Läuft im selben Server (`aera-online.js`) und nutzt dieselbe Discord-App wie de
 3. Fertig. Prüfen: `https://www.aerastudios.de/api/aera/status` zeigt `"login":true,"storage":true`.
    Bestenliste: `https://www.aerastudios.de/aera/ranked`. Multiplayer läuft über WebSocket `wss://www.aerastudios.de/aera/ws`.
 Niemals `AERA_DEV_AUTH` oder `AERA_DEV_FAST` auf Railway setzen – das ist nur für lokale Tests.
+
+## AERA 0.19.0: Zugang, Freischaltungen, Build-Sperre (`aera-access.js`)
+- **Rollen-Neuprüfung:** Der Server fragt Discord alle 6 h (`AERA_ROLE_HOURS`) erneut nach den Rollen eines Spielers (Bot-Token `DISCORD_BOT_TOKEN`, ein Mitglied, kein Intent nötig). Beta-Rolle weg → Spielstart und Online-Funktionen gesperrt, binnen Stunden.
+- **Online-Funktionen** (Multiplayer, Ranked, Live-Karte, Replays speichern) brauchen jetzt auch die Beta-Rolle.
+- **Multiplayer-Räume** nur mit AERA-Flughäfen und eigenen Add-ons (sonst Fehler `airport`).
+- **Freischaltungen (Packs):**
+  - `AERA_ENT_ROLES` = `RollenID=freischaltung,…`, z. B. `1234=pack:europe,1234=apt:LIRF`. Die Rolle vergibt z. B. Ko-fis Discord-Integration bei einem Abo.
+  - `AERA_GATED` = JSON, was gesperrt ist und wo man es bekommt: `{"apt:LIRF":{"label":"Rome pack","url":"https://ko-fi.com/…"}}`. Im Spiel erscheint ein Schloss.
+  - Einzeln gekaufte Add-ons zählen automatisch als `addon:<ICAO>`.
+- **Build-Sperre:** Jedes Spiel-Release auf GitHub bekommt die Datei `aera-build.json` (entsteht bei `npm run dist` in `dist/`). Der Server liest daraus die erlaubten Builds.
+  - `AERA_BUILD_LOCK=1`: Online-Funktionen nur noch für offizielle Release-Builds. **Erst setzen, wenn 0.19.0 draußen ist und die meisten aktualisiert haben.** Vorher zeigt `/api/aera/studio/builds` (nur Admins), welche fremden Builds unterwegs sind.
+  - `AERA_MIN_VER=0.19.0`: dazu Mindestversion.
+  - Das Team (`TEAM_ROLE_IDS`) ist nie gesperrt (Entwickler-Builds).
+  - Alte Spiele erreichen weiterhin das Update-Angebot; offline spielen bleibt möglich.
+- **`AERA_SECRET`** bitte setzen (lange Zufallszeichenkette, nur du kennst sie). Ohne sie leitet der Server den Schlüssel aus dem Discord-Secret ab (Warnung im Log). Beim Setzen muss sich jeder einmal neu anmelden.

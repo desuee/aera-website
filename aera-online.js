@@ -4,7 +4,9 @@
 //   DISCORD_CLIENT_ID / DISCORD_CLIENT_SECRET   same Discord application as the beta area
 //                                               redirect to add in the portal: PUBLIC_URL/aera/auth/callback
 //   PUBLIC_URL        default https://www.dev-dsue.de
-//   AERA_SECRET       optional, signs the game tokens (default: derived from the client secret)
+//   AERA_SECRET       signs the game tokens – set it (long random value). Without it the key is derived from the client
+//                     secret (old behaviour, a warning is logged). Setting / changing it signs everybody out once.
+//   0.19.0 access (roles re-checked, unlocks, build lock): see aera-access.js
 //   AERA_DATA_DIR     folder for ranked data – a Railway Volume (e.g. mounted at /data). Without it ranked data lives
 //                     in memory only and is lost on every restart / deploy.
 //   AERA_DEV_AUTH=1   TESTS ONLY: /aera/auth/dev?name=X hands out a token without Discord. Never set this on Railway.
@@ -19,7 +21,9 @@ const CSECRET = process.env.DISCORD_CLIENT_SECRET || '';
 const PUBLIC_URL = (process.env.PUBLIC_URL || 'https://www.dev-dsue.de').replace(/\/$/, '');
 const REDIRECT = PUBLIC_URL + '/aera/auth/callback';
 const SECRET = crypto.createHash('sha256').update(process.env.AERA_SECRET || ('aera-online:' + CSECRET + ':' + CID)).digest();
+if (!process.env.AERA_SECRET) console.warn('AERA online: AERA_SECRET is not set – game tokens are signed with a key derived from the Discord client secret. Set AERA_SECRET on the server.');
 const DEV = process.env.AERA_DEV_AUTH === '1';
+const ACC = require('./aera-access');   // 0.19.0: roles re-checked, unlocks, build lock
 const DATA_DIR = process.env.AERA_DATA_DIR || '';
 const TOKEN_DAYS = 60;
 const beta = require('./beta');   // beta role check + private releases (in-game gate and auto-update)
@@ -94,6 +98,14 @@ function check(run, s, now) {
 // online speech recognition: only for the Discord team role (TEAM_ROLE_IDS), stored in the token at sign-in.
 // AERA_STT_ALL=1 opens it for every beta tester.
 const sttTeam = me => process.env.AERA_STT_ALL === '1' || (me && me.team === 1);
+// 0.19.0 online features (multiplayer, ranked, live map, replays): beta role (re-checked, see aera-access.js) and a known
+// release build (only when AERA_BUILD_LOCK=1). → null or { code, error, reason }  reason: login | access | update
+async function onlineGate(me, client) {
+  if (!me) return { code: 401, error: 'Not signed in', reason: 'login' };
+  const w = await ACC.who(me);
+  if (GATE && !w.beta) return { code: 403, error: 'Online features need the beta tester role on the AERA Discord.', reason: 'access' };
+  return ACC.clientCheck(client, w);
+}
 function gateCheck(req) {
   const me = bearer(req);
   if (!me) return { ok: false, code: 401, error: 'Not signed in', reason: 'login' };
@@ -650,7 +662,12 @@ async function handle(req, res, u, p, send, readJson) {
     const g = gateCheck(req);
     if (!g.ok) { J(g.code, { error: g.error, reason: g.reason }); return true; }
     if (p === '/api/aera/access' || p === '/api/aera/update') seen(g.me.id, g.me.name, 'game', String(u.searchParams.get('v') || ''));
-    if (p === '/api/aera/access') { J(200, { ok: true, name: g.me.name, gate: GATE, stt: sttOn(), sttTeam: sttTeam(g.me), nlu: nluOn() }); return true; }
+    if (p === '/api/aera/access') {
+      const w = await ACC.who(g.me);
+      if (GATE && w.live && !w.beta) { J(403, { error: w.reason === 'notmember' ? 'Not on the AERA Discord' : 'No beta tester role', reason: w.reason }); return true; }
+      const cc = await ACC.clientCheck(ACC.clientOf(req), w);
+      J(200, { ok: true, name: g.me.name, gate: GATE, stt: sttOn(), sttTeam: sttTeam(g.me), nlu: nluOn(), team: w.team ? 1 : 0,
+        ent: ACC.entOf(w, addonsOf(g.me.id)), gated: ACC.gated(), online: !cc, onlineWhy: cc ? cc.reason : '' }); return true; }
     if (p === '/api/aera/update') {
       try { J(200, HOLD.length && !HOLD.includes(String(g.me.id)) ? { update: false, held: true } : await updateInfo(String(u.searchParams.get('v') || ''))); } catch (e) { J(e.status || 500, { error: e.message }); }
       return true;
@@ -700,6 +717,9 @@ async function handle(req, res, u, p, send, readJson) {
   if (p === '/api/aera/status') { J(200, { login: configured() || DEV, stt: sttOn(), nlu: nluOn(), ranked: true, storage: !!FILE, week: week(), queues: QUEUES, ranks: RANKS, rooms: ROOMS.size }); return true; }
   const me = bearer(req);
   if (!me) { J(401, { error: 'Not signed in' }); return true; }
+  if (p === '/api/aera/live/beat' || (p === '/api/aera/replay' && req.method === 'POST') || p.startsWith('/api/aera/ranked/')) {
+    const e = await onlineGate(me, ACC.clientOf(req)); if (e) { J(e.code, { error: e.error, reason: e.reason }); return true; } }
+  if (p === '/api/aera/studio/builds') { if (!isAdmin(me)) { J(403, { error: 'no access' }); return true; } J(200, ACC.studio()); return true; }
   if (p === '/api/aera/live/beat' && req.method === 'POST') { const b = await readJson(req); liveBeat(me, b); J(200, { ok: true }); return true; }
   if (p === '/api/aera/replay' && req.method === 'POST') { let b; try { b = await readJson(req); } catch (_) { J(413, { error: 'too large' }); return true; }
     try { const r = rpSave(me, b); J(r.error ? 400 : 200, r); } catch (e) { console.warn('replay save', e.message); J(500, { error: 'save failed' }); } return true; }
@@ -807,7 +827,9 @@ function attach(server) {
     if (u.pathname !== '/aera/ws') { sock.destroy(); return; }
     const user = readToken(u.searchParams.get('token') || '');
     if (!user) { sock.write('HTTP/1.1 401 Unauthorized\r\n\r\n'); sock.destroy(); return; }
-    wss.handleUpgrade(req, sock, head, ws => { ws.user = user; ws.alive = true; wss.emit('connection', ws); });
+    // 0.19.0: beta role + release build; a blocked game still connects and gets a readable error for every room action
+    onlineGate(user, { ver: u.searchParams.get('ver') || '', build: u.searchParams.get('build') || '' }).catch(e => { console.warn('ws gate', e.message); return null; })
+      .then(block => { if (sock.destroyed) return; wss.handleUpgrade(req, sock, head, ws => { ws.user = user; ws.alive = true; ws.block = block; wss.emit('connection', ws); }); });
   });
   wss.on('connection', ws => {
     ws.on('pong', () => { ws.alive = true; });
@@ -816,7 +838,9 @@ function attach(server) {
     ws.on('message', buf => {
       let m; try { m = JSON.parse(buf); } catch { return; }
       const r = ws.room && ROOMS.get(ws.room);
+      if (ws.block && ['create', 'join', 'resume', 'list'].includes(m.t)) { ws.send(JSON.stringify({ t: 'err', e: ws.block.reason === 'update' ? 'update' : 'access' })); return; }
       if (m.t === 'create') {
+        if (m.cfg && !aptOk(m.cfg.apt, ws.user)) { ws.send(JSON.stringify({ t: 'err', e: 'airport' })); return; }   // 0.19.0: only AERA airports and owned add-ons
         { const want0 = String(m.restore || '').toUpperCase().trim(); const er = ROOMS.get(want0); if (er && er.event) { ws.send(JSON.stringify({ t: 'err', e: 'room' })); return; } }
         leave(ws); let c = code6();
         // after a server restart the host brings its room back with the same code, guests then resume into it
@@ -865,6 +889,7 @@ function attach(server) {
         // a position belongs to one controller only
         const taken = blockSet([...r.members.values()].filter(x => x !== me).flatMap(x => x.pos || []));
         me.pos = want.filter(x => !taken.has(x) && seatOk(r, ws.user, x)); if (want.some(x => !seatOk(r, ws.user, x))) ws.send(JSON.stringify({ t: 'err', e: 'addon', addon: 'LKAA' })); bcast(r, roomInfo(r)); return; }
+      if (m.t === 'cfg' && r.host === ws.user.id && m.cfg && !aptOk(m.cfg.apt, ws.user)) { ws.send(JSON.stringify({ t: 'err', e: 'airport' })); return; }
       if (m.t === 'cfg' && r.host === ws.user.id) { r.cfg = Object.assign(r.cfg, m.cfg || {}); bcast(r, roomInfo(r)); return; }
       if (m.t === 'host' && r.host === ws.user.id) { const k = r.members.get(String(m.id)); if (k && r.state !== 'run') { r.host = k.user.id; bcast(r, roomInfo(r)); } return; }   // hand the room to another member (Tower + Radar: the tower runs the shift)
       if (m.t === 'state' && r.host === ws.user.id) { r.state = m.state === 'run' ? 'run' : 'lobby'; bcast(r, roomInfo(r)); return; }

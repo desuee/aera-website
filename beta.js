@@ -165,6 +165,13 @@ async function signedUrl(id, repo) {
     return (r.status >= 300 && r.status < 400 && loc && /^https:\/\//.test(loc)) ? loc : null;
   } catch (e) { console.warn('signedUrl', e.message); return null; }
 }
+// small text asset of a release (aera-build.json: the build id of a game release), for the online build check
+async function assetText(id, repo) {
+  repo = repo || REPO;
+  const r = await fetch(`https://api.github.com/repos/${repo}/releases/assets/${id}`, { headers: { Authorization: 'Bearer ' + tokOf(repo), Accept: 'application/octet-stream', 'User-Agent': 'aera-beta' }, redirect: 'follow', signal: AbortSignal.timeout(15000) });
+  if (!r.ok) throw new Error('asset ' + id + ': ' + r.status);
+  const t = await r.text(); return t.slice(0, 4000);
+}
 // download statistics for /admin/downloads: counts from GitHub (kept forever) + who downloaded since the last restart
 const LOG = [];
 async function stats() {
@@ -280,4 +287,4 @@ async function betaGrants(force) {
   }
   grCache = { t: Date.now(), data: out }; return out;
 }
-module.exports = { RAMP_REPO, rampReady: () => RAMP_ROLES.length > 0, handle, stats, releases, memberCheck, pipeAsset, gateReady, DAYS, betaMembers, betaGrants, betaRevoke, teamReady: () => TEAM.length > 0 };
+module.exports = { assetText, RAMP_REPO, rampReady: () => RAMP_ROLES.length > 0, handle, stats, releases, memberCheck, pipeAsset, gateReady, DAYS, betaMembers, betaGrants, betaRevoke, teamReady: () => TEAM.length > 0 };
