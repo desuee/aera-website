@@ -45,6 +45,7 @@ function readToken(t) {
 }
 const bearer = req => readToken(String(req.headers.authorization || '').replace(/^Bearer\s+/i, ''));
 const cookie = (req, n) => { const m = (req.headers.cookie || '').match(new RegExp('(?:^|; )' + n + '=([^;]+)')); return m ? decodeURIComponent(m[1]) : ''; };
+const ipOf = req => String(req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',').pop().trim();   // as in server.js
 const secure = req => (req.headers['x-forwarded-proto'] === 'https' || PUBLIC_URL.startsWith('https')) ? '; Secure' : '';
 
 // ---------------- storage ----------------
@@ -906,8 +907,11 @@ function attach(server) {
   try { WSS = require('ws').WebSocketServer; } catch { console.warn('AERA multiplayer: package "ws" missing'); return; }
   const wss = new WSS({ noServer: true, perMessageDeflate: { threshold: 512 }, maxPayload: 1 << 20 }); WSS_ALL = wss;
   try { evRooms(); } catch (e) { console.warn('event rooms', e.message); }
+  const STRIPS = require('./aera-strips-relay')({ WebSocketServer: WSS, readToken, gate: onlineGate, sign, ipOf });   // flight strips on a tablet
   server.on('upgrade', (req, sock, head) => {
-    const u = new URL(req.url, 'http://x');
+    sock.on('error', () => {});
+    let u; try { u = new URL(req.url, 'http://x'); } catch { sock.destroy(); return; }   // "GET //" is no valid address and must not end the server
+    if (u.pathname === '/aera/strips/ws') { STRIPS.upgrade(req, sock, head); return; }
     if (u.pathname !== '/aera/ws') { sock.destroy(); return; }
     const user = readToken(u.searchParams.get('token') || '');
     if (!user) { sock.write('HTTP/1.1 401 Unauthorized\r\n\r\n'); sock.destroy(); return; }
