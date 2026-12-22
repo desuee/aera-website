@@ -732,14 +732,14 @@ async function handle(req, res, u, p, send, readJson) {
   { const m = p.match(/^\/api\/aera\/replay\/([A-Za-z0-9_-]{12,16})\/(share|delete)$/); if (m && req.method === 'POST') {
     const L = (DB.replays && DB.replays[me.id]) || []; const i = L.findIndex(x => x.id === m[1]); if (i < 0) { J(404, { error: 'not found' }); return true; }
     if (m[2] === 'share') { const b = await readJson(req).catch(() => ({})); L[i].share = !!(b && b.on); save(); J(200, { share: L[i].share }); return true; }
-    try { fs.unlinkSync(rpFile(m[1])); } catch (_) {} wrapForget(String(me.id), rpYear(L[i])); L.splice(i, 1); save(); J(200, { ok: true }); return true; } }
+    try { fs.unlinkSync(rpFile(m[1])); } catch (_) {} wrapForget(String(me.id), rpYear(L[i]), m[1]); L.splice(i, 1); save(); J(200, { ok: true }); return true; } }
   // shift statistics (aera-shifts.js): one record per finished shift; DELETE removes everything the player has there
   if (p === '/api/aera/shift' && req.method === 'POST') { let b; try { b = JSON.parse((await readRaw(req, SHIFTS.MAX_BYTES)).toString('utf8')); } catch (e) { J(e.status || 400, { error: e.status ? 'too large' : 'bad request' }); return true; }
     const now = Date.now(), c = SHIFTS.check(b, now, r => r.mode === 'ctr' ? !r.cs || r.cs === 'LKAA_CTR' || CTR_FIR.test(r.cs) : aptOk(r.apt, me));   // LKAA_CTR: Praha with all its sectors
     if (c.why) { console.warn('shift refused', me.name, c.why.join(',')); J(400, { error: 'The shift could not be counted (' + c.why.join(', ') + ').' }); return true; }
     try { const s = await SHIFTS.add(me.id, c.r, roomMates(String(me.id), c.r, now), now); if (s === 'limit') J(429, { error: 'Too many shifts today.' }); else J(200, { ok: true }); }
     catch (e) { console.warn('shift save', e.message); J(500, { error: 'save failed' }); } return true; }
-  if (p === '/api/aera/shift' && req.method === 'DELETE') { try { await SHIFTS.remove(me.id); J(200, { ok: true }); } catch (e) { console.warn('shift delete', e.message); J(500, { error: 'delete failed' }); } return true; }
+  if (p === '/api/aera/shift' && req.method === 'DELETE') { try { await SHIFTS.remove(me.id); wrapClear(String(me.id)); for (const L of ROOMLOG.values()) for (const s of L) s.ids = s.ids.filter(x => x !== String(me.id)); J(200, { ok: true }); } catch (e) { console.warn('shift delete', e.message); J(500, { error: 'delete failed' }); } return true; }
   if (p === '/api/aera/addons' && req.method === 'GET') {   // the game and /aera/addons: what this account owns
     const cat = ADDONS(); const roles = await memberRoles(me.id);
     for (const a of cat) if (a.role && roles.includes(a.role) && !addonsOf(me.id).includes(a.icao)) addonGrant(me.id, a.icao, 'discord role');
@@ -892,7 +892,14 @@ function wrapTracks(R) {
   return { apt: m.apt, cs: m.cs, mode: m.mode, dur: m.dur, t0: m.t0, ac, rwy: m.rwy.map(r => [...xy(r[1], r[2]), ...xy(r[3], r[4])]), foot: m.foot.slice(0, 120).map(q => xy(q[0], q[1])) };
 }
 const wrapFile = (id, y) => path.join(WRAP_DIR, id.replace(/[^\w-]/g, '') + (y ? '-' + y : '') + '.json');
-const wrapForget = (id, y) => { try { fs.unlinkSync(wrapFile(id, y)); } catch (_) {} };   // a recording of that year was deleted: add up again
+// recording rid is deleted: add its year up again. When recordings of that year were already pushed out, their numbers are only in the year file: then
+// only the tracks go, if they are his. The file of the running year is made again from the recordings that are left
+function wrapForget(id, y, rid) { const f = wrapFile(id, y); try { fs.unlinkSync(wrapFile(id)); } catch (_) {}
+  try { const K = JSON.parse(fs.readFileSync(f, 'utf8')), left = ((DB.replays && DB.replays[id]) || []).filter(r => rpYear(r) === y).length;
+    if (K.v === WRAP_V && K.rec && K.rec.shifts > left) { if (K.rec.tracks && K.rec.tracks.id === rid) { K.rec.tracks = null; fs.writeFileSync(f, JSON.stringify(K)); } return; } } catch (_) {}
+  try { fs.unlinkSync(f); } catch (_) {} }
+// the numbers of finished years that came from recordings go together with the shift statistics
+function wrapClear(id) { const a = id.replace(/[^\w-]/g, '') + '-'; try { for (const f of fs.readdirSync(WRAP_DIR)) if (f.startsWith(a) && /^\d{4}\.json$/.test(f.slice(a.length))) fs.unlinkSync(path.join(WRAP_DIR, f)); } catch (_) {} }
 function wrapReplays(id, y, list) { const k = id + ' ' + y; if (WRAP_BUSY.has(k)) return WRAP_BUSY.get(k); const pr = wrapRun(id, y, list).finally(() => WRAP_BUSY.delete(k)); WRAP_BUSY.set(k, pr); return pr; }
 async function wrapRun(id, y, list) {
   const over = y < yearOf(Date.now()); if (over) { try { const K = JSON.parse(await fs.promises.readFile(wrapFile(id, y), 'utf8')); if (K.v === WRAP_V) return K.rec; } catch (_) {} }
@@ -1055,7 +1062,7 @@ function attach(server) {
     for (const ws of wss.clients) { try { ws.send(msg); } catch {} }
     try { if (dirty && FILE) { fs.mkdirSync(DATA_DIR, { recursive: true }); fs.writeFileSync(FILE + '.tmp', JSON.stringify(DB)); fs.renameSync(FILE + '.tmp', FILE); } } catch {}
     try { SHIFTS.flush(); } catch {}
-    setTimeout(() => process.exit(0), 600);
+    setTimeout(() => { try { SHIFTS.flush(); } catch {} process.exit(0); }, 600);   // what came in since then
   });
   console.log('AERA multiplayer ready on /aera/ws');
 }

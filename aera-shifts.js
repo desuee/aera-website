@@ -240,7 +240,8 @@ async function remove(uid) {
   allDirty = true;
   const drop = u => { for (const Y of Object.values(u.d.y)) if (Y.mates && own(Y.mates, uid)) { delete Y.mates[uid]; u.dirty = true; } };
   for (const u of USERS.values()) drop(u);
-  for (const f of await files()) { const id = f.slice(0, -5); if (USERS.has(id)) continue; let s = ''; try { s = await fs.promises.readFile(path.join(DIR, f), 'utf8'); } catch (_) { continue; } if (s.includes('"' + uid + '"')) drop(await load(id)); }
+  for (const f of await files()) { const id = f.slice(0, -5), m = USERS.get(id); if (m) { drop(m); continue; } let s = '';   // m: read by somebody else in the meantime
+     try { s = await fs.promises.readFile(path.join(DIR, f), 'utf8'); } catch (_) { continue; } if (s.includes('"' + uid + '"')) drop(await load(id)); }
   flush();
 }
 
