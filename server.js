@@ -364,12 +364,18 @@ const ipOf = req => String(req.headers['x-forwarded-for'] || req.socket.remoteAd
 const secure = req => req.headers['x-forwarded-proto'] === 'https' ? '; Secure' : '';
 const TYPES = { html: 'text/html; charset=utf-8', css: 'text/css; charset=utf-8', js: 'application/javascript; charset=utf-8', png: 'image/png', webp: 'image/webp', jpg: 'image/jpeg', svg: 'image/svg+xml', ico: 'image/x-icon', txt: 'text/plain; charset=utf-8', webmanifest: 'application/manifest+json; charset=utf-8', woff2: 'font/woff2' };
 // public website: only these files / the img folder (never server code or package files)
-const SITE = new Set(['site.css', 'site.js', 'home.js', 'vertrag.js', 'game.js', 'flat.css', 'shell.js', 'design.html', 'kuendigen.html', 'widerruf.html', 'index.html', 'impressum.html', 'datenschutz.html', 'robots.txt', 'aera.html', 'aera.css', 'aera.js', 'aera-changelog.html', 'aera-lizenz.html', 'aera-about.html', 'aera-ranked.html', 'aera-live.html', 'aera-live-map.js', 'aera-replay.html', 'aera-event.html', 'aera-event.js', 'aera-wrapped.html', 'aera-wrapped.js', 'aera-addons.html', 'ramp-control.html', 'aera-coast.js', 'beta-page.js', 'consent.js']);
+const SITE = new Set(['site.css', 'site.js', 'home.js', 'vertrag.js', 'game.js', 'flat.css', 'shell.js', 'design.html', 'kuendigen.html', 'widerruf.html', 'index.html', 'impressum.html', 'datenschutz.html', 'robots.txt', 'aera.html', 'aera.css', 'aera.js', 'aera-changelog.html', 'aera-lizenz.html', 'aera-about.html', 'aera-ranked.html', 'aera-live.html', 'aera-live-map.js', 'aera-replay.html', 'aera-event.html', 'aera-event.js', 'aera-wrapped.html', 'aera-wrapped.js', 'aera-strips.html', 'aera-strips.js', 'aera-addons.html', 'ramp-control.html', 'aera-coast.js', 'beta-page.js', 'consent.js']);
 const SITE_CSP = "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; object-src 'none'";
 function serveFile(res, file, cache, csp) {
   if (!fs.existsSync(file) || !fs.statSync(file).isFile()) return send(res, 404, notFound(), TYPES.html);
   const ext = path.extname(file).slice(1).toLowerCase();
   send(res, 200, fs.readFileSync(file), TYPES[ext] || 'application/octet-stream', { 'Cache-Control': cache, 'Content-Security-Policy': csp, 'X-Robots-Tag': csp === SITE_CSP ? 'all' : 'noindex, nofollow' });
+}
+// AERA Wrapped: the file is written for the first season (2026); from the next edition on the year in title and preview texts changes
+function serveWrapped(res) {
+  const y = aeraOnline.wrapYear(); let h = fs.readFileSync(path.join(ROOT, 'aera-wrapped.html'), 'utf8');
+  if (y !== 2026) h = h.replace(/2026/g, y).replace(/first season/g, 'year');
+  send(res, 200, h, TYPES.html, { 'Cache-Control': 'no-cache', 'Content-Security-Policy': SITE_CSP.replace("img-src 'self' data:", "img-src 'self' data: blob: https://cdn.discordapp.com"), 'X-Robots-Tag': 'noindex, nofollow' });
 }
 const notFound = () => '<!doctype html><meta charset="utf-8"><title>404</title><link rel="stylesheet" href="/site.css"><main class="legal"><h1>404</h1><p>Diese Seite gibt es nicht. <a href="/">Zur Startseite</a></p></main>';
 const errText = e => {
@@ -405,8 +411,9 @@ async function discordStats() {
 const OLD_HOST = /(^|\.)dev-dsue\.de(:\d+)?$/i;
 const MAIN_ORIGIN = (() => { try { return new URL(process.env.PUBLIC_URL || 'https://www.dev-dsue.de').origin; } catch (_) { return 'https://www.dev-dsue.de'; } })();
 const MAIN_HOST = new URL(MAIN_ORIGIN).host;
-const SERVER = http.createServer(async (req, res) => {
-  const u = new URL(req.url, 'http://x'), p = u.pathname;
+const onRequest = async (req, res) => {
+  let u; try { u = new URL(req.url, 'http://x'); } catch { return send(res, 400, 'bad request', 'text/plain'); }   // "GET //" is no valid address and must not end the server
+  const p = u.pathname;
   try {
     if (p === '/healthz') return send(res, 200, 'ok', 'text/plain');
     if (p === '/hooks/aera-release' && req.method === 'POST') return aeraSync.hook(req, res, send);
@@ -449,7 +456,11 @@ const SERVER = http.createServer(async (req, res) => {
       if (p === '/aera/live' || p === '/aera/live/' || p === '/live' || p === '/aera/map') return serveFile(res, path.join(ROOT, 'aera-live.html'), 'no-cache', SITE_CSP);
       if (p === '/aera/replay' || p === '/aera/replay/' || p === '/aera/replays') return serveFile(res, path.join(ROOT, 'aera-replay.html'), 'no-cache', SITE_CSP.replace("img-src 'self' data:", "img-src 'self' data: https://cdn.discordapp.com"));
       if (p === '/aera/addons' || p === '/aera/addons/' || p === '/aera/addon' || p === '/aera/shop') return serveFile(res, path.join(ROOT, 'aera-addons.html'), 'no-cache', SITE_CSP.replace("img-src 'self' data:", "img-src 'self' data: https://cdn.discordapp.com"));
-      if (p === '/aera/wrapped' || p === '/aera/wrapped/' || p === '/wrapped') return serveFile(res, path.join(ROOT, 'aera-wrapped.html'), 'no-cache', SITE_CSP.replace("img-src 'self' data:", "img-src 'self' data: blob: https://cdn.discordapp.com"));
+      if (p === '/aera/wrapped' || p === '/aera/wrapped/' || p === '/wrapped' || p === '/aera-wrapped.html') return serveWrapped(res);
+      if (p === '/aera/strips' || p === '/aera/strips/' || p === '/strips' || p === '/aera-strips.html') {   // Safari does not count wss:// as 'self'
+        const h = String(req.headers.host || ''), ws = /^[a-z0-9.-]+(:\d+)?$/i.test(h) ? ` wss://${h} ws://${h}` : '';
+        return serveFile(res, path.join(ROOT, 'aera-strips.html'), 'no-cache', SITE_CSP.replace("connect-src 'self'", "connect-src 'self'" + ws));
+      }
       if (p === '/aera/event' || p === '/aera/event/' || p === '/aera/events') return serveFile(res, path.join(ROOT, 'aera-event.html'), 'no-cache', SITE_CSP.replace("img-src 'self' data:", "img-src 'self' data: https://cdn.discordapp.com"));
       if (p === '/aera/changelog' || p === '/aera/changelog/') return serveFile(res, path.join(ROOT, 'aera-changelog.html'), 'no-cache', SITE_CSP);
       if (p === '/design' || p === '/design/' || p === '/designs' || p === '/grafik' || p === '/fotografie' || p === '/webdesign') return serveFile(res, path.join(ROOT, 'design.html'), 'no-cache', SITE_CSP);
@@ -661,6 +672,12 @@ const SERVER = http.createServer(async (req, res) => {
   } catch (e) {
     send(res, 500, { error: errText(e) });
   }
-});
+};
+// "return f()" inside onRequest hands a later error of f past its try/catch: it ends here, not the server
+const SERVER = http.createServer((req, res) => onRequest(req, res).catch(e => { console.warn('request', (e && e.message) || e); if (res.headersSent) res.destroy(); else try { send(res, 500, { error: 'server error' }); } catch {} }));
 aeraOnline.attach(SERVER);
+// Safety net: one faulty request or message must not end the server for everybody (mail, beta area, multiplayer, strips).
+// Before the port is open an error still ends the process, so a broken deploy is noticed.
+let UP = false; SERVER.on('listening', () => { UP = true; });
+for (const ev of ['uncaughtException', 'unhandledRejection']) process.on(ev, e => { console.error(ev, (e && e.stack) || e); if (!UP) process.exit(1); });
 SERVER.listen(PORT, () => console.log(`dsue Mail on :${PORT}${MOCK ? ' (MOCK)' : ''} – IMAP ${IMAP_HOST}:${IMAP_PORT}, SMTP ${SMTP_HOST}:${SMTP_PORT}`));

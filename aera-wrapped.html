@@ -100,7 +100,15 @@ canvas#cv{position:absolute;inset:0;width:100%;height:100%}
 .tap{position:absolute;z-index:6;top:74px;bottom:0;width:32%;left:0}.tap.r{left:32%;width:68%}.end-on .tap{bottom:80px}
 .slide .btn{position:relative;z-index:9}.slide.act{z-index:7;pointer-events:none}.slide.act button,.slide.act a{pointer-events:auto}
 .err{font:700 15px var(--txt);margin-top:16px}
-@media(max-height:700px){.slide{padding-top:70px;padding-bottom:18px}.real{margin-top:12px;padding:10px 12px;font-size:14px}.huge{font-size:clamp(60px,23cqw,110px)}.huge.s{font-size:clamp(50px,18cqw,90px)}.p{margin-top:10px;font-size:15px}.heat i{aspect-ratio:1/1.2}}
+/* shift statistics: notes, demo mark, list of all numbers */
+.stats small{font-size:.58em;margin-left:.16em;letter-spacing:0}.p b{font-weight:800}.p+.p{margin-top:8px}.note{margin-top:14px;font:400 11px/1.4 var(--mono);color:#cfe0f2}.h1.two{line-height:1}.h2.nm{overflow-wrap:anywhere}.h1.nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-bottom:.08em}
+.demo{position:absolute;z-index:8;left:20px;top:calc(max(10px,env(safe-area-inset-top)) + 52px);padding:2px 8px;border-radius:4px;background:var(--sky);color:var(--night);font:400 11px/16px var(--mono);pointer-events:none}
+.more{position:relative;z-index:9;display:flex;gap:6px;margin:-8px 0 -10px}.more button{background:none;border:0;color:#cfe0f2;font:600 14px var(--txt);text-decoration:underline;text-underline-offset:3px;padding:6px 12px}
+.sheet{position:absolute;inset:0;z-index:20;overflow:auto;overscroll-behavior:contain;background:var(--night);padding:0 22px 30px;font:500 15px/1.45 var(--txt);user-select:text;-webkit-user-select:text;touch-action:pan-y}
+.sh{position:sticky;top:0;display:flex;align-items:center;justify-content:space-between;margin:0 -22px;padding:14px 12px 10px 22px;background:var(--night)}.sh h2{font:900 26px/1.1 var(--big);letter-spacing:-.02em}.sh button{width:44px;height:44px;background:none;border:0;font-size:28px}
+.sheet h3{margin:26px 0 4px;font:800 14px var(--txt);word-spacing:.1em;color:var(--sky)}.sheet p{margin:10px 0}.sheet a{color:var(--sky)}.sheet .acts{margin-top:12px}.sheet .demo{position:static;display:inline-block}#dM{outline:0}
+.sheet dl div{display:flex;justify-content:space-between;gap:16px;padding:7px 0;border-bottom:1px solid #ffffff1a}.sheet dt{color:#cfe0f2}.sheet dd{text-align:right;font-weight:800;font-variant-numeric:tabular-nums}.sheet dd i{display:block;font:400 11px/1.4 var(--mono);color:#9fb6cf}
+@media(max-height:700px){.slide{padding-top:70px;padding-bottom:18px}.real{margin-top:12px;padding:10px 12px;font-size:14px}.huge{font-size:clamp(60px,23cqw,110px)}.huge.s{font-size:clamp(50px,18cqw,90px)}.p{margin-top:10px;font-size:15px}.heat i{aspect-ratio:1/1.2}.room{display:none}}
 @media(prefers-reduced-motion:reduce){*,.slide.on>*,.slide.on *{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -112,12 +120,13 @@ canvas#cv{position:absolute;inset:0;width:100%;height:100%}
     <div id="slides"></div>
     <div class="tap" id="tapL" aria-hidden="true"></div><div class="tap r" id="tapR" aria-hidden="true"></div>
     <div class="wipe" id="wipe" aria-hidden="true"><i></i><i></i></div>
-    <div class="bars" id="bars"></div>
+    <div class="bars" id="bars"></div><div class="demo" id="demo" hidden></div>
     <div class="top"><img src="/img/aera-wordmark.png" width="1000" height="223" alt="AERA"><span class="y">Wrapped 2026</span><span class="sp"></span>
       <button data-lang="de">DE</button><button data-lang="en">EN</button><a class="x" href="/aera" aria-label="Close">×</a></div>
+    <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="shT" hidden></div>
   </div>
   <button class="nx" id="nx" style="grid-column:3" aria-label="Next">→</button>
 </main>
-<script src="/aera-wrapped.js?v=1"></script>
+<script src="/aera-wrapped.js?v=2"></script>
 </body>
 </html>

@@ -39,6 +39,8 @@
     return out.join('');
   };
   var mb = function (b) { return (b / 1048576).toFixed(b > 1e8 ? 0 : 1) + ' MB'; };
+  // aera-build.json is the build id file the server reads from each release; players only need the installer.
+  var dl = function (as) { return (as || []).filter(function (a) { return !/\.json$/i.test(a.name); }); };
   var day = function (d) { try { return new Date(d).toLocaleDateString(L === 'de' ? 'de-DE' : 'en-GB', { day: 'numeric', month: 'short', year: 'numeric' }); } catch (e) { return ''; } };
   var dIco = '<svg viewBox="0 0 24 24"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 19h16"/></svg>';
   var discIco = '<svg viewBox="0 0 24 24" style="fill:currentColor;stroke:none"><path d="M19.6 5.3A17 17 0 0 0 15.4 4l-.5 1a15.7 15.7 0 0 0-5.8 0L8.6 4a17 17 0 0 0-4.2 1.3C1.7 9.3 1 13.2 1.3 17a17 17 0 0 0 5.2 2.6l1.1-1.8a11 11 0 0 1-1.7-.8l.4-.3a12.2 12.2 0 0 0 11.4 0l.4.3-1.7.8 1.1 1.8a17 17 0 0 0 5.2-2.6c.4-4.4-.7-8.3-3.1-11.7ZM8.5 14.7c-1 0-1.9-1-1.9-2.1s.8-2.1 1.9-2.1 1.9 1 1.9 2.1-.8 2.1-1.9 2.1Zm7 0c-1 0-1.9-1-1.9-2.1s.8-2.1 1.9-2.1 1.9 1 1.9 2.1-.8 2.1-1.9 2.1Z"/></svg>';
@@ -62,7 +64,7 @@
       var rr = ramp && ramp.releases && ramp.releases[0];
       rampBox = '<div class="bt-notes"><b style="color:#fff">AERA Ramp Control' + (rr ? ' ' + esc(String(rr.tag).replace(/^(ramp-|v)/i, '')) : '') + '</b>' + (rr ? ' <span class="bt-meta">' + day(rr.date) + '</span>' : '') +
         (!ramp ? '<p class="bt-meta">' + t.loading + '</p>' : ramp.error ? '<div class="bt-err">' + t.fail + esc(ramp.error) + '</div>' : !rr ? '<p>' + t.none + '</p>' :
-          '<div class="bt-files" style="margin-top:12px">' + rr.assets.map(function (a) { return '<a class="btn primary" href="/beta/download/ramp/' + a.id + '"><span style="display:inline-flex;gap:10px;align-items:center">' + dIco + esc(a.name) + '</span><small>' + mb(a.size) + '</small></a>'; }).join('') + '</div>' +
+          '<div class="bt-files" style="margin-top:12px">' + dl(rr.assets).map(function (a) { return '<a class="btn primary" href="/beta/download/ramp/' + a.id + '"><span style="display:inline-flex;gap:10px;align-items:center">' + dIco + esc(a.name) + '</span><small>' + mb(a.size) + '</small></a>'; }).join('') + '</div>' +
           (rr.notes ? '<div style="margin-top:10px">' + md(rr.notes) + '</div>' : '')) + '</div>';
     }
     if (!me.aera) { card.innerHTML = head + (rampBox || '<p>' + t.none + '</p>'); return; }
@@ -70,9 +72,9 @@
     if (rel.error) { card.innerHTML = head + '<div class="bt-err">' + t.fail + esc(rel.error) + '</div>' + rampBox; return; }
     if (!rel.releases.length) { card.innerHTML = head + '<p>' + t.none + '</p>' + rampBox; return; }
     var r = rel.releases[0];
-    var files = r.assets.map(function (a) { return '<a class="btn primary" href="/beta/download/' + a.id + '"><span style="display:inline-flex;gap:10px;align-items:center">' + dIco + esc(a.name) + '</span><small>' + mb(a.size) + '</small></a>'; }).join('');
+    var files = dl(r.assets).map(function (a) { return '<a class="btn primary" href="/beta/download/' + a.id + '"><span style="display:inline-flex;gap:10px;align-items:center">' + dIco + esc(a.name) + '</span><small>' + mb(a.size) + '</small></a>'; }).join('');
     var old = rel.releases.slice(1).map(function (o) {
-      return '<li><b style="color:#fff;font-family:var(--mono)">' + esc(o.tag) + '</b><span>' + day(o.date) + '</span>' + o.assets.map(function (a) { return '<a href="/beta/download/' + a.id + '">' + esc(a.name) + '</a>'; }).join(' ') + '</li>';
+      return '<li><b style="color:#fff;font-family:var(--mono)">' + esc(o.tag) + '</b><span>' + day(o.date) + '</span>' + dl(o.assets).map(function (a) { return '<a href="/beta/download/' + a.id + '">' + esc(a.name) + '</a>'; }).join(' ') + '</li>';
     }).join('');
     card.innerHTML = head + '<p class="bt-meta">' + t.latest + '</p><div class="bt-ver"><b>' + esc(r.tag) + '</b>' + (r.name && r.name !== r.tag ? '<span style="font-size:18px;color:#fff">' + esc(r.name) + '</span>' : '') +
       '<span class="bt-pill">BETA</span><span class="bt-meta">' + day(r.date) + '</span></div>' +
