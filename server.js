@@ -451,7 +451,7 @@ const onRequest = async (req, res) => {
       if (p === '/aera/replay' || p === '/aera/replay/' || p === '/aera/replays') return serveFile(res, path.join(ROOT, 'aera-replay.html'), 'no-cache', SITE_CSP.replace("img-src 'self' data:", "img-src 'self' data: https://cdn.discordapp.com"));
       if (p === '/aera/addons' || p === '/aera/addons/' || p === '/aera/addon' || p === '/aera/shop') return serveFile(res, path.join(ROOT, 'aera-addons.html'), 'no-cache', SITE_CSP.replace("img-src 'self' data:", "img-src 'self' data: https://cdn.discordapp.com"));
       if (p === '/aera/wrapped' || p === '/aera/wrapped/' || p === '/wrapped') return serveFile(res, path.join(ROOT, 'aera-wrapped.html'), 'no-cache', SITE_CSP.replace("img-src 'self' data:", "img-src 'self' data: blob: https://cdn.discordapp.com"));
-      if (p === '/aera/strips' || p === '/aera/strips/' || p === '/strips') {   // Safari does not count wss:// as 'self'
+      if (p === '/aera/strips' || p === '/aera/strips/' || p === '/strips' || p === '/aera-strips.html') {   // Safari does not count wss:// as 'self'
         const h = String(req.headers.host || ''), ws = /^[a-z0-9.-]+(:\d+)?$/i.test(h) ? ` wss://${h} ws://${h}` : '';
         return serveFile(res, path.join(ROOT, 'aera-strips.html'), 'no-cache', SITE_CSP.replace("connect-src 'self'", "connect-src 'self'" + ws));
       }

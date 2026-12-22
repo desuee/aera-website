@@ -4,9 +4,9 @@
 // Nothing is stored: the last picture of the strips is kept in memory only while somebody is connected with that code.
 //
 //   game → {t:'host', token, ver, build, code, key}   {t:'s', d}   {t:'bye'}
-//   game ← {t:'code', code, key}   {t:'n', n}   {t:'a', a}   {t:'err', e:'auth'|'update'|'busy'}
-//   page → {t:'view', code}   {t:'a', a}
-//   page ← {t:'ok'}   {t:'s', d}   {t:'off'}   {t:'bye'}   {t:'err', e:'code'|'full'|'slow'}
+//   game ← {t:'code', code, key}   {t:'n', n}   {t:'a', a}   {t:'err', e:'auth'|'access'|'update'|'busy'}
+//   page → {t:'view', code, id}   {t:'a', a}      id: made by the page, one per tab
+//   page ← {t:'ok'}   {t:'s', d}   {t:'off'}   {t:'bye'}   {t:'k'}   {t:'err', e:'code'|'full'|'slow'}      k: the line is alive, every 25 s
 //
 // The key is an HMAC over player and code. With it the same player gets the same code again (dropped line, restart of the
 // server, the next evening), so a tablet stays paired. "New code" in the game asks without a key and gets another code.
@@ -46,7 +46,7 @@ module.exports = function strips({ WebSocketServer, readToken, gate, sign, ipOf 
     const user = readToken(String(m.token || ''));
     if (!user) return refuse(ws, 'auth');
     const block = await gate(user, { ver: String(m.ver || ''), build: String(m.build || '') }).catch(e => { console.warn('strips gate', e.message); return null; });
-    if (block) return refuse(ws, block.reason === 'update' ? 'update' : 'auth');
+    if (block) return refuse(ws, block.reason === 'update' ? 'update' : 'access');
     if (ws.readyState !== 1) return;
     const uid = String(user.id), old = GAMES.get(uid);
     if (old && old !== ws) { send(old, { t: 'err', e: 'busy' }); leave(old); old.close(); }   // one game per player, the newest one counts
@@ -64,8 +64,10 @@ module.exports = function strips({ WebSocketServer, readToken, gate, sign, ipOf 
     if (!CODE.test(code)) return refuse(ws, 'code');
     const r0 = ROOMS.get(code);
     if (!(r0 && r0.game) && (!mayTry(ws.ip) || ROOMS.size >= MAX_CODES)) return refuse(ws, 'slow');   // nobody can go through the codes
+    const id = typeof m.id === 'string' ? m.id.slice(0, 16) : '';
+    if (id && r0) for (const p of [...r0.pages]) if (p.pid === id) { leave(p); p.terminate(); }   // the same tab again after a change of the network: its old line is dead
     if (r0 && r0.pages.size >= MAX_PAGES) return refuse(ws, 'full');
-    const r = room(code); r.pages.add(ws); ws.role = 'page'; ws.code = code;
+    const r = room(code); r.pages.add(ws); ws.role = 'page'; ws.code = code; ws.pid = id;
     if (!r.game) return send(ws, { t: 'off' });   // the page waits, the game may come later
     send(ws, { t: 'ok' }); if (r.last) ws.send(r.last); count(r);
   }
@@ -118,7 +120,7 @@ module.exports = function strips({ WebSocketServer, readToken, gate, sign, ipOf 
     ws.on('close', () => { clearTimeout(hello); leave(ws); const n = (open.get(ws.ip) || 1) - 1; if (n > 0) open.set(ws.ip, n); else open.delete(ws.ip); });
   });
   setInterval(() => {
-    for (const ws of wss.clients) { if (!ws.alive) { ws.terminate(); continue; } ws.alive = false; try { ws.ping(); } catch {} }
+    for (const ws of wss.clients) { if (!ws.alive) { ws.terminate(); continue; } ws.alive = false; try { ws.ping(); } catch {} if (ws.role === 'page') send(ws, { t: 'k' }); }
     const now = Date.now(); for (const [ip, e] of tries) if (now - e.t > 60000) tries.delete(ip);
   }, 25000).unref();
 
