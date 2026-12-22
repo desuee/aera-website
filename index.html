@@ -1,374 +1,87 @@
 <!doctype html>
 <html lang="de">
-<head><script src="/consent.js?v=1"></script>
+<head><script src="/consent.js?v=2"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>AERA Studios – Aviation software, made real.</title>
-<meta name="description" content="AERA Studios entwickelt Simulationen für Flugsicherung und Vorfeld: AERA, die Fluglotsen-Simulation, und AERA Ramp Control.">
+<title>AERA Studios Germany: Spiele für die Luftfahrt, Design für alle anderen</title>
+<meta name="description" content="AERA Studios Germany aus Köln: die Fluglotsen-Simulation AERA, das Vorfeld-Spiel Ramp Control und Design für Webseiten, Logos, Fotos und Videos.">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="AERA Studios">
-<meta property="og:title" content="AERA Studios – Aviation software, made real.">
-<meta property="og:description" content="AERA, die Fluglotsen-Simulation, und AERA Ramp Control für Vorfeld und Abfertigung.">
+<meta property="og:site_name" content="AERA Studios Germany">
+<meta property="og:title" content="AERA Studios Germany: Spiele für die Luftfahrt, Design für alle anderen">
+<meta property="og:description" content="AERA Studios Germany aus Köln: die Fluglotsen-Simulation AERA, das Vorfeld-Spiel Ramp Control und Design für Webseiten, Logos, Fotos und Videos.">
 <meta property="og:url" content="https://www.aerastudios.de/">
 <meta property="og:image" content="https://www.aerastudios.de/img/brand-og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="AERA Studios – Aviation software, made real.">
+<meta property="og:image:alt" content="AERA Studios Germany: Spiele für die Luftfahrt, Design für alle anderen">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="AERA Studios – Aviation software, made real.">
-<meta name="twitter:description" content="AERA, die Fluglotsen-Simulation, und AERA Ramp Control für Vorfeld und Abfertigung.">
-<meta name="twitter:image" content="https://www.aerastudios.de/img/brand-og.jpg">
 <link rel="canonical" href="https://www.aerastudios.de/">
-<meta name="theme-color" content="#060b13">
-<link rel="icon" type="image/png" href="img/brand-favicon-64.png">
-<link rel="apple-touch-icon" href="img/brand-touch-icon.png">
-<style>
-*{box-sizing:border-box;margin:0;padding:0}
-:root{--bg:#060b13;--bg2:#0b1522;--ink:#eef3f9;--mut:#93a7bf;--rule:#2c4361;--blue:#1e88e5;--sky:#6fb6ff;--y:#f5c400;--ok:#3ddc97;--mono:Consolas,"DejaVu Sans Mono",Menlo,monospace;font-variant-numeric:slashed-zero}
-html{background:var(--bg);color:var(--ink);font:17px/1.5 Arial,Helvetica,sans-serif;-webkit-font-smoothing:antialiased;scroll-behavior:smooth;scroll-padding-top:90px}
-a{color:inherit;text-decoration:none}
-img{max-width:100%;height:auto;display:block}
-.w{max-width:1440px;margin:0 auto;padding:0 64px}
-.idx{font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
-h1{font-size:clamp(64px,14vw,208px);line-height:.82;font-weight:900;letter-spacing:-.055em}
-h2{font-size:clamp(46px,7.2vw,104px);line-height:.88;font-weight:900;letter-spacing:-.045em}
-h3{font-size:clamp(26px,2.8vw,40px);font-weight:900;letter-spacing:-.025em;line-height:1.02}
-p{color:var(--mut);font-size:19px}
-.big{font-size:clamp(20px,1.9vw,27px);line-height:1.35;color:var(--ink)}
-.btn{display:inline-flex;align-items:center;gap:10px;font-weight:700;font-size:17px;padding:17px 26px;border:2px solid transparent;transition:.15s;cursor:pointer;font-family:inherit}
-.btn.b{background:var(--blue);color:#fff}.btn.b:hover{background:#3698ef}
-.btn.l{border-color:var(--rule);color:var(--ink)}.btn.l:hover{border-color:var(--ink)}
-.btn.i{background:var(--ink);color:var(--bg)}.btn.i:hover{background:#fff}
-.btn.y{background:var(--y);color:var(--bg)}.btn.y:hover{background:#ffd633}
-.btns{display:flex;gap:12px;flex-wrap:wrap}
-/* nav */
-.nav{position:sticky;top:0;z-index:20;background:rgba(6,11,19,.9);backdrop-filter:blur(12px);border-bottom:2px solid var(--rule)}
-.nav .w{display:flex;align-items:center;gap:40px;height:84px}
-.nav .wm img{height:32px}
-.nav nav{display:flex;gap:30px;font-size:16px;font-weight:700}.nav nav a{color:#c9d6e5}.nav nav a:hover,.nav nav a.on{color:#fff}
-.nav nav a.on{box-shadow:inset 0 -4px 0 var(--blue);padding-bottom:4px}
-.nav .sp{flex:1}
-.lang{display:flex;gap:2px;font-weight:700;font-size:15px}.lang button{all:unset;cursor:pointer;padding:5px 7px;color:var(--mut)}.lang button.on{color:#fff;text-decoration:underline;text-underline-offset:4px}
-.nav .btn{padding:13px 20px;font-size:15px;white-space:nowrap}
-/* hero */
-.hero{padding:70px 0 0}
-.hero .meta{margin-bottom:36px;color:var(--mut)}
-.hero h1 em{font-style:normal;color:var(--blue)}
-.hero .sub{display:grid;grid-template-columns:1fr 1fr;gap:64px;margin-top:56px;align-items:end}
-.hero .sub .btns{justify-content:flex-end}
-.tick{display:grid;grid-template-columns:repeat(5,1fr);border-top:2px solid var(--rule);margin-top:64px}
-.tick div{padding:26px 28px}.tick div:first-child{padding-left:0}.tick div:last-child{border:0}
-.tick b{font-size:clamp(34px,3.9vw,56px);font-weight:900;letter-spacing:-.04em;display:block;line-height:1.05}
-.tick .idx{color:var(--mut)}
-/* rows */
-.sec{padding:120px 0 0}
-.row{display:grid;grid-template-columns:200px 1fr;border-top:2px solid var(--rule)}
-.row>.idx{padding-top:28px;color:var(--mut)}
-.row>.bd{padding-top:22px;min-width:0}
-.ttl{display:flex;justify-content:space-between;align-items:baseline;gap:20px;flex-wrap:wrap}
-.ttl .idx{color:var(--sky)}
-.prod .big{margin:18px 0 36px;max-width:900px}
-.shot{border:2px solid var(--rule);width:100%}
-.feats{display:grid;grid-template-columns:repeat(4,1fr);border-bottom:2px solid var(--rule)}
-.feats div{padding:28px 24px 32px}.feats div:first-child{padding-left:0}.feats div:last-child{border:0;padding-right:0}
-.feats h4{font-size:23px;font-weight:900;letter-spacing:-.02em}.feats p{font-size:16px;margin-top:8px}
-.prod .btns{margin-top:30px}
-.pair{display:grid;grid-template-columns:1.4fr 1fr;gap:28px}.pair img:last-child{height:100%;object-fit:cover}
-.tags{margin-top:26px;display:flex;flex-wrap:wrap;gap:6px}
-.tag{font-size:13px;font-weight:700;padding:6px 10px;border:2px solid var(--rule);letter-spacing:.03em}
-.res{display:grid;grid-template-columns:1fr auto;gap:30px;align-items:end;padding-bottom:10px}
-/* principles */
-.blue{background:var(--blue);color:#fff;margin-top:120px;padding:110px 0}
-.blue .row{border-color:#fff}.blue .row>.idx{color:#fff}
-.blue p{color:#e4f0ff}
-.pr{display:grid;grid-template-columns:repeat(3,1fr);gap:48px;margin-top:56px}
-.pr div{border-top:4px solid #fff;padding-top:24px}.pr b{font-size:64px;font-weight:900;display:block;line-height:1}.pr h3{margin:14px 0 12px}
-/* devlog */
-.log{margin-top:40px;border-bottom:2px solid var(--rule)}
-.log a{display:grid;grid-template-columns:140px 1fr 200px 40px;gap:16px;align-items:center;padding:24px 0;border-top:2px solid var(--rule)}
-.log a:hover h3{color:var(--sky)}
-.log h3{font-size:clamp(20px,2vw,28px)}.log .idx{color:var(--mut)}.log .ar{font-size:28px;font-weight:900;text-align:right}
-/* studio */
-.two{display:grid;grid-template-columns:1fr 1fr;gap:64px}
-.links{display:grid;grid-template-columns:1fr 1fr;margin-top:36px;border-top:2px solid var(--rule)}
-.links a{padding:22px 0;border-bottom:2px solid var(--rule);font-weight:700;font-size:20px}.links a:hover{color:var(--sky)}
-/* contact */
-.cf{display:flex;flex-direction:column;gap:16px}.cf .r2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-.cf label{display:flex;flex-direction:column;gap:7px;font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}
-.cf input,.cf select,.cf textarea{font:17px Arial,Helvetica,sans-serif;color:var(--ink);background:var(--bg2);border:2px solid var(--rule);padding:14px;width:100%;border-radius:0}
-.cf input:focus,.cf select:focus,.cf textarea:focus{border-color:var(--blue)}.cf textarea{resize:vertical}
-.cf .ck{flex-direction:row;align-items:flex-start;gap:10px;text-transform:none;letter-spacing:0;font-weight:400;font-size:15px}.cf .ck input{width:auto;margin-top:3px}.cf .ck a{color:var(--sky)}
-.cf .hp{position:absolute;left:-9999px;width:1px;height:1px}
-.cf .send{display:flex;align-items:center;gap:16px}.cfm{font-size:15px}.cfm.ok{color:var(--ok)}.cfm.err{color:#ff8a8a}
-.alt{margin-top:26px;font-size:16px;line-height:2}.alt a{color:var(--sky)}
-/* footer */
-.foot{margin-top:120px;background:var(--bg2);border-top:2px solid var(--rule);padding:100px 0 44px}
-.foot .top{display:grid;grid-template-columns:1.3fr 1fr;gap:64px;align-items:end}
-.foot h2{font-size:clamp(60px,9.5vw,136px)}
-.foot .bot{display:flex;justify-content:space-between;align-items:center;gap:24px;flex-wrap:wrap;margin-top:100px;padding-top:30px;border-top:2px solid var(--rule);color:var(--mut);font-size:15px}
-.foot .bot img{height:52px}.foot .bot nav{display:flex;gap:18px;flex-wrap:wrap}.foot .bot a:hover{color:#fff}
-@media (max-width:1000px){
-.w{padding:0 22px}.nav nav{display:none}.nav .w{gap:16px;height:70px}.nav .wm img{height:26px}
-.hero{padding-top:44px}.hero .sub,.two,.foot .top{grid-template-columns:1fr;gap:30px}.hero .sub .btns{justify-content:flex-start}
-.tick{grid-template-columns:1fr 1fr}.tick div{padding:18px 0!important}
-.row{grid-template-columns:1fr}.row>.idx{padding-top:18px}
-.feats{grid-template-columns:1fr 1fr}.feats div{padding:20px 14px 22px 0!important}
-.pair,.pr,.res{grid-template-columns:1fr}.pr{gap:34px}
-.log a{grid-template-columns:1fr 30px}.log a .idx{grid-column:1}.log a .ar{grid-column:2;grid-row:1/3}
-.cf .r2,.links{grid-template-columns:1fr}.sec{padding-top:80px}.blue{margin-top:80px;padding:70px 0}
-}
-
-/* polish 12/2026: focus ring, no sideways scroll, one-line buttons, slashed zeros, stable logo boxes, hanging quotes */
-html,body{overflow-x:clip}
-:focus-visible{outline:2px solid var(--focus,#1e88e5)!important;outline-offset:3px}
-.btn{white-space:nowrap}
-code,kbd,samp,pre{font-variant-numeric:slashed-zero}
-img[src$="brand-wortmarke.svg"]{aspect-ratio:3420/762}
-img[src$="aera-icon.png"]{aspect-ratio:256/230}
-img[src$="/img/logo.png"]{aspect-ratio:1}
-.hq{margin-left:-.42em}
-</style>
+<meta name="theme-color" content="#07111f">
+<link rel="icon" type="image/png" href="/img/brand-favicon-64.png">
+<link rel="apple-touch-icon" href="/img/brand-touch-icon.png">
+<link rel="stylesheet" href="/site.css?v=2">
 </head>
 <body>
-<header class="nav"><div class="w">
-  <a class="wm" href="/" aria-label="AERA Studios"><img src="img/brand-wortmarke.svg" alt="AERA"></a>
-  <nav>
-    <a href="/aera">AERA</a>
-    <a href="/ramp-control">Ramp Control</a>
-    <a href="/aera/changelog">Devlog</a>
-    <a href="#ueber" data-de="Über uns" data-en="About">Über uns</a>
-    <a href="/team">Team</a>
-    <a href="/join">Join us</a>
-    <a href="#kontakt" data-de="Kontakt" data-en="Contact">Kontakt</a>
-  </nav>
-  <span class="sp"></span>
-  <div class="lang"><button data-lang="de">DE</button><button data-lang="en">EN</button></div>
-  <a class="btn i" href="https://discord.gg/aera" target="_blank" rel="noopener">Discord ↗</a>
+<a class="skip" href="#inhalt" data-de="Zum Inhalt" data-en="Skip to content">Zum Inhalt</a>
+<header class="top"><div class="w">
+  <a class="wm" href="/" aria-label="AERA Studios Germany"><img src="/img/brand-wortmarke.svg" alt="AERA" width="117" height="26"></a>
+  <nav aria-label="Seiten"><a href="/aera" data-de="AERA" data-en="AERA">AERA</a><a href="/ramp-control" data-de="Ramp Control" data-en="Ramp Control">Ramp Control</a><a href="/design" data-de="Design" data-en="Design">Design</a><a href="/team" data-de="Team" data-en="Team">Team</a><a href="/join" data-de="Mitmachen" data-en="Join us">Mitmachen</a><a href="/#kontakt" data-de="Kontakt" data-en="Contact">Kontakt</a></nav>
+  <button class="mnu" type="button" aria-expanded="false">Menü</button>
+  <div class="lang" role="group" aria-label="Sprache / Language"><button type="button" data-lang="de">DE</button><button type="button" data-lang="en">EN</button></div>
 </div></header>
+<main id="inhalt">
 
-<main>
-<section class="hero"><div class="w">
-  <div class="idx meta hin" data-de="AERA Studios — Unabhängiges Simulations-Studio — Deutschland" data-en="AERA Studios — Independent simulation studio — Germany">AERA Studios — Unabhängiges Simulations-Studio — Deutschland</div>
-  <h1 class="hin">Aviation<br>software,<br>made <em>real.</em></h1>
-  <div class="sub hin">
-    <p class="big" data-de="Wir entwickeln Simulationen für Flugsicherung und Vorfeld – für Flugsimmer, Luftfahrt-Fans und alle, die wissen wollen, was auf der Frequenz wirklich passiert." data-en="We build air traffic control and apron simulations – for flight simmers, aviation fans and everybody who wants to know what really happens on frequency.">Wir entwickeln Simulationen für Flugsicherung und Vorfeld – für Flugsimmer, Luftfahrt-Fans und alle, die wissen wollen, was auf der Frequenz wirklich passiert.</p>
-    <div class="btns"><a class="btn b" href="/aera"><span data-de="AERA spielen" data-en="Play AERA">AERA spielen</span> →</a><a class="btn l" href="#bereiche" data-de="Projekte ansehen" data-en="See our projects">Projekte ansehen</a></div>
+<section class="hero">
+  <div class="dark"><canvas id="scope" role="img" aria-label="Radar mit zwei Flugzeugen auf Gegenkurs"></canvas>
+    <div class="task"><p id="task" aria-live="polite"></p><div class="cmd" id="cmd"></div></div>
+    <div class="t tl"><h1 class="hd"><span data-de="Spiele&lt;br&gt;für die&lt;br&gt;Luftfahrt." data-en="Games&lt;br&gt;for&lt;br&gt;aviation.">Spiele<br>für die<br>Luftfahrt.</span></h1><div class="act"><a class="btn" href="/aera" data-de="AERA ansehen" data-en="See AERA">AERA ansehen</a></div></div>
   </div>
-  <div class="tick">
-    <div><b>2</b><span class="idx" data-de="Spiele" data-en="Games">Spiele</span></div>
-    <div><b>7</b><span class="idx" data-de="Flughäfen" data-en="Airports">Flughäfen</span></div>
-    <div><b>DEL→CTR</b><span class="idx" data-de="Jede Position" data-en="Every position">Jede Position</span></div>
-    <div><b id="stVer">DE/EN</b><span class="idx" id="stVerL" data-de="Sprachfunk" data-en="Voice radio">Sprachfunk</span></div>
-    <div><b id="stDc">Discord</b><span class="idx">Community</span></div>
-  </div>
+  <div class="bar b1"></div><div class="bar b2"></div>
+  <div class="t tr"><p class="hd" data-de="&lt;span&gt;Design&lt;/span&gt;&lt;span&gt;für alle&lt;/span&gt;&lt;span&gt;anderen.&lt;/span&gt;" data-en="&lt;span&gt;Design&lt;/span&gt;&lt;span&gt;for the&lt;/span&gt;&lt;span&gt;rest.&lt;/span&gt;"><span>Design</span><span>für alle</span><span>anderen.</span></p><div class="act"><a class="btn n" href="/design" data-de="Design ansehen" data-en="See our design">Design ansehen</a></div></div>
+</section>
+
+<section class="navy pad" id="spiele"><span id="bereiche"></span><div class="w">
+  <div class="half"><h2>AERA</h2><p class="lead" data-de="Du sprichst ins Mikrofon, die Piloten lesen zurück und fliegen, was du sagst. Allein oder mit Freunden, jeder auf seiner Position." data-en="You speak into the microphone, the pilots read back and fly what you say. Alone or with friends, each on their own position.">Du sprichst ins Mikrofon, die Piloten lesen zurück und fliegen, was du sagst. Allein oder mit Freunden, jeder auf seiner Position.</p></div>
+  <div class="st"><ul><li><button type="button" data-st="egll" aria-pressed="true">Heathrow Tower</button></li><li><button type="button" data-st="eddft" aria-pressed="false">Frankfurt Tower</button></li><li><button type="button" data-st="eddfa" aria-pressed="false">Frankfurt Approach</button></li><li><button type="button" data-st="eddk" aria-pressed="false">Köln/Bonn Approach</button></li><li><button type="button" data-st="langen" aria-pressed="false">Langen Radar</button></li><li><button type="button" data-st="rhein" aria-pressed="false">Rhein Radar</button></li></ul><figure><img id="stImg" src="/img/st-egll-twr.webp" width="1500" height="900" alt="AERA: Heathrow Tower" loading="lazy"><figcaption id="stCap"></figcaption></figure></div>
+  <div class="act"><a class="btn" href="/aera" data-de="Zum Spiel" data-en="Go to the game">Zum Spiel</a><a class="lnk" href="/beta" data-de="Beta für Windows" data-en="Beta for Windows">Beta für Windows</a><a class="lnk" href="/aera/live" data-de="Wer lotst gerade?" data-en="Who is controlling now?">Wer lotst gerade?</a></div>
+  <div id="newsBox" hidden style="margin-top:clamp(64px,8vw,120px)"><h3 data-de="Zuletzt im Spiel" data-en="Latest in the game">Zuletzt im Spiel</h3><ul class="news" id="news"></ul></div>
 </div></section>
 
-<section class="sec" id="bereiche"><div class="w">
-  <div class="row prod" id="spiel"><div class="idx" data-de="01 / Spiel" data-en="01 / Game">01 / Spiel</div><div class="bd">
-    <div class="ttl"><h2>AERA</h2><span class="idx">Early Access · Windows</span></div>
-    <p class="big" data-de="Die Fluglotsen-Simulation: Köln/Bonn, Frankfurt, Lyon und London Heathrow, Langen und Rhein Radar – mit Sprachfunk und Multiplayer." data-en="The air traffic control simulation: Cologne/Bonn, Frankfurt, Lyon and London Heathrow, Langen and Rhein Radar – with voice radio and multiplayer.">Die Fluglotsen-Simulation: Köln/Bonn, Frankfurt, Lyon und London Heathrow, Langen und Rhein Radar – mit Sprachfunk und Multiplayer.</p>
-    <a href="/aera"><img class="shot" src="img/aera-egll-twr.webp" alt="AERA – London Heathrow Tower" width="1600" height="1000" loading="lazy"></a>
-    <div class="feats">
-      <div><h4 data-de="Sprachfunk" data-en="Voice radio">Sprachfunk</h4><p data-de="Auf Deutsch oder Englisch sprechen, die Piloten lesen zurück." data-en="Speak German or English, the pilots read back.">Auf Deutsch oder Englisch sprechen, die Piloten lesen zurück.</p></div>
-      <div><h4>DEL → CTR</h4><p data-de="Delivery, Ground, Tower, Approach und Center – EDDK · EDDF · LFLL · EGLL." data-en="Delivery, Ground, Tower, Approach and Center – EDDK · EDDF · LFLL · EGLL.">Delivery, Ground, Tower, Approach und Center – EDDK · EDDF · LFLL · EGLL.</p></div>
-      <div><h4 data-de="Multiplayer &amp; Events" data-en="Multiplayer &amp; events">Multiplayer &amp; Events</h4><p data-de="Positionen aufteilen, gemeinsam Events lotsen, live auf der Karte." data-en="Split positions, control events together, live on the map.">Positionen aufteilen, gemeinsam Events lotsen, live auf der Karte.</p></div>
-      <div><h4>Ranked &amp; Replay</h4><p data-de="Jede Schicht zählt – und lässt sich danach nochmal ansehen." data-en="Every shift counts – and you can watch it again afterwards.">Jede Schicht zählt – und lässt sich danach nochmal ansehen.</p></div>
-    </div>
-    <div class="btns"><a class="btn b" href="/aera"><span data-de="Zum Spiel" data-en="Visit the game">Zum Spiel</span> →</a><a class="btn l" href="/aera/changelog">Changelog</a><a class="btn l" href="/aera/live" data-de="Live-Karte" data-en="Live map">Live-Karte</a></div>
-  </div></div>
-
-  <div class="row prod sec" id="ramp" style="margin-top:120px;padding-top:0"><div class="idx" data-de="02 / Spiel" data-en="02 / Game">02 / Spiel</div><div class="bd">
-    <div class="ttl"><h2>Ramp Control</h2><span class="idx" style="color:var(--y)" data-de="Neu · Beta · Windows" data-en="New · Beta · Windows">Neu · Beta · Windows</span></div>
-    <p class="big" data-de="Die Vorfeldkontrolle zum Spielen: Positionen planen, Abfertigung steuern, A-CDM mit TOBT, TSAT und CTOT – im Look des AERA-Bodenradars." data-en="Apron control to play: plan stands, run the ground handling, A-CDM with TOBT, TSAT and CTOT – in the look of the AERA ground radar.">Die Vorfeldkontrolle zum Spielen: Positionen planen, Abfertigung steuern, A-CDM mit TOBT, TSAT und CTOT – im Look des AERA-Bodenradars.</p>
-    <a class="pair" href="/ramp-control"><img class="shot" src="img/ramp-map.webp" alt="AERA Ramp Control – Vorfeldkarte" width="1600" height="900" loading="lazy"><img class="shot" src="img/ramp-plan.webp" alt="AERA Ramp Control – Standplan" width="1600" height="900" loading="lazy"></a>
-    <div class="tags"><span class="tag">A-CDM · TOBT/TSAT/CTOT</span><span class="tag" data-de="STANDPLAN" data-en="STAND PLAN">STANDPLAN</span><span class="tag" data-de="ABFERTIGUNG" data-en="GROUND HANDLING">ABFERTIGUNG</span><span class="tag" data-de="ENTEISUNG" data-en="DE-ICING">ENTEISUNG</span><span class="tag">EDDK · EDDF · EDDM · LEPA · LEBL</span></div>
-    <div class="btns"><a class="btn y" href="/ramp-control"><span data-de="Mehr erfahren" data-en="Learn more">Mehr erfahren</span> →</a><a class="btn l" href="/beta" data-de="Zur Beta" data-en="Join the beta">Zur Beta</a></div>
-  </div></div>
-
-  <div class="row" style="margin-top:120px"><div class="idx">03 / Resources</div><div class="bd res">
-    <div><h3 style="font-size:clamp(34px,4vw,56px)">Charts &amp; Cheat Sheets</h3><p style="margin-top:14px;max-width:760px" data-de="Ressourcen für Simmer: Übersichten, Spickzettel und Karten zum Fliegen und Lotsen." data-en="Resources for simmers: overviews, cheat sheets and charts for flying and controlling.">Ressourcen für Simmer: Übersichten, Spickzettel und Karten zum Fliegen und Lotsen.</p></div>
-    <span class="idx" style="color:var(--sky)" data-de="In Arbeit" data-en="In the works">In Arbeit</span>
-  </div></div>
+<section class="yellow pad" id="ramp"><div class="w">
+  <h2 class="wide">Ramp Control</h2>
+  <div class="half" style="margin-top:clamp(30px,4vw,64px);align-items:end"><p class="lead" data-de="Das Vorfeld gehört dir. Du planst Positionen, schickst Busse, Tankwagen und Enteiser los und bringst jeden Flug pünktlich raus." data-en="The apron is yours. You plan stands, send out buses, fuel trucks and de-icers, and get every flight out on time.">Das Vorfeld gehört dir. Du planst Positionen, schickst Busse, Tankwagen und Enteiser los und bringst jeden Flug pünktlich raus.</p><div class="act" style="margin-top:0"><a class="btn n" href="/ramp-control" data-de="Ramp Control ansehen" data-en="See Ramp Control">Ramp Control ansehen</a><a class="lnk" href="/beta" data-de="Zur Beta" data-en="Join the beta">Zur Beta</a></div></div>
+  <img src="/img/ramp-map.webp" width="1600" height="900" alt="AERA Ramp Control: Vorfeldkarte und Abflugliste" loading="lazy" style="width:100%;margin-top:clamp(44px,5vw,80px)">
 </div></section>
 
-<section class="blue"><div class="w"><div class="row"><div class="idx" data-de="04 / So arbeiten wir" data-en="04 / How we work">04 / So arbeiten wir</div><div class="bd">
-  <h2 data-de="So arbeiten wir." data-en="How we work.">So arbeiten wir.</h2>
-  <div class="pr">
-    <div><b>01</b><h3 data-de="Echte Verfahren." data-en="Real procedures.">Echte Verfahren.</h3><p data-de="Gebaut aus AIP, echten Sektoren und echter Phraseologie – statt Schätzungen." data-en="Built from the AIP, real sectors and real phraseology – instead of guesswork.">Gebaut aus AIP, echten Sektoren und echter Phraseologie – statt Schätzungen.</p></div>
-    <div><b>02</b><h3 data-de="Offen entwickelt." data-en="Built in the open.">Offen entwickelt.</h3><p data-de="Öffentlicher Changelog, Feedback und Bug-Reports aus der Community statt Annahmen." data-en="A public changelog, feedback and bug reports from the community instead of assumptions.">Öffentlicher Changelog, Feedback und Bug-Reports aus der Community statt Annahmen.</p></div>
-    <div><b>03</b><h3 data-de="Von Simmern, für Simmer." data-en="By simmers, for simmers.">Von Simmern, für Simmer.</h3><p data-de="Für alle, die Luftfahrt nicht nur anschauen, sondern verstehen wollen." data-en="For everyone who wants to understand aviation, not just watch it.">Für alle, die Luftfahrt nicht nur anschauen, sondern verstehen wollen.</p></div>
-  </div>
-</div></div></div></section>
+<section class="white pad" id="design"><div class="w">
+  <div class="half"><h2>Design</h2><div><p class="lead" data-de="Was wir für unsere Spiele können, machen wir auch für dich: Webseiten, Logos, Fotos, Videos und Programme." data-en="What we do for our own games, we also do for you: websites, logos, photos, videos and software.">Was wir für unsere Spiele können, machen wir auch für dich: Webseiten, Logos, Fotos, Videos und Programme.</p>
+  <ul class="svc" style="margin-top:clamp(30px,3.4vw,54px)"><li><a href="/design#web" data-de="Webdesign" data-en="Web design">Webdesign</a></li><li><a href="/design#grafik" data-de="Grafikdesign" data-en="Graphic design">Grafikdesign</a></li><li><a href="/design#foto" data-de="Fotodesign" data-en="Photography">Fotodesign</a></li><li><a href="/design#medien" data-de="Mediendesign" data-en="Media design">Mediendesign</a></li><li><a href="/design#software" data-de="Software" data-en="Software">Software</a></li></ul>
+  <div class="act"><a class="btn n" href="/design" data-de="Leistungen und Arbeiten" data-en="Services and work">Leistungen und Arbeiten</a></div></div></div></div>
+  <div class="band" aria-hidden="true" style="margin-top:clamp(56px,7vw,110px)"><span style="--i:0"><img src="/img/work-wrapped.webp" alt="" loading="lazy" style="object-position:50% 14%"></span><span class="bl" style="--i:1"><img src="/img/brand-symbol.svg" alt="" loading="lazy"></span><span style="--i:2"><img src="/img/work-tiktok-3.webp" alt="" loading="lazy" style="object-position:50% 6%"></span><span style="--i:3"><img src="/img/ramp-plan.webp" alt="" loading="lazy" style="object-position:30% 50%"></span></div>
+</section>
 
-<section class="sec" id="devlog" hidden><div class="w"><div class="row"><div class="idx">05 / Devlog</div><div class="bd">
-  <div class="ttl"><h2>Devlog.</h2><a class="btn l" href="/aera/changelog" style="padding:12px 18px;font-size:15px"><span data-de="Alle Versionen" data-en="All versions">Alle Versionen</span> →</a></div>
-  <div class="log" id="log"></div>
-</div></div></div></section>
+<section class="navy pad" id="studio"><span id="ueber"></span><div class="w half">
+  <h2 data-de="Ein kleines Studio aus Köln." data-en="A small studio from Cologne.">Ein kleines Studio aus Köln.</h2>
+  <div><p class="lead" data-de="AERA Studios Germany gehört Simon Risse. Angefangen hat alles mit einem Fluglotsen-Spiel, an dem heute ein Team aus Freiwilligen mitarbeitet: Moderation, Tests, Flughäfen, Technik." data-en="AERA Studios Germany belongs to Simon Risse. It all started with an air traffic control game, and today a team of volunteers works on it: moderation, testing, airports, engineering.">AERA Studios Germany gehört Simon Risse. Angefangen hat alles mit einem Fluglotsen-Spiel, an dem heute ein Team aus Freiwilligen mitarbeitet: Moderation, Tests, Flughäfen, Technik.</p>
+  <p class="soft" style="margin-top:22px;max-width:36em" data-de="Unsere Spiele bauen auf echten Verfahren und Karten auf. Gerade in Arbeit: Charts und Spickzettel für alle, die selbst simmen." data-en="Our games are built on real procedures and charts. In the works: charts and cheat sheets for flight simmers.">Unsere Spiele bauen auf echten Verfahren und Karten auf. Gerade in Arbeit: Charts und Spickzettel für alle, die selbst simmen.</p>
+  <div class="act"><a class="btn" href="/team" data-de="Das Team" data-en="The team">Das Team</a><a class="lnk" href="/join" data-de="Mitmachen" data-en="Join us">Mitmachen</a><a class="lnk" href="/aera/about" data-de="Wie AERA entstand" data-en="How AERA started">Wie AERA entstand</a></div></div>
+</div></section>
 
-<section class="sec" id="ueber"><div class="w"><div class="row"><div class="idx" data-de="06 / Studio" data-en="06 / Studio">06 / Studio</div><div class="bd two">
-  <h2 data-de="Von Simmern,<br>für Simmer." data-en="By simmers,<br>for simmers.">Von Simmern,<br>für Simmer.</h2>
-  <div>
-    <p class="big" data-de="AERA steht für Aviation Entertainment, Resources &amp; Add-ons. Wir bauen Spiele und Werkzeuge für alle, die Luftfahrt nicht nur anschauen, sondern verstehen wollen." data-en="AERA stands for Aviation Entertainment, Resources &amp; Add-ons. We build games and tools for everyone who wants to understand aviation, not just watch it.">AERA steht für Aviation Entertainment, Resources &amp; Add-ons. Wir bauen Spiele und Werkzeuge für alle, die Luftfahrt nicht nur anschauen, sondern verstehen wollen.</p>
-    <p style="margin-top:16px" data-de="Echte Verfahren statt Schätzungen und Feedback aus der Community statt Annahmen." data-en="Real procedures instead of guesswork, and feedback from the community instead of assumptions.">Echte Verfahren statt Schätzungen und Feedback aus der Community statt Annahmen.</p>
-    <div class="links"><a href="/team" data-de="Das Team →" data-en="The team →">Das Team →</a><a href="/join" data-de="Mitmachen →" data-en="Join us →">Mitmachen →</a><a href="/aera/about" data-de="Über AERA →" data-en="About AERA →">Über AERA →</a><a href="#kontakt" data-de="Kontakt &amp; Presse →" data-en="Contact &amp; press →">Kontakt &amp; Presse →</a></div>
-  </div>
-</div></div></div></section>
-
-<section class="sec" id="kontakt"><div class="w"><div class="row"><div class="idx" data-de="07 / Kontakt" data-en="07 / Contact">07 / Kontakt</div><div class="bd two">
-  <div><h2 data-de="Sag Hallo." data-en="Say hello.">Sag Hallo.</h2>
-    <p class="big" style="margin-top:26px" data-de="Fragen, Feedback, Kooperationen oder Presse – schreib uns. Wir antworten in der Regel innerhalb von ein paar Tagen." data-en="Questions, feedback, partnerships or press – write to us. We usually reply within a few days.">Fragen, Feedback, Kooperationen oder Presse – schreib uns. Wir antworten in der Regel innerhalb von ein paar Tagen.</p>
-    <p class="alt"><span data-de="Direkt:" data-en="Direct:">Direkt:</span> <a href="mailto:kontakt@aerastudios.de">kontakt@aerastudios.de</a><br><span data-de="Bewerbungen:" data-en="Applications:">Bewerbungen:</span> <a href="/join">Join us</a> · <a href="mailto:apply@aerastudios.de">apply@aerastudios.de</a><br>Community: <a href="https://discord.gg/aera" target="_blank" rel="noopener">Discord</a> · <a href="https://www.tiktok.com/@aera_atc" target="_blank" rel="noopener">TikTok</a> · <a href="https://www.linkedin.com/company/aera-studios-germany/" target="_blank" rel="noopener">LinkedIn</a></p></div>
-  <form id="cf" class="cf" novalidate>
-    <div class="r2"><label><span>Name</span><input name="name" maxlength="80" required autocomplete="name"></label><label><span data-de="E-Mail" data-en="Email">E-Mail</span><input name="email" type="email" maxlength="120" required autocomplete="email"></label></div>
-    <label><span data-de="Thema" data-en="Topic">Thema</span><select name="topic"><option value="Allgemein" data-de="Allgemein" data-en="General">Allgemein</option><option value="AERA (Spiel)" data-de="AERA (Spiel)" data-en="AERA (game)">AERA (Spiel)</option><option value="Kooperation" data-de="Kooperation" data-en="Partnership">Kooperation</option><option value="Presse" data-de="Presse" data-en="Press">Presse</option></select></label>
-    <label><span data-de="Nachricht" data-en="Message">Nachricht</span><textarea name="msg" rows="6" maxlength="4000" required></textarea></label>
-    <input name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
-    <label class="ck"><input type="checkbox" name="privacy"><span data-de="Ich habe den <a href='datenschutz.html#kontakt'>Datenschutzhinweis</a> gelesen. Meine Angaben werden nur zur Antwort verwendet." data-en="I have read the <a href='datenschutz.html#kontakt'>privacy note</a>. My details are only used to reply.">Ich habe den <a href="datenschutz.html#kontakt">Datenschutzhinweis</a> gelesen. Meine Angaben werden nur zur Antwort verwendet.</span></label>
-    <div class="send"><button class="btn b" type="submit" data-de="Nachricht senden" data-en="Send message">Nachricht senden</button><span id="cfm" class="cfm"></span></div>
-  </form>
-</div></div></div></section>
+<section class="blue pad" id="kontakt"><div class="w half">
+  <div><h2 data-de="Schreib uns." data-en="Write to us.">Schreib uns.</h2><p class="lead" style="margin-top:30px" data-de="Ob Auftrag, Frage zum Spiel, Kooperation oder Presse. Wir antworten meist innerhalb weniger Tage." data-en="A project, a question about the game, a partnership or press. We usually reply within a few days.">Ob Auftrag, Frage zum Spiel, Kooperation oder Presse. Wir antworten meist innerhalb weniger Tage.</p>
+  <p style="margin-top:30px"><a class="lnk" href="mailto:kontakt@aerastudios.de">kontakt@aerastudios.de</a></p><p style="margin-top:10px" data-de="Du willst im Team mitmachen? Dann nimm bitte das &lt;a href=&quot;/join&quot;&gt;Bewerbungsformular&lt;/a&gt;." data-en="Want to join the team? Please use the &lt;a href=&quot;/join&quot;&gt;application form&lt;/a&gt;.">Du willst im Team mitmachen? Dann nimm bitte das <a href="/join">Bewerbungsformular</a>.</p></div>
+  <form id="cf" class="fm" novalidate><div class="r2"><label><span data-de="Name" data-en="Name">Name</span><input name="name" maxlength="80" required autocomplete="name"></label><label><span data-de="E-Mail" data-en="Email">E-Mail</span><input name="email" type="email" maxlength="120" required autocomplete="email"></label></div><label><span data-de="Thema" data-en="Topic">Thema</span><select name="topic"><option value="Allgemein" data-de="Allgemein" data-en="General">Allgemein</option><option value="Design-Auftrag" data-de="Design-Auftrag" data-en="Design project">Design-Auftrag</option><option value="AERA (Spiel)" data-de="AERA (Spiel)" data-en="AERA (game)">AERA (Spiel)</option><option value="Ramp Control">Ramp Control</option><option value="Kooperation" data-de="Kooperation" data-en="Partnership">Kooperation</option><option value="Presse" data-de="Presse" data-en="Press">Presse</option></select></label><label><span data-de="Nachricht" data-en="Message">Nachricht</span><textarea name="msg" rows="6" maxlength="4000" required></textarea></label><input name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true"><label class="ck"><input type="checkbox" name="privacy"><span data-de="Ich habe den &lt;a href=&quot;/datenschutz.html#kontakt&quot;&gt;Datenschutzhinweis&lt;/a&gt; gelesen. Meine Angaben werden nur für die Antwort verwendet." data-en="I have read the &lt;a href=&quot;/datenschutz.html#kontakt&quot;&gt;privacy notice&lt;/a&gt;. My details are only used to reply.">Ich habe den <a href="/datenschutz.html#kontakt">Datenschutzhinweis</a> gelesen. Meine Angaben werden nur für die Antwort verwendet.</span></label><div class="send"><button class="btn" type="submit" data-de="Nachricht senden" data-en="Send message">Nachricht senden</button></div><p class="msg" role="status"></p></form>
+</div></section>
 </main>
-
 <footer class="foot"><div class="w">
-  <div class="top"><h2 data-de="Komm auf<br>Frequenz." data-en="Get on<br>frequency.">Komm auf<br>Frequenz.</h2>
-    <div><p class="big" data-de="Neue Versionen, Events und Beta-Tests kündigen wir zuerst auf Discord an." data-en="New versions, events and beta tests are announced on Discord first.">Neue Versionen, Events und Beta-Tests kündigen wir zuerst auf Discord an.</p>
-    <div class="btns" style="margin-top:24px"><a class="btn b" href="https://discord.gg/aera" target="_blank" rel="noopener"><span data-de="Discord beitreten" data-en="Join our Discord">Discord beitreten</span> ↗</a><a class="btn l" href="https://www.tiktok.com/@aera_atc" target="_blank" rel="noopener">TikTok</a><a class="btn l" href="https://www.linkedin.com/company/aera-studios-germany/" target="_blank" rel="noopener">LinkedIn</a></div></div></div>
-  <div class="bot"><img src="img/brand-logo.svg" alt="AERA – Aviation Entertainment, Resources &amp; Add-ons" width="208" height="52"><nav><a href="/aera">AERA</a><a href="/ramp-control">Ramp Control</a><a href="/team">Team</a><a href="/join">Join us</a><a href="impressum.html">Impressum</a><a href="datenschutz.html" data-de="Datenschutz" data-en="Privacy">Datenschutz</a></nav><span>© <span id="year">2026</span> AERA Studios</span></div>
+  <div class="g">
+    <div><img src="/img/brand-wortmarke.svg" alt="AERA" width="197" height="44" loading="lazy"><p data-de="AERA Studios Germany aus Köln. Inhaber: Simon Risse." data-en="AERA Studios Germany, based in Cologne. Owner: Simon Risse.">AERA Studios Germany aus Köln. Inhaber: Simon Risse.</p></div>
+    <div><h2 data-de="Spiele" data-en="Games">Spiele</h2><a href="/aera">AERA</a><a href="/ramp-control">Ramp Control</a><a href="/aera/live" data-de="Live-Karte" data-en="Live map">Live-Karte</a><a href="/aera/changelog">Changelog</a><a href="/beta" data-de="Beta-Bereich" data-en="Beta area">Beta-Bereich</a></div>
+    <div><h2 data-de="Studio" data-en="Studio">Studio</h2><a href="/design">Design</a><a href="/team">Team</a><a href="/join" data-de="Mitmachen" data-en="Join us">Mitmachen</a><a href="/#kontakt" data-de="Kontakt" data-en="Contact">Kontakt</a></div>
+    <div><h2 data-de="Folgen" data-en="Follow">Folgen</h2><a href="https://discord.gg/aera" target="_blank" rel="noopener">Discord</a><a href="https://www.tiktok.com/@aera_atc" target="_blank" rel="noopener">TikTok</a><a href="https://www.instagram.com/aerastudiosgermany/" target="_blank" rel="noopener">Instagram</a><a href="https://www.linkedin.com/company/aera-studios-germany/" target="_blank" rel="noopener">LinkedIn</a></div>
+  </div>
+  <div class="in"><span>© 2026 AERA Studios Germany</span><a href="/impressum.html">Impressum</a><a href="/datenschutz.html" data-de="Datenschutz" data-en="Privacy">Datenschutz</a><a class="law" href="/kuendigen" data-de="Verträge hier kündigen" data-en="Cancel contracts here">Verträge hier kündigen</a><a class="law" href="/widerruf" data-de="Vertrag widerrufen" data-en="Withdraw from contract">Vertrag widerrufen</a></div>
 </div></footer>
-
-<script src="/aera-changelog-data.js"></script>
-<script>
-(function(){var L='de';try{L=localStorage.getItem('lang')||((navigator.language||'de').slice(0,2)==='de'?'de':'en');}catch(e){}
-function set(l){L=l;document.documentElement.lang=l;var n=document.querySelectorAll('[data-de]');for(var i=0;i<n.length;i++){var t=n[i].getAttribute('data-'+l);if(t!=null)n[i].innerHTML=t;}
-var b=document.querySelectorAll('[data-lang]');for(var j=0;j<b.length;j++)b[j].classList.toggle('on',b[j].getAttribute('data-lang')===l);try{localStorage.setItem('lang',l);}catch(e){}renderLog();}
-// devlog: newest versions from the live changelog
-function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
-function renderLog(){var box=document.getElementById('log');if(!box)return;var C=[];try{C=AERA_CHANGELOG||[];}catch(e){}if(!C.length)return;
-var h='';for(var i=0;i<Math.min(4,C.length);i++){var c=C[i],t=c.title?(c.title[L]||c.title.de||''):'',d=c.date?c.date.split('-').reverse().join('.'):'';
-h+='<a href="/aera/changelog"><span class="idx">'+esc(d)+'</span><h3>'+esc(t||('AERA '+c.version))+'</h3><span class="idx">AERA v'+esc(c.version)+'</span><span class="ar">→</span></a>';}
-box.innerHTML=h;document.getElementById('devlog').hidden=false;
-var v=document.getElementById('stVer'),vl=document.getElementById('stVerL');if(v&&C[0].version){v.textContent='v'+C[0].version;vl.removeAttribute('data-de');vl.textContent=L==='en'?'Current version':'Aktuelle Version';}}
-document.addEventListener('click',function(e){var b=e.target.closest('[data-lang]');if(b)set(b.getAttribute('data-lang'));});set(L);
-var y=document.getElementById('year');if(y)y.textContent=new Date().getFullYear();
-if(window.fetch)fetch('/aera/discord.json').then(function(r){return r.json();}).then(function(d){if(d&&d.members){var e=document.getElementById('stDc');e.textContent=d.members.toLocaleString('de-DE');}}).catch(function(){});})();
-(function(){var f=document.getElementById('cf'),m=document.getElementById('cfm');if(!f)return;
-// coming from a "Request beta" / "Send feedback" button: topic and a short template are filled in
-try{var q=new URLSearchParams(location.search).get('topic'),en0=document.documentElement.lang==='en';
-if(q==='beta'){m.className='cfm ok';m.innerHTML=en0?'Beta applications now go through <a href="https://discord.gg/aera" target="_blank" rel="noopener">our Discord</a> only: join, open <b>beta-apply</b> and click Apply.':'Beta-Bewerbungen laufen nur noch über <a href="https://discord.gg/aera" target="_blank" rel="noopener">unseren Discord</a>: beitreten, Kanal <b>beta-apply</b> öffnen und auf Bewerben klicken.';setTimeout(function(){var k=document.getElementById('kontakt');if(k)k.scrollIntoView();},50);}
-if(q==='feedback'){f.topic.value='AERA (Spiel)';if(!f.msg.value)f.msg.value=q==='beta'?(en0?'I would like to join the AERA beta.\n\nSystem (e.g. Windows 11): \nATC experience (none / VATSIM / IVAO / other games): \nIn-game language (German / English): ':'Ich würde gern an der AERA-Beta teilnehmen.\n\nSystem (z. B. Windows 11): \nErfahrung mit ATC (keine / VATSIM / IVAO / andere Spiele): \nSprache im Spiel (Deutsch / Englisch): '):(en0?'Feedback on AERA: ':'Feedback zu AERA: ');
-setTimeout(function(){var k=document.getElementById('kontakt');if(k)k.scrollIntoView();try{f.name.focus({preventScroll:true});}catch(e){}},50);}}catch(e){}
-f.addEventListener('submit',function(e){e.preventDefault();var en=document.documentElement.lang==='en',b=f.querySelector('button');
-var d={name:f.name.value,email:f.email.value,topic:f.topic.value,msg:f.msg.value,website:f.website.value,privacy:f.privacy.checked,lang:en?'en':'de'};
-m.className='cfm';m.textContent=en?'Sending …':'Wird gesendet …';b.disabled=true;
-fetch('/api/contact',{method:'POST',headers:{'Content-Type':'application/json','X-Dsue':'1'},body:JSON.stringify(d)}).then(function(r){return r.json().then(function(j){return{ok:r.ok,j:j};});})
-.then(function(x){b.disabled=false;if(x.ok&&x.j&&x.j.beta){f.reset();m.className='cfm ok';m.innerHTML=en?'Beta applications only go through <a href="https://discord.gg/aera" target="_blank" rel="noopener">our Discord</a> – we sent you the steps by email.':'Beta-Bewerbungen laufen nur über <a href="https://discord.gg/aera" target="_blank" rel="noopener">unseren Discord</a> – die Schritte haben wir dir per E-Mail geschickt.';}else if(x.ok){f.reset();m.className='cfm ok';m.textContent=en?'Thanks! Your message is on its way.':'Danke! Deine Nachricht ist unterwegs.';}else{m.className='cfm err';m.textContent=(x.j&&x.j.error)||'Error';}})
-.catch(function(){b.disabled=false;m.className='cfm err';m.textContent=en?'Sending failed – please write to kontakt@aerastudios.de.':'Senden fehlgeschlagen – bitte an kontakt@aerastudios.de schreiben.';});});})();
-</script>
-<!-- intro: tower cab view, once per session; ?intro=off skips it -->
-<div id="intro" aria-hidden="true">
-<svg id="tw" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
-<defs>
-<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#01030a"/><stop offset=".5" stop-color="#061830"/><stop offset=".86" stop-color="#123a6e"/><stop offset="1" stop-color="#2a5f9a"/></linearGradient>
-<radialGradient id="gw"><stop offset="0" stop-color="#fff" stop-opacity="1"/><stop offset="0.25" stop-color="#eaf4ff" stop-opacity="0.55"/><stop offset="0.344" stop-color="#e8f3ff" stop-opacity="0.526"/><stop offset="0.438" stop-color="#e3f0ff" stop-opacity="0.464"/><stop offset="0.531" stop-color="#dbebff" stop-opacity="0.376"/><stop offset="0.625" stop-color="#d3e6ff" stop-opacity="0.275"/><stop offset="0.719" stop-color="#cbe2ff" stop-opacity="0.174"/><stop offset="0.812" stop-color="#c3ddff" stop-opacity="0.0859"/><stop offset="0.906" stop-color="#bedaff" stop-opacity="0.0236"/><stop offset="1" stop-color="#bcd9ff" stop-opacity="0"/></radialGradient>
-<radialGradient id="gf"><stop offset="0" stop-color="#e9f5ff" stop-opacity="0.55"/><stop offset="0.125" stop-color="#e9f5ff" stop-opacity="0.526"/><stop offset="0.25" stop-color="#e9f5ff" stop-opacity="0.464"/><stop offset="0.375" stop-color="#e9f5ff" stop-opacity="0.376"/><stop offset="0.5" stop-color="#e9f5ff" stop-opacity="0.275"/><stop offset="0.625" stop-color="#e9f5ff" stop-opacity="0.174"/><stop offset="0.75" stop-color="#e9f5ff" stop-opacity="0.0859"/><stop offset="0.875" stop-color="#e9f5ff" stop-opacity="0.0236"/><stop offset="1" stop-color="#e9f5ff" stop-opacity="0"/></radialGradient>
-<radialGradient id="gr"><stop offset="0" stop-color="#ff3a3a" stop-opacity="1"/><stop offset="0.125" stop-color="#ff3a3a" stop-opacity="0.957"/><stop offset="0.25" stop-color="#ff3a3a" stop-opacity="0.844"/><stop offset="0.375" stop-color="#ff3a3a" stop-opacity="0.684"/><stop offset="0.5" stop-color="#ff3a3a" stop-opacity="0.5"/><stop offset="0.625" stop-color="#ff3a3a" stop-opacity="0.316"/><stop offset="0.75" stop-color="#ff3a3a" stop-opacity="0.156"/><stop offset="0.875" stop-color="#ff3a3a" stop-opacity="0.043"/><stop offset="1" stop-color="#ff3a3a" stop-opacity="0"/></radialGradient>
-<radialGradient id="gs"><stop offset="0" stop-color="#1e88e5" stop-opacity="0.35"/><stop offset="0.125" stop-color="#1e88e5" stop-opacity="0.335"/><stop offset="0.25" stop-color="#1e88e5" stop-opacity="0.295"/><stop offset="0.375" stop-color="#1e88e5" stop-opacity="0.239"/><stop offset="0.5" stop-color="#1e88e5" stop-opacity="0.175"/><stop offset="0.625" stop-color="#1e88e5" stop-opacity="0.111"/><stop offset="0.75" stop-color="#1e88e5" stop-opacity="0.0547"/><stop offset="0.875" stop-color="#1e88e5" stop-opacity="0.015"/><stop offset="1" stop-color="#1e88e5" stop-opacity="0"/></radialGradient>
-<linearGradient id="desk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0c1626"/><stop offset=".25" stop-color="#060c14"/><stop offset="1" stop-color="#020408"/></linearGradient>
-<linearGradient id="glass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9cc8ff" stop-opacity="0"/><stop offset=".42" stop-color="#9cc8ff" stop-opacity="0"/><stop offset=".47" stop-color="#9cc8ff" stop-opacity=".07"/><stop offset=".55" stop-color="#9cc8ff" stop-opacity="0"/><stop offset=".7" stop-color="#9cc8ff" stop-opacity=".035"/><stop offset=".74" stop-color="#9cc8ff" stop-opacity="0"/></linearGradient>
-</defs>
-<rect width="1440" height="900" fill="url(#sky)"/>
-<g id="stars"></g>
-<rect x="0" y="472" width="1440" height="428" fill="#02050b"/>
-<g id="city"></g>
-<polygon points="0,536 1440,536 1440,562 0,562" fill="#070e17"/>
-<g id="rwy"></g><g id="twy"></g>
-<g id="apron">
-<ellipse cx="260" cy="690" rx="230" ry="40" fill="url(#gf)" opacity=".35"/><ellipse cx="700" cy="694" rx="230" ry="40" fill="url(#gf)" opacity=".3"/><ellipse cx="1180" cy="688" rx="230" ry="40" fill="url(#gf)" opacity=".35"/>
-<path d="M150 686h150l12 -5h40l-12 5h40v6h-40l12 5h-40l-12-5h-150z" fill="#0b1422"/><path d="M590 690h170l14 -6h44l-14 6h44v7h-44l14 6h-44l-14 -6h-170z" fill="#0b1422"/><path d="M1080 684h160l12 -5h40l-12 5h40v6h-40l12 5h-40l-12-5h-160z" fill="#0b1422"/>
-<circle class="bcn" cx="230" cy="684" r="3" fill="#ff3a3a"/><circle class="bcn" cx="680" cy="688" r="3" fill="#ff3a3a"/><circle class="bcn" cx="1170" cy="682" r="3" fill="#ff3a3a"/>
-<g fill="url(#gw)"><circle cx="260" cy="630" r="22"/><circle cx="700" cy="634" r="22"/><circle cx="1180" cy="628" r="22"/></g>
-</g>
-<g id="arr"><circle r="10" fill="url(#gw)"/><circle r="1.8" fill="#fff"/></g>
-<g id="ac"><circle id="acg" r="22" fill="url(#gw)"/><circle r="2.6" fill="#fff"/><circle cx="-14" cy="0" r="1.6" fill="#ff4d4d"/><circle cx="14" cy="0" r="1.6" fill="#38e097"/><circle id="acb" cx="0" cy="-4" r="9" fill="url(#gr)"/><circle id="acs" cx="0" cy="0" r="16" fill="#fff" opacity="0"/></g>
-<rect width="1440" height="900" fill="url(#glass)"/>
-<g fill="#010205">
-<path d="M0 0H1440V92Q720 54 0 92Z"/>
-<polygon points="456,70 494,68 470,712 436,714"/>
-<polygon points="946,68 984,70 1004,712 970,712"/>
-<polygon points="-10,96 20,94 -10,720 -40,720"/><polygon points="1420,94 1450,96 1480,720 1450,720"/>
-</g>
-<path d="M0 714L1440 708V900H0Z" fill="url(#desk)"/>
-<path d="M0 714L1440 708" stroke="#1c2c44" stroke-width="2"/>
-<ellipse cx="270" cy="790" rx="240" ry="90" fill="url(#gs)"/><ellipse cx="1180" cy="790" rx="240" ry="90" fill="url(#gs)"/>
-<g transform="translate(110 738)"><rect width="320" height="140" rx="8" fill="#031020" stroke="#123a62" stroke-width="2"/>
-<g transform="translate(160 70)" fill="none" stroke="#1e88e5"><circle r="58" opacity=".5"/><circle r="38" opacity=".3"/><circle r="18" opacity=".3"/><path d="M-62 0H62M0 -62V62" opacity=".2"/><g id="sweep"><path d="M0 0L58 0" stroke="#6fb6ff" stroke-width="2"/><path d="M0 0L58 0A58 58 0 0 0 50 -29Z" fill="#1e88e5" stroke="none" opacity=".18"/></g></g>
-<g fill="#6fb6ff"><circle cx="196" cy="52" r="2.5"/><circle cx="130" cy="96" r="2.5"/><circle cx="214" cy="104" r="2.5"/></g></g>
-<g transform="translate(540 742)" font-family="Consolas,'DejaVu Sans Mono',monospace" font-size="12" fill="#cfe3f7">
-<rect width="360" height="132" rx="8" fill="#031020" stroke="#123a62" stroke-width="2"/>
-<rect x="12" y="12" width="336" height="24" fill="#0e2440"/><rect x="12" y="12" width="6" height="24" fill="#1e88e5"/><text x="26" y="29">DLH4AB  A321  25C  T/O</text>
-<rect x="12" y="42" width="336" height="24" fill="#0e2440"/><rect x="12" y="42" width="6" height="24" fill="#3ddc97"/><text x="26" y="59">BAW907  A320  25C  LU</text>
-<rect x="12" y="72" width="336" height="24" fill="#0e2440"/><rect x="12" y="72" width="6" height="24" fill="#3ddc97"/><text x="26" y="89">CFG1KM  A20N  S   HOLD</text>
-<rect x="12" y="102" width="336" height="24" fill="#0e2440"/><rect x="12" y="102" width="6" height="24" fill="#6fb6ff"/><text x="26" y="119">UAL931  B77W  N   TAXI</text></g>
-<g transform="translate(1010 738)"><rect width="320" height="140" rx="8" fill="#031020" stroke="#123a62" stroke-width="2"/>
-<text x="18" y="30" font-family="Consolas,'DejaVu Sans Mono',monospace" font-size="12" fill="#6fb6ff">TWR 119.905   WIND 250/07</text>
-<text x="18" y="60" font-family="Arial" font-size="40" font-weight="900" fill="#eaf2fb">25C</text><text x="104" y="60" font-family="Arial" font-size="13" font-weight="700" fill="#3ddc97">DEP · ARR</text>
-<text x="18" y="96" font-family="Consolas,'DejaVu Sans Mono',monospace" font-size="12" fill="#9fb3c8">QNH 1016   RVR P2000</text><text id="clk" x="18" y="120" font-family="Consolas,'DejaVu Sans Mono',monospace" font-size="12" fill="#9fb3c8">20:14:07 UTC</text></g>
-<g id="brand" opacity="0"><image href="img/brand-wortmarke.svg" x="420" y="230" width="600" height="160"/>
-<text x="720" y="440" text-anchor="middle" font-family="Arial" font-size="22" font-weight="700" letter-spacing="7" fill="#cfe0f2">AVIATION SOFTWARE, MADE REAL.</text></g>
-<rect id="ifade" width="1440" height="900" fill="#000"/>
-</svg>
-<div id="cap"><span class="who">TOWER</span><span id="l1"></span><br><span class="who b">DLH4AB</span><span id="l2"></span></div>
-<button id="skip" type="button">Skip intro ›</button>
-</div>
-<style>
-#intro{position:fixed;inset:0;z-index:999;background:#000;transform-origin:50% 42%;will-change:transform,opacity}
-#intro svg{position:absolute;inset:0;width:100%;height:100%;display:block}
-#cap{position:absolute;left:50%;bottom:23%;transform:translateX(-50%);width:min(980px,90vw);font-family:Arial,Helvetica,sans-serif;font-size:21px;font-weight:700;line-height:1.7;color:#eaf2fb;text-shadow:0 2px 12px #01070e}
-#cap .who{display:inline-block;width:110px;font-size:13px;letter-spacing:.22em;color:#6fb6ff}#cap .who.b{color:#3ddc97}
-#skip{position:absolute;right:28px;top:24px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.25);color:#dfe9f4;font:700 14px Arial,sans-serif;padding:10px 16px;border-radius:4px;cursor:pointer}
-</style>
-<script>
-(function(){
-var I=document.getElementById('intro');if(!I)return;
-var q=location.search, hold=/intro=hold/.test(q), off=/intro=off/.test(q), seen=false;
-try{seen=!!sessionStorage.getItem('aeraIntro');sessionStorage.setItem('aeraIntro','1')}catch(e){}
-try{if(matchMedia('(prefers-reduced-motion: reduce)').matches)off=true}catch(e){}
-if(!hold&&(off||seen)){I.remove();return}
-var NS='http://www.w3.org/2000/svg',s=7;function rnd(){s=(s*16807)%2147483647;return s/2147483647}
-function dot(g,x,y,r,f,o){var c=document.createElementNS(NS,'circle');c.setAttribute('cx',x);c.setAttribute('cy',y);c.setAttribute('r',r);c.setAttribute('fill',f);if(o!=null)c.setAttribute('opacity',o);g.appendChild(c);return c}
-var st=document.getElementById('stars');for(var i=0;i<90;i++)dot(st,rnd()*1440,rnd()*360,rnd()*1.1+.3,'#fff',rnd()*.6+.2);
-var ct=document.getElementById('city');for(i=0;i<260;i++)dot(ct,rnd()*1440,466+rnd()*8,rnd()*.9+.4,rnd()<.7?'#f3e9cf':'#bcd9ff',rnd()*.6+.3);
-var rw=document.getElementById('rwy');for(var x=-8;x<1450;x+=32){dot(rw,x,538,5,'url(#gf)',.5);dot(rw,x,538,1.5,'#fff');dot(rw,x,560,6,'url(#gf)',.5);dot(rw,x,560,1.7,'#fff')}
-var tw=document.getElementById('twy');for(x=0;x<1440;x+=20)dot(tw,x,612,1.4,'#3ddc97',.9);for(x=10;x<1440;x+=44){dot(tw,x,602,1.3,'#4fadff');dot(tw,x,622,1.4,'#4fadff')}
-[300,720,1120].forEach(function(b){for(var k=0;k<=8;k++)dot(tw,b+k*7,612-k*6.5,1.4,'#3ddc97',.9)});
-var L1='DLH4AB, wind 250 degrees 7 knots, runway 25 center, cleared for take-off.',L2='Cleared for take-off runway 25 center, DLH4AB.';
-var $=function(i){return document.getElementById(i)},ac=$('ac'),acg=$('acg'),acb=$('acb'),acs=$('acs'),arr=$('arr'),sw=$('sweep'),br=$('brand'),fd=$('ifade'),cap=$('cap'),l1=$('l1'),l2=$('l2'),bc=document.querySelectorAll('#intro .bcn'),clk=$('clk');
-var hero=document.querySelectorAll('.hin');
-function cl(v){return v<0?0:v>1?1:v}function ease(v){return v<.5?2*v*v:1-Math.pow(-2*v+2,2)/2}
-var END=5.6,done=false;
-function render(t){
- fd.setAttribute('opacity',1-cl(t/.7));
- sw.setAttribute('transform','rotate('+(t*140%360)+')');
- var u=t-.4,x=160,y=549;if(u>0){x=160+118*u*u;if(u>2.4)y=549-62*Math.pow(u-2.4,1.5)}
- ac.setAttribute('transform','translate('+x+' '+y+')');acg.setAttribute('r',18+Math.min(u>0?u*4:0,14));
- acb.setAttribute('opacity',(t*1.3%1)<.18?1:0);acs.setAttribute('opacity',(t*1.05%1)<.05?.9:0);
- var p=t/END;arr.setAttribute('transform','translate('+(-20+380*p)+' '+(392+58*p)+')');
- for(var i=0;i<bc.length;i++)bc[i].setAttribute('opacity',((t+i*.37)*1.2%1)<.2?1:.15);
- var sec=7+Math.floor(t);clk.textContent='20:14:'+(sec<10?'0':'')+sec+' UTC';
- l1.textContent=L1.slice(0,Math.round(cl((t-.5)/1.5)*L1.length));l2.textContent=L2.slice(0,Math.round(cl((t-2.25)/.9)*L2.length));
- cap.style.opacity=1-cl((t-3.6)/.4);
- var b=ease(cl((t-3.3)/.7));br.setAttribute('opacity',b);br.setAttribute('transform','translate(0 '+(16*(1-b))+')');
- var e=ease(cl((t-4.5)/1.1));I.style.transform='scale('+(1+1.1*e)+')';I.style.opacity=1-e;
- var h=ease(cl((t-4.9)/.8));for(i=0;i<hero.length;i++){hero[i].style.opacity=h;hero[i].style.transform='translateY('+(40*(1-h))+'px)'}
- if(t>=END&&!hold&&!done){done=true;I.remove()}
-}
-window.__introRender=render;render(0);
-if(hold)return;
-for(var j=0;j<hero.length;j++)hero[j].style.opacity=0;
-var t0=null;function loop(n){if(t0==null)t0=n;var t=(n-t0)/1000;render(t);if(t<END)requestAnimationFrame(loop)}
-requestAnimationFrame(loop);
-$('skip').onclick=function(){t0=performance.now()-4500};
-})();
-</script>
+<script src="/site.js?v=2"></script><script src="/aera-changelog-data.js"></script><script src="/home.js?v=1"></script>
 </body>
 </html>

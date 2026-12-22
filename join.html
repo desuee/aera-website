@@ -1,178 +1,88 @@
 <!doctype html>
 <html lang="de">
-<head><script src="/consent.js?v=1"></script>
+<head><script src="/consent.js?v=2"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Join us – AERA</title>
-<meta name="description" content="Mach mit bei AERA – Aviation Entertainment, Resources &amp; Add-ons: freiwillig, nebenbei, ab 18.">
+<title>Mitmachen | AERA Studios Germany</title>
+<meta name="description" content="Freiwillig bei AERA mitarbeiten: Community, Social Media, Tests, Flughäfen und Entwicklung.">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="AERA Studios">
-<meta property="og:title" content="Join us – AERA">
-<meta property="og:description" content="Mach mit bei AERA – Aviation Entertainment, Resources &amp; Add-ons.">
+<meta property="og:site_name" content="AERA Studios Germany">
+<meta property="og:title" content="Mitmachen | AERA Studios Germany">
+<meta property="og:description" content="Freiwillig bei AERA mitarbeiten: Community, Social Media, Tests, Flughäfen und Entwicklung.">
 <meta property="og:url" content="https://www.aerastudios.de/join">
 <meta property="og:image" content="https://www.aerastudios.de/img/brand-og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Join us – AERA">
+<meta property="og:image:alt" content="Mitmachen | AERA Studios Germany">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Join us – AERA">
-<meta name="twitter:description" content="Mach mit bei AERA – Aviation Entertainment, Resources &amp; Add-ons.">
-<meta name="twitter:image" content="https://www.aerastudios.de/img/brand-og.jpg">
 <link rel="canonical" href="https://www.aerastudios.de/join">
-<meta name="theme-color" content="#07111F">
+<meta name="theme-color" content="#07111f">
 <link rel="icon" type="image/png" href="/img/brand-favicon-64.png">
 <link rel="apple-touch-icon" href="/img/brand-touch-icon.png">
-<link rel="stylesheet" href="/brand.css?v=3">
-<style>
-.about{max-width:760px;margin:0 auto;padding:150px 28px 40px}
-.about h1{margin:0 0 16px;font:700 clamp(36px,5vw,56px)/1.06 Archivo,system-ui,sans-serif;letter-spacing:-.025em}
-.about .ab-lead{font-size:20px;color:#b5c3d4;margin:0 0 34px}
-.about h2{margin:44px 0 12px;font:700 26px/1.2 Archivo,system-ui,sans-serif;letter-spacing:-.01em}
-.about p{font-size:17.5px;line-height:1.72;margin:0 0 16px}
-.about .ab-sig{margin-top:28px;font:600 18px Archivo,system-ui,sans-serif;color:var(--sky)}
-.about .ab-cta{display:flex;gap:12px;flex-wrap:wrap;margin:36px 0 10px}
-.about .ab-cta a{padding:11px 18px;border-radius:12px;border:1px solid rgba(120,192,255,.35);text-decoration:none;font-weight:600}
-.about .ab-cta a.pri{background:#1e88e5;border-color:#1e88e5;color:#fff}
-</style><style>
-.about .role .req{font-weight:700;font-size:.82em;text-transform:uppercase;letter-spacing:.05em;margin:14px 0 4px;opacity:.85}
-.about .roles{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;margin:26px 0 8px}
-.about .role{border:1px solid rgba(120,192,255,.25);border-radius:16px;padding:20px 22px;background:rgba(30,136,229,.06)}
-.about .role h3{margin:0 0 8px;font:700 21px Archivo,system-ui,sans-serif}
-.about .role .pos{margin:18px 0 0;font:700 15px Archivo,system-ui,sans-serif;color:var(--sky)}
-.about .role ul{margin:8px 0 0;padding-left:20px;line-height:1.65;font-size:16px}
-.about .role .apply{display:inline-block;margin:10px 0 0;font-size:14px;font-weight:600;color:var(--sky);text-decoration:none}
-.about .role .apply:hover{text-decoration:underline}
-.about .facts{border-left:3px solid #1e88e5;padding:4px 0 4px 16px;margin:24px 0}
-.about form{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin-top:20px}
-.about label{display:grid;gap:6px;min-width:0;font-weight:600;font-size:15px}
-.about input,.about select,.about textarea{width:100%;min-width:0;font:inherit;font-weight:400;padding:11px 13px;border-radius:11px;border:1px solid rgba(120,192,255,.3);background:rgba(255,255,255,.04);color:inherit}
-.about textarea{min-height:110px;resize:vertical}
-.about .chk{display:flex;gap:10px;align-items:flex-start;font-weight:400;font-size:15px}
-.about .chk input{margin-top:4px}
-.about .hp{position:absolute;left:-9999px}
-.about button.send{justify-self:start;padding:12px 22px;border-radius:12px;border:0;background:#1e88e5;color:#fff;font:700 16px Archivo,system-ui,sans-serif;cursor:pointer}
-.about button.send:disabled{opacity:.6;cursor:wait}
-.about .msg{padding:12px 14px;border-radius:11px;display:none}
-.about .msg.ok{display:block;background:rgba(61,220,151,.12);border:1px solid rgba(61,220,151,.5)}
-.about .msg.err{display:block;background:rgba(255,90,90,.12);border:1px solid rgba(255,90,90,.5)}
-.about .small{font-size:14px;opacity:.8}
-.about .role .pos.taken{opacity:.55}
-.about .role .pos.taken::after{content:'vergeben';margin-left:8px;font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;padding:2px 8px;border-radius:999px;background:rgba(255,255,255,.08);color:#b5c3d4}
-.about .role .pos.taken+ul{opacity:.55}
-html[lang=en] .about .role .pos.taken::after{content:'taken'}
-</style>
-<style>
-.about{padding:90px 28px 40px}
-.about h1,.about h2,.about .role h3{font-stretch:125%;font-weight:800}
-.about h1{font-size:clamp(34px,5vw,52px);margin:10px 0 18px}
-.about h2{font-size:22px}
-.about p,.about li{color:#c9d4e2}
-.about .role{border-color:var(--line);background:var(--navy);border-radius:12px}
-.about .role .pos{font-family:Plex,monospace;font-weight:400;font-size:13px;letter-spacing:.08em;text-transform:uppercase;font-variant-numeric:slashed-zero}
-.about input,.about select,.about textarea{border-color:#26476f;background:var(--navy);border-radius:8px}
-.about input:focus,.about select:focus,.about textarea:focus{border-color:var(--blue);box-shadow:0 0 0 3px #1e88e530}
-.about button.send{border-radius:8px;font-family:Archivo,sans-serif;font-weight:600}
-.about .ab-cta a{border-radius:8px;border-color:#26476f}
-.about a:not(.apply):not(.pri){color:var(--sky)}
-.about .ab-cta a{color:#fff!important}
-.foot{margin-top:60px}
-</style>
+<link rel="stylesheet" href="/site.css?v=2">
 </head>
 <body>
-<header class="nav"><div class="in">
-  <a class="wm" href="/" aria-label="AERA"><img src="/img/brand-wortmarke.svg" alt="AERA"></a>
-  <nav>
-    <a href="/#bereiche" data-de="Spiele" data-en="Games">Spiele</a>
-    <a href="/#bereiche">Charts</a>
-    <a href="/#ueber" data-de="Über uns" data-en="About">Über uns</a>
-    <a href="/team">Team</a>
-    <a href="/join" style="color:#fff">Join us</a>
-    <a href="/#kontakt" data-de="Kontakt" data-en="Contact">Kontakt</a>
-  </nav>
-  <div class="lang"><button data-lang="de">DE</button><button data-lang="en">EN</button></div>
-  <a class="btn g s" href="https://discord.gg/aera" target="_blank" rel="noopener">Discord</a>
+<a class="skip" href="#inhalt" data-de="Zum Inhalt" data-en="Skip to content">Zum Inhalt</a>
+<header class="top"><div class="w">
+  <a class="wm" href="/" aria-label="AERA Studios Germany"><img src="/img/brand-wortmarke.svg" alt="AERA" width="117" height="26"></a>
+  <nav aria-label="Seiten"><a href="/aera" data-de="AERA" data-en="AERA">AERA</a><a href="/ramp-control" data-de="Ramp Control" data-en="Ramp Control">Ramp Control</a><a href="/design" data-de="Design" data-en="Design">Design</a><a href="/team" data-de="Team" data-en="Team">Team</a><a href="/join" aria-current="page" data-de="Mitmachen" data-en="Join us">Mitmachen</a><a href="/#kontakt" data-de="Kontakt" data-en="Contact">Kontakt</a></nav>
+  <button class="mnu" type="button" aria-expanded="false">Menü</button>
+  <div class="lang" role="group" aria-label="Sprache / Language"><button type="button" data-lang="de">DE</button><button type="button" data-lang="en">EN</button></div>
 </div></header>
-
-<main id="top" class="about">
-<p class="lab" data-de="Mitmachen" data-en="Join the team">Mitmachen</p>
-<h1 data-de="Werde Teil von AERA" data-en="Become part of AERA">Werde Teil von AERA</h1>
-<p class="ab-lead" data-de="AERA wächst – und wir suchen Leute, die mitbauen wollen. Ob Community, Social Media, Design, Tests oder Events: Wenn du Lust hast, nebenbei an unseren Projekten mitzuarbeiten, bewirb dich." data-en="AERA is growing – and we are looking for people who want to build with us. Community, social media, design, testing or events: if you would like to work on our projects on the side, apply.">AERA wächst – und wir suchen Leute, die mitbauen wollen. Ob Community, Social Media, Design, Tests oder Events: Wenn du Lust hast, nebenbei an unseren Projekten mitzuarbeiten, bewirb dich.</p>
-<div class="facts"><p data-de="&lt;b&gt;Wichtig vorab:&lt;/b&gt; Das sind keine bezahlten Stellen, sondern freiwillige Mithilfe bei AERA. Es gibt keine Pflichtstunden, keine festen Zeiten und du kannst jederzeit wieder aufhören. Du musst mindestens 18 Jahre alt sein." data-en="&lt;b&gt;Good to know:&lt;/b&gt; these are not paid positions but voluntary help at AERA. There are no required hours, no fixed times, and you can stop at any time. You must be at least 18 years old."><b>Wichtig vorab:</b> Das sind keine bezahlten Stellen, sondern freiwillige Mithilfe bei AERA. Es gibt keine Pflichtstunden, keine festen Zeiten und du kannst jederzeit wieder aufhören. Du musst mindestens 18 Jahre alt sein.</p></div>
-<div class="roles" id="roles"></div>
-<h2 data-de="Was du mitbringst" data-en="What you bring">Was du mitbringst</h2>
-<p data-de="Mindestens 18 Jahre, Begeisterung für Luftfahrt, Games und gute Software, gutes Deutsch oder Englisch, ein Discord-Konto und etwas Zeit nebenbei. Was du für die einzelnen Stellen idealerweise mitbringst, steht direkt bei der Stelle." data-en="At least 18 years old, a passion for aviation, games and good software, good English or German, a Discord account and some spare time. What is ideal for each position is listed with the position itself.">Mindestens 18 Jahre, Begeisterung für Luftfahrt, Games und gute Software, gutes Deutsch oder Englisch, ein Discord-Konto und etwas Zeit nebenbei. Was du für die einzelnen Stellen idealerweise mitbringst, steht direkt bei der Stelle.</p>
-<h2 data-de="Was du bekommst" data-en="What you get">Was du bekommst</h2>
-<p data-de="Früher Zugang zu unseren Projekten, eine eigene Team-Rolle im Discord, Nennung in den Credits (wenn du möchtest) und direkten Draht zur Entwicklung – deine Ideen landen wirklich im Produkt." data-en="Early access to our projects, your own team role on Discord, a mention in the credits (if you like) and a direct line to development – your ideas really end up in the product.">Früher Zugang zu unseren Projekten, eine eigene Team-Rolle im Discord, Nennung in den Credits (wenn du möchtest) und direkten Draht zur Entwicklung – deine Ideen landen wirklich im Produkt.</p>
-<h2 data-de="So läuft es ab" data-en="How it works">So läuft es ab</h2>
-<p data-de="Formular ausfüllen → ich melde mich per E-Mail oder Discord → kurzes Kennenlernen im Discord → du bekommst eine kurze Mitwirkungsvereinbarung mit Verschwiegenheitserklärung zum Unterschreiben (es geht um unveröffentlichte Projekte) → los geht’s." data-en="Fill in the form → I get back to you by email or Discord → short chat on Discord → you receive a short participation agreement with a confidentiality clause to sign (it is about unreleased projects) → off you go.">Formular ausfüllen → ich melde mich per E-Mail oder Discord → kurzes Kennenlernen im Discord → du bekommst eine kurze Mitwirkungsvereinbarung mit Verschwiegenheitserklärung zum Unterschreiben (es geht um unveröffentlichte Projekte) → los geht’s.</p>
-<h2 id="form" data-de="Bewerbung" data-en="Application">Bewerbung</h2>
-<form id="tf" novalidate>
-<label><span data-de="Wofür bewirbst du dich?" data-en="What are you applying for?">Wofür bewirbst du dich?</span><select name="role" required>
-</select></label>
-<label><span data-de="Name oder Nickname" data-en="Name or nickname">Name oder Nickname</span><input name="name" required maxlength="80"></label>
-<label><span data-de="E-Mail" data-en="Email">E-Mail</span><input name="email" type="email" required maxlength="120"></label>
-<label><span data-de="Discord-Name" data-en="Discord username">Discord-Name</span><input name="discord" required maxlength="60" placeholder="z. B. desue"></label>
-<label><span data-de="Sprachen" data-en="Languages">Sprachen</span><input name="langs" maxlength="80" placeholder="Deutsch, English …"></label>
-<label><span data-de="Erfahrung (optional) – Design, Entwicklung, Moderation, Social Media …" data-en="Experience (optional) – design, development, moderation, social media …">Erfahrung (optional) – Design, Entwicklung, Moderation, Social Media …</span><textarea name="exp" maxlength="1500"></textarea></label>
-<label><span data-de="Links (optional) – z. B. TikTok, YouTube, Portfolio" data-en="Links (optional) – e.g. TikTok, YouTube, portfolio">Links (optional) – z. B. TikTok, YouTube, Portfolio</span><input name="links" maxlength="300"></label>
-<label><span data-de="Warum möchtest du bei AERA mitmachen?" data-en="Why would you like to join AERA?">Warum möchtest du bei AERA mitmachen?</span><textarea name="why" required maxlength="1500"></textarea></label>
-<label><span data-de="Wie viel Zeit hast du ungefähr? (nur zur Orientierung, keine Verpflichtung)" data-en="Roughly how much time do you have? (just a guide, no commitment)">Wie viel Zeit hast du ungefähr? (nur zur Orientierung, keine Verpflichtung)</span><input name="time" maxlength="80"></label>
-<input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
-<label class="chk"><input type="checkbox" name="adult" required><span data-de="Ich bin mindestens 18 Jahre alt." data-en="I am at least 18 years old.">Ich bin mindestens 18 Jahre alt.</span></label>
-<label class="chk"><input type="checkbox" name="privacy" required><span data-de="Ich bin einverstanden, dass meine Angaben zur Bearbeitung der Bewerbung verwendet werden (siehe &lt;a href=&quot;/datenschutz.html#team&quot;&gt;Datenschutz&lt;/a&gt;)." data-en="I agree that my details are used to process my application (see &lt;a href=&quot;/datenschutz.html#team&quot;&gt;privacy policy&lt;/a&gt;).">Ich bin einverstanden, dass meine Angaben zur Bearbeitung der Bewerbung verwendet werden (siehe <a href="/datenschutz.html#team">Datenschutz</a>).</span></label>
-<button class="send" type="submit" data-de="Bewerbung senden" data-en="Send application">Bewerbung senden</button>
-<div class="msg" id="tmsg"></div>
-<p class="small" data-de="Freiwillige, unentgeltliche Mithilfe bei AERA (Simon Risse). Kein Arbeits- oder Beschäftigungsverhältnis." data-en="Voluntary, unpaid help at AERA (Simon Risse). No employment relationship.">Freiwillige, unentgeltliche Mithilfe bei AERA (Simon Risse). Kein Arbeits- oder Beschäftigungsverhältnis.</p>
-</form>
-<div class="ab-cta"><a class="pri" href="https://discord.gg/aera" target="_blank" rel="noopener" data-de="Zum Discord" data-en="Join the Discord">Zum Discord</a><a href="/team" data-de="Das Team" data-en="The team">Das Team</a><a href="/" data-de="Zur Startseite" data-en="Home">Zur Startseite</a></div>
+<main id="inhalt">
+<section class="yellow pad"><div class="w half"><h1 style="font-size:clamp(52px,8.6vw,140px);letter-spacing:-.05em;line-height:.88;margin-left:-.05em" data-de="Bau mit an AERA" data-en="Help build AERA">Bau mit an AERA</h1>
+  <div><p class="lead" data-de="Community, Social Media, Tests, Flughäfen oder Code: Wenn du Lust auf Luftfahrt und etwas Zeit hast, bewirb dich." data-en="Community, social media, testing, airports or code: if you love aviation and have some time, apply.">Community, Social Media, Tests, Flughäfen oder Code: Wenn du Lust auf Luftfahrt und etwas Zeit hast, bewirb dich.</p>
+  <p style="margin-top:22px;max-width:36em" data-de="&lt;b&gt;Die Mitarbeit ist freiwillig und unbezahlt.&lt;/b&gt; Es gibt keine Pflichtstunden, und du kannst jederzeit aufhören. Du musst mindestens 18 Jahre alt sein." data-en="&lt;b&gt;Helping out is voluntary and unpaid.&lt;/b&gt; There are no required hours and you can stop at any time. You must be at least 18 years old."><b>Die Mitarbeit ist freiwillig und unbezahlt.</b> Es gibt keine Pflichtstunden, und du kannst jederzeit aufhören. Du musst mindestens 18 Jahre alt sein.</p><div class="act"><a class="btn n" href="#form" data-de="Zur Bewerbung" data-en="Go to the application">Zur Bewerbung</a></div></div></div></section>
+<section class="white pad"><div class="w"><h2 data-de="Die Plätze" data-en="Positions">Die Plätze</h2><div id="roles" style="margin-top:clamp(20px,2vw,30px)"></div></div></section>
+<section class="navy pad"><div class="w">
+  <div class="half"><div><h3 data-de="Das bekommst du" data-en="What you get">Das bekommst du</h3><p class="lead" style="margin-top:16px" data-de="Früher Zugang zu unseren Projekten, eine eigene Rolle im Discord, deinen Namen in den Credits, wenn du magst, und direkten Draht zur Entwicklung." data-en="Early access to our projects, your own role on Discord, your name in the credits if you like, and a direct line to development.">Früher Zugang zu unseren Projekten, eine eigene Rolle im Discord, deinen Namen in den Credits, wenn du magst, und direkten Draht zur Entwicklung.</p></div>
+  <div><h3 data-de="Das bringst du mit" data-en="What you bring">Das bringst du mit</h3><p class="lead" style="margin-top:16px" data-de="Begeisterung für Luftfahrt und Spiele, gutes Deutsch oder Englisch und ein Discord-Konto. Alles Weitere steht beim jeweiligen Platz." data-en="A passion for aviation and games, good German or English and a Discord account. Everything else is listed with each position.">Begeisterung für Luftfahrt und Spiele, gutes Deutsch oder Englisch und ein Discord-Konto. Alles Weitere steht beim jeweiligen Platz.</p></div></div>
+  <ol class="steps"><li><div><b data-de="Bewerben" data-en="Apply">Bewerben</b><span data-de="Formular ausfüllen und abschicken." data-en="Fill in the form and send it.">Formular ausfüllen und abschicken.</span></div></li><li><div><b data-de="Kennenlernen" data-en="Meet">Kennenlernen</b><span data-de="Wir melden uns und sprechen kurz auf Discord." data-en="We get in touch and have a short chat on Discord.">Wir melden uns und sprechen kurz auf Discord.</span></div></li><li><div><b data-de="Vereinbarung" data-en="Agreement">Vereinbarung</b><span data-de="Du unterschreibst eine kurze Vereinbarung mit Verschwiegenheit, weil es um Unveröffentlichtes geht." data-en="You sign a short agreement with a confidentiality clause, because it is about unreleased work.">Du unterschreibst eine kurze Vereinbarung mit Verschwiegenheit, weil es um Unveröffentlichtes geht.</span></div></li><li><div><b data-de="Loslegen" data-en="Start">Loslegen</b><span data-de="Du bekommst deine Rolle und deine erste Aufgabe." data-en="You get your role and your first task.">Du bekommst deine Rolle und deine erste Aufgabe.</span></div></li></ol>
+</div></section>
+<section class="blue pad" id="form"><div class="w half"><div><h2 data-de="Bewerbung" data-en="Application">Bewerbung</h2><p class="lead" style="margin-top:30px" data-de="Dauert etwa fünf Minuten. Fragen vorab beantworten wir auf &lt;a href=&quot;https://discord.gg/aera&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;&gt;Discord&lt;/a&gt;." data-en="Takes about five minutes. Questions first? Ask us on &lt;a href=&quot;https://discord.gg/aera&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;&gt;Discord&lt;/a&gt;.">Dauert etwa fünf Minuten. Fragen vorab beantworten wir auf <a href="https://discord.gg/aera" target="_blank" rel="noopener">Discord</a>.</p></div>
+<form id="tf" class="fm" novalidate>
+<label><span data-de="Wofür bewirbst du dich?" data-en="What are you applying for?">Wofür bewirbst du dich?</span><select name="role" required></select></label>
+<div class="r2"><label><span data-de="Name oder Nickname" data-en="Name or nickname">Name oder Nickname</span><input name="name" required maxlength="80" autocomplete="name"></label><label><span data-de="E-Mail" data-en="Email">E-Mail</span><input name="email" type="email" required maxlength="120" autocomplete="email"></label></div>
+<div class="r2"><label><span data-de="Discord-Name" data-en="Discord username">Discord-Name</span><input name="discord" required maxlength="60"></label><label><span data-de="Sprachen" data-en="Languages">Sprachen</span><input name="langs" maxlength="80"></label></div>
+<label><span data-de="Warum möchtest du mitmachen?" data-en="Why would you like to join?">Warum möchtest du mitmachen?</span><textarea name="why" rows="5" required maxlength="1500"></textarea></label>
+<label><span data-de="Erfahrung (freiwillig)" data-en="Experience (optional)">Erfahrung (freiwillig)</span><textarea name="exp" rows="3" maxlength="1500"></textarea></label>
+<div class="r2"><label><span data-de="Links (freiwillig)" data-en="Links (optional)">Links (freiwillig)</span><input name="links" maxlength="300"></label><label><span data-de="Zeit pro Woche (freiwillig)" data-en="Time per week (optional)">Zeit pro Woche (freiwillig)</span><input name="time" maxlength="80"></label></div><input name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+<label class="ck"><input type="checkbox" name="adult"><span data-de="Ich bin mindestens 18 Jahre alt." data-en="I am at least 18 years old.">Ich bin mindestens 18 Jahre alt.</span></label>
+<label class="ck"><input type="checkbox" name="privacy"><span data-de="Ich bin einverstanden, dass meine Angaben für die Bewerbung verwendet werden. Mehr dazu im &lt;a href=&quot;/datenschutz.html#team&quot;&gt;Datenschutz&lt;/a&gt;." data-en="I agree that my details are used for the application. More in the &lt;a href=&quot;/datenschutz.html#team&quot;&gt;privacy policy&lt;/a&gt;.">Ich bin einverstanden, dass meine Angaben für die Bewerbung verwendet werden. Mehr dazu im <a href="/datenschutz.html#team">Datenschutz</a>.</span></label>
+<div class="send"><button class="btn" type="submit" data-de="Bewerbung senden" data-en="Send application">Bewerbung senden</button></div><p class="msg" role="status"></p>
+<p style="font-size:16px" data-de="Freiwillige, unentgeltliche Mithilfe bei AERA Studios Germany (Simon Risse). Kein Arbeits- oder Beschäftigungsverhältnis." data-en="Voluntary, unpaid help at AERA Studios Germany (Simon Risse). No employment relationship.">Freiwillige, unentgeltliche Mithilfe bei AERA Studios Germany (Simon Risse). Kein Arbeits- oder Beschäftigungsverhältnis.</p>
+</form></div></section>
 </main>
-
-<footer class="foot"><div class="in">
-  <img src="/img/brand-wortmarke.svg" alt="AERA"><span>© 2026 AERA – Aviation Entertainment, Resources &amp; Add-ons</span><span class="sp"></span>
-  <a href="/">Start</a><a href="https://discord.gg/aera" target="_blank" rel="noopener">Discord</a><a href="https://www.tiktok.com/@aera_atc" target="_blank" rel="noopener">TikTok</a><a href="https://www.linkedin.com/company/aera-studios-germany/" target="_blank" rel="noopener">LinkedIn</a><a href="/impressum.html">Impressum</a><a href="/datenschutz.html" data-de="Datenschutz" data-en="Privacy">Datenschutz</a>
+<footer class="foot"><div class="w">
+  <div class="g">
+    <div><img src="/img/brand-wortmarke.svg" alt="AERA" width="197" height="44" loading="lazy"><p data-de="AERA Studios Germany aus Köln. Inhaber: Simon Risse." data-en="AERA Studios Germany, based in Cologne. Owner: Simon Risse.">AERA Studios Germany aus Köln. Inhaber: Simon Risse.</p></div>
+    <div><h2 data-de="Spiele" data-en="Games">Spiele</h2><a href="/aera">AERA</a><a href="/ramp-control">Ramp Control</a><a href="/aera/live" data-de="Live-Karte" data-en="Live map">Live-Karte</a><a href="/aera/changelog">Changelog</a><a href="/beta" data-de="Beta-Bereich" data-en="Beta area">Beta-Bereich</a></div>
+    <div><h2 data-de="Studio" data-en="Studio">Studio</h2><a href="/design">Design</a><a href="/team">Team</a><a href="/join" data-de="Mitmachen" data-en="Join us">Mitmachen</a><a href="/#kontakt" data-de="Kontakt" data-en="Contact">Kontakt</a></div>
+    <div><h2 data-de="Folgen" data-en="Follow">Folgen</h2><a href="https://discord.gg/aera" target="_blank" rel="noopener">Discord</a><a href="https://www.tiktok.com/@aera_atc" target="_blank" rel="noopener">TikTok</a><a href="https://www.instagram.com/aerastudiosgermany/" target="_blank" rel="noopener">Instagram</a><a href="https://www.linkedin.com/company/aera-studios-germany/" target="_blank" rel="noopener">LinkedIn</a></div>
+  </div>
+  <div class="in"><span>© 2026 AERA Studios Germany</span><a href="/impressum.html">Impressum</a><a href="/datenschutz.html" data-de="Datenschutz" data-en="Privacy">Datenschutz</a><a class="law" href="/kuendigen" data-de="Verträge hier kündigen" data-en="Cancel contracts here">Verträge hier kündigen</a><a class="law" href="/widerruf" data-de="Vertrag widerrufen" data-en="Withdraw from contract">Vertrag widerrufen</a></div>
 </div></footer>
-
-<script>
-(function(){var f=document.getElementById('tf'),m=document.getElementById('tmsg');if(!f)return;
- var de=function(){return (document.documentElement.lang||'de')!=='en';};
- f.addEventListener('submit',function(e){e.preventDefault();m.className='msg';
-  var d={};new FormData(f).forEach(function(v,k){d[k]=v;});d.adult=f.adult.checked;d.privacy=f.privacy.checked;d.lang=de()?'de':'en';
-  if(!d.name||!d.email||!d.discord||!d.why){m.className='msg err';m.textContent=de()?'Bitte Name, E-Mail, Discord und „Warum“ ausfüllen.':'Please fill in name, email, Discord and "why".';return;}
-  if(!d.adult||!d.privacy){m.className='msg err';m.textContent=de()?'Bitte bestätige, dass du mindestens 18 bist, und den Datenschutzhinweis.':'Please confirm that you are at least 18 and the privacy note.';return;}
-  var b=f.querySelector('button.send');b.disabled=true;
-  fetch('/api/team-apply',{method:'POST',headers:{'Content-Type':'application/json','X-Dsue':'1'},body:JSON.stringify(d)}).then(function(r){return r.json().then(function(j){return{ok:r.ok,j:j};});}).then(function(x){
-   if(x.ok){f.querySelectorAll('input,select,textarea,button').forEach(function(el){el.disabled=true;});m.className='msg ok';m.textContent=de()?'Danke! Deine Bewerbung ist angekommen – du bekommst gleich eine Bestätigung per E-Mail, ich melde mich bald.':'Thank you! Your application has arrived – you will get a confirmation by email, I will get back to you soon.';}
-   else{b.disabled=false;m.className='msg err';m.textContent=(x.j&&x.j.error)||'Fehler';}}).catch(function(){b.disabled=false;m.className='msg err';m.textContent=de()?'Senden fehlgeschlagen – bitte später nochmal oder an kontakt@aerastudios.de schreiben.':'Sending failed – please try again later or write to kontakt@aerastudios.de.';});});})();
-</script>
-<script src="/aera-team-data.js"></script>
-<script>
+<script src="/site.js?v=2"></script><script src="/aera-team-data.js"></script><script>
 (function(){
- var T=window.AERA_TEAM||{},R=T.roles||[];if(!R.length)return;
- // aera.js writes data-de/data-en via innerHTML, so plain text is escaped twice
- var e1=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});};
- var e2=function(s){return e1(e1(s));};
- var t=function(tag,de,en,cls){de=de||en||'';en=en||de;return '<'+tag+(cls?' class="'+cls+'"':'')+' data-de="'+e2(de)+'" data-en="'+e2(en)+'">'+e1(de)+'</'+tag+'>';};
- var seats=function(r,lang){return r.seats===1?(lang==='de'?'1 Platz':'1 spot'):r.seats>1?(lang==='de'?r.seats+' Plätze':r.seats+' spots'):(lang==='de'?'mehrere Plätze':'several spots');};
- var groups=[],by={};R.forEach(function(r){var k=r.area.de;if(!by[k]){by[k]={area:r.area,about:r.about,roles:[]};groups.push(by[k]);}by[k].roles.push(r);});
- document.getElementById('roles').innerHTML=groups.map(function(g){
-  return '<div class="role">'+t('h3',g.area.de,g.area.en)+(g.about&&(g.about.de||g.about.en)?t('p',g.about.de,g.about.en):'')+g.roles.map(function(r){
-   var lst=function(o){o=o||{};var de=o.de||[],en=o.en||[],n=Math.max(de.length,en.length),s='';for(var i=0;i<n;i++)s+=t('li',de[i],en[i]);return s;};
-   var li=lst(r.tasks),nd=lst(r.needs),ni=lst(r.nice);
-   return '<p class="pos'+(r.taken?' taken':'')+'" data-de="'+e2(r.name+' · '+seats(r,'de'))+'" data-en="'+e2(r.name+' · '+seats(r,'en'))+'">'+e1(r.name+' · '+seats(r,'de'))+'</p>'+(li?'<ul>'+li+'</ul>':'')+(nd?t('p','Das musst du mitbringen','What you need','req')+'<ul>'+nd+'</ul>':'')+(ni?t('p','Gut, aber kein Muss','Nice to have','req')+'<ul>'+ni+'</ul>':'')+(r.taken?'':'<a class="apply" href="#form" data-role="'+e1(r.id)+'"><span data-de="Für diese Stelle bewerben →" data-en="Apply for this position →">Für diese Stelle bewerben →</span></a>');
-  }).join('')+'</div>';}).join('');
- var sel=document.querySelector('#tf select[name=role]');
- sel.innerHTML=R.map(function(r){return '<option value="'+e1(r.id)+'"'+(r.taken?' disabled':'')+' data-de="'+e2(r.name+(r.taken?' (vergeben)':''))+'" data-en="'+e2(r.name+(r.taken?' (taken)':''))+'">'+e1(r.name)+'</option>';}).join('');
- var want=(location.hash.match(/role=([\w-]+)/)||[])[1],first=R.filter(function(r){return !r.taken;})[0];
- sel.value=want&&R.some(function(r){return r.id===want&&!r.taken;})?want:(first?first.id:'');
- if(want)setTimeout(function(){var f=document.getElementById('form');if(f)f.scrollIntoView();},50);
- document.getElementById('roles').addEventListener('click',function(e){var a=e.target.closest('[data-role]');if(a)sel.value=a.dataset.role;});
+ var R=(window.AERA_TEAM||{}).roles||[],e=AS.esc,f=document.getElementById('tf'),box=document.getElementById('roles'),open={},want=(location.hash.match(/role=([\w-]+)/)||[])[1],first=R.filter(function(r){return !r.taken;})[0],pick=want&&R.some(function(r){return r.id===want&&!r.taken;})?want:(first?first.id:'');
+ if(want)open[want]=1;
+ AS.onLang(function(L){
+  var en=L==='en',tx=function(o){return o?(o[L]||o.de||o.en||''):'';},ls=function(o){o=o||{};var a=o[L]&&o[L].length?o[L]:o.de||o.en||[];return a.length?'<ul>'+a.map(function(x){return '<li>'+e(x)+'</li>';}).join('')+'</ul>':'';},G=[],by={};
+  box.querySelectorAll('details').forEach(function(d){open[d.dataset.id]=d.open;});
+  R.forEach(function(r){var k=(r.area&&r.area.de)||'';if(!by[k]){by[k]={a:r.area,b:r.about,r:[]};G.push(by[k]);}by[k].r.push(r);});
+  box.innerHTML=G.map(function(g){return '<div class="area"><div><h3>'+e(tx(g.a))+'</h3>'+(tx(g.b)?'<p class="ab">'+e(tx(g.b))+'</p>':'')+'</div><div>'+g.r.map(function(r){
+   var n=ls(r.needs),i=ls(r.nice);
+   return '<details class="job'+(r.taken?' no':'')+'" data-id="'+e(r.id)+'"'+(open[r.id]?' open':'')+'><summary>'+e(r.name)+'<span>'+(r.taken?(en?'taken':'vergeben'):r.seats===1?(en?'1 spot':'1 Platz'):r.seats>1?r.seats+(en?' spots':' Plätze'):(en?'open':'offen'))+'</span></summary><div class="in">'+ls(r.tasks)+(n?'<h4>'+(en?'What you need':'Das musst du mitbringen')+'</h4>'+n:'')+(i?'<h4>'+(en?'Nice to have':'Gut, aber kein Muss')+'</h4>'+i:'')+(r.taken?'':'<p style="margin-top:16px"><a class="lnk" href="#form" data-role="'+e(r.id)+'">'+(en?'Apply for this position':'Für diesen Platz bewerben')+'</a></p>')+'</div></details>';}).join('')+'</div></div>';}).join('');
+  var s=f.role,v=s.value||pick;s.innerHTML=R.map(function(r){return '<option value="'+e(r.id)+'"'+(r.taken?' disabled':'')+'>'+e(r.name)+(r.taken?(en?' (taken)':' (vergeben)'):'')+'</option>';}).join('');s.value=v;
+ });
+ box.addEventListener('click',function(ev){var x=ev.target.closest('[data-role]');if(x)f.role.value=x.dataset.role;});
+ if(want)setTimeout(function(){document.getElementById('form').scrollIntoView();},60);
+ AS.form('tf','/api/team-apply',function(f,l){
+  var en=l==='en',d={};['role','name','email','discord','langs','exp','links','why','time'].forEach(function(k){d[k]=f[k].value;});d.adult=f.adult.checked;d.privacy=f.privacy.checked;
+  if(!d.name.trim()||!AS.mailOk(d.email)||!d.discord.trim()||!d.why.trim())return en?'Please fill in name, a valid email, Discord and why you want to join.':'Bitte trag Name, gültige E-Mail, Discord und dein Warum ein.';
+  if(!d.adult||!d.privacy)return en?'Please confirm your age and the privacy notice.':'Bitte bestätige dein Alter und den Datenschutzhinweis.';return d;
+ },function(f,j,say,l){f.querySelectorAll('input,select,textarea,button').forEach(function(x){x.disabled=true;});say(l==='en'?'Your application has arrived. You will get a confirmation by email and we will be in touch.':'Deine Bewerbung ist da. Du bekommst gleich eine Bestätigung per E-Mail, und wir melden uns.','ok');});
 })();
-</script>
-<script>
-(function(){var L='de';try{L=localStorage.getItem('lang')||((navigator.language||'de').slice(0,2)==='de'?'de':'en');}catch(e){}
-function set(l){L=l;document.documentElement.lang=l;var n=document.querySelectorAll('[data-de]');for(var i=0;i<n.length;i++){var t=n[i].getAttribute('data-'+l);if(t!=null)n[i].innerHTML=t;}
-var b=document.querySelectorAll('[data-lang]');for(var j=0;j<b.length;j++)b[j].classList.toggle('on',b[j].getAttribute('data-lang')===l);try{localStorage.setItem('lang',l);}catch(e){}}
-document.addEventListener('click',function(e){var b=e.target.closest('[data-lang]');if(b)set(b.getAttribute('data-lang'));});set(L);})();
 </script>
 </body>
 </html>

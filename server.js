@@ -364,7 +364,7 @@ const ipOf = req => String(req.headers['x-forwarded-for'] || req.socket.remoteAd
 const secure = req => req.headers['x-forwarded-proto'] === 'https' ? '; Secure' : '';
 const TYPES = { html: 'text/html; charset=utf-8', css: 'text/css; charset=utf-8', js: 'application/javascript; charset=utf-8', png: 'image/png', webp: 'image/webp', jpg: 'image/jpeg', svg: 'image/svg+xml', ico: 'image/x-icon', txt: 'text/plain; charset=utf-8', webmanifest: 'application/manifest+json; charset=utf-8', woff2: 'font/woff2' };
 // public website: only these files / the img folder (never server code or package files)
-const SITE = new Set(['brand.css', 'index.html', 'impressum.html', 'datenschutz.html', 'robots.txt', 'aera.html', 'aera.css', 'aera.js', 'aera-changelog.html', 'aera-lizenz.html', 'aera-about.html', 'aera-ranked.html', 'aera-live.html', 'aera-live-map.js', 'aera-replay.html', 'aera-event.html', 'aera-event.js', 'aera-wrapped.html', 'aera-wrapped.js', 'aera-addons.html', 'ramp-control.html', 'aera-coast.js', 'beta-page.js', 'consent.js']);
+const SITE = new Set(['site.css', 'site.js', 'home.js', 'vertrag.js', 'game.js', 'flat.css', 'shell.js', 'design.html', 'kuendigen.html', 'widerruf.html', 'index.html', 'impressum.html', 'datenschutz.html', 'robots.txt', 'aera.html', 'aera.css', 'aera.js', 'aera-changelog.html', 'aera-lizenz.html', 'aera-about.html', 'aera-ranked.html', 'aera-live.html', 'aera-live-map.js', 'aera-replay.html', 'aera-event.html', 'aera-event.js', 'aera-wrapped.html', 'aera-wrapped.js', 'aera-addons.html', 'ramp-control.html', 'aera-coast.js', 'beta-page.js', 'consent.js']);
 const SITE_CSP = "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; object-src 'none'";
 function serveFile(res, file, cache, csp) {
   if (!fs.existsSync(file) || !fs.statSync(file).isFile()) return send(res, 404, notFound(), TYPES.html);
@@ -452,6 +452,9 @@ const SERVER = http.createServer(async (req, res) => {
       if (p === '/aera/wrapped' || p === '/aera/wrapped/' || p === '/wrapped') return serveFile(res, path.join(ROOT, 'aera-wrapped.html'), 'no-cache', SITE_CSP.replace("img-src 'self' data:", "img-src 'self' data: blob: https://cdn.discordapp.com"));
       if (p === '/aera/event' || p === '/aera/event/' || p === '/aera/events') return serveFile(res, path.join(ROOT, 'aera-event.html'), 'no-cache', SITE_CSP.replace("img-src 'self' data:", "img-src 'self' data: https://cdn.discordapp.com"));
       if (p === '/aera/changelog' || p === '/aera/changelog/') return serveFile(res, path.join(ROOT, 'aera-changelog.html'), 'no-cache', SITE_CSP);
+      if (p === '/design' || p === '/design/' || p === '/designs' || p === '/grafik' || p === '/fotografie' || p === '/webdesign') return serveFile(res, path.join(ROOT, 'design.html'), 'no-cache', SITE_CSP);
+      if (p === '/kuendigen' || p === '/kuendigen/' || p === '/cancel') return serveFile(res, path.join(ROOT, 'kuendigen.html'), 'no-cache', SITE_CSP);
+      if (p === '/widerruf' || p === '/widerruf/' || p === '/withdraw') return serveFile(res, path.join(ROOT, 'widerruf.html'), 'no-cache', SITE_CSP);
       if (p === '/ramp-control' || p === '/ramp-control/' || p === '/ramp' || p === '/rampcontrol' || p === '/aera/ramp-control' || p === '/aera/ramp') return serveFile(res, path.join(ROOT, 'ramp-control.html'), 'no-cache', SITE_CSP);
       if (p === '/aera/discord.json') return send(res, 200, await discordStats(), 'application/json', { 'Cache-Control': 'public, max-age=120', 'X-Robots-Tag': 'noindex' });
       const name = decodeURIComponent(p.slice(1));
@@ -480,8 +483,8 @@ const SERVER = http.createServer(async (req, res) => {
       if (b.adult !== true || b.privacy !== true) return send(res, 400, { error: de ? 'Bitte Alter (18+) und Datenschutz bestätigen.' : 'Please confirm age (18+) and the privacy note.' });
       h.push(now); teamHits.set(ip, h);
       const text = `Neue Bewerbung über aerastudios.de/join\n\nBereich: ${d.role}\nName: ${d.name}\nE-Mail: ${d.email}\nDiscord: ${d.discord}\nSprachen: ${d.langs || '–'}\nZeit: ${d.time || '–'}\nLinks: ${d.links || '–'}\n18+ bestätigt: ja · Datenschutz bestätigt: ja · Sprache der Seite: ${de ? 'DE' : 'EN'}\n\nErfahrung:\n${d.exp || '–'}\n\nWarum AERA:\n${d.why}\n`;
-      const conf = de ? `Hallo ${d.name},\n\ndanke für deine Bewerbung für ${d.role} bei AERA! Sie ist bei mir angekommen. Ich melde mich in den nächsten Tagen per E-Mail oder über Discord (${d.discord}).\n\nKurz zur Erinnerung: Die Mithilfe ist freiwillig und unbezahlt, ohne Pflichtstunden – und du kannst jederzeit wieder aufhören.\n\nViele Grüße\nSimon (Desue)\nAERA · dev-dsue.de`
-                      : `Hi ${d.name},\n\nthanks for applying for ${d.role} at AERA! Your application has arrived. I will get back to you in the next few days by email or on Discord (${d.discord}).\n\nJust as a reminder: helping out is voluntary and unpaid, with no required hours – and you can stop at any time.\n\nBest regards\nSimon (Desue)\nAERA · dev-dsue.de`;
+      const conf = de ? `Hallo ${d.name},\n\ndanke für deine Bewerbung für ${d.role} bei AERA! Sie ist bei mir angekommen. Ich melde mich in den nächsten Tagen per E-Mail oder über Discord (${d.discord}).\n\nKurz zur Erinnerung: Die Mithilfe ist freiwillig und unbezahlt, ohne Pflichtstunden – und du kannst jederzeit wieder aufhören.\n\nViele Grüße\nSimon (Desue)\nAERA Studios Germany · aerastudios.de`
+                      : `Hi ${d.name},\n\nthanks for applying for ${d.role} at AERA! Your application has arrived. I will get back to you in the next few days by email or on Discord (${d.discord}).\n\nJust as a reminder: helping out is voluntary and unpaid, with no required hours – and you can stop at any time.\n\nBest regards\nSimon (Desue)\nAERA Studios Germany · aerastudios.de`;
       if (MOCK) { console.log('[team-apply]', text); return send(res, 200, { ok: true }); }
       if (!RESEND_KEY) { console.error('team-apply: RESEND_API_KEY is not set'); return send(res, 503, { error: de ? 'Bewerbungen gehen gerade nicht – bitte an apply@aerastudios.de schreiben.' : 'Applications are not available right now – please write to apply@aerastudios.de.' }); }
       const to = process.env.TEAM_MAIL_TO || 'apply@aerastudios.de';   // applications go to their own mailbox
@@ -490,6 +493,31 @@ const SERVER = http.createServer(async (req, res) => {
         await formMail({ to: [d.email], reply_to: to, subject: de ? 'Deine Bewerbung bei AERA' : 'Your application at AERA', text: conf }, 'AERA Recruiting').catch(() => {});
       } catch (e) { console.error('team-apply', e.message); return send(res, 502, { error: de ? 'Senden fehlgeschlagen – bitte an kontakt@aerastudios.de schreiben.' : 'Sending failed – please write to kontakt@aerastudios.de.' }); }
       return send(res, 200, { ok: true });
+    }
+    // public: cancel (§ 312k BGB) or withdraw from (§ 356a BGB) a contract – mail to the inbox, receipt with date and time to the sender
+    if (p === '/api/vertrag' && req.method === 'POST') {
+      const ip = ipOf(req), now = Date.now(), h = (teamHits.get('v|' + ip) || []).filter(t => now - t < 3600e3);
+      const b = await readJson(req); const de = b.lang !== 'en';
+      if (h.length >= 5) return send(res, 429, { error: de ? 'Zu viele Versuche. Schreib bitte an kontakt@aerastudios.de.' : 'Too many attempts. Please write to kontakt@aerastudios.de.' });
+      if (b.website) return send(res, 200, { ok: true, at: '', text: '', mailed: true });   // honeypot
+      const c = (v, n) => String(v || '').replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, n);
+      const w = b.kind === 'widerruf', d = { name: c(b.name, 80), email: c(b.email, 120), order: c(b.order, 200), art: b.art === 'außerordentlich' ? 'außerordentlich' : 'ordentlich', reason: c(b.reason, 1000), end: /^\d{4}-\d\d-\d\d$/.test(b.end) ? b.end : '' };
+      if (!d.name || !d.order || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(d.email)) return send(res, 400, { error: de ? 'Bitte trag Name, gültige E-Mail und den Vertrag ein.' : 'Please fill in your name, a valid email address and the contract.' });
+      if (!w && d.art !== 'ordentlich' && !d.reason) return send(res, 400, { error: de ? 'Bitte nenn den Grund für die außerordentliche Kündigung.' : 'Please state the reason for a cancellation with immediate effect.' });
+      h.push(now); teamHits.set('v|' + ip, h);
+      const at = new Intl.DateTimeFormat(de ? 'de-DE' : 'en-GB', { timeZone: 'Europe/Berlin', dateStyle: 'long', timeStyle: 'medium' }).format(now) + (de ? ' Uhr' : ' (Berlin time)'), day = d.end ? (de ? d.end.split('-').reverse().join('.') : d.end) : (de ? 'zum frühestmöglichen Zeitpunkt' : 'as soon as possible');
+      const rows = de ? [['Erklärung', w ? 'Widerruf' : 'Kündigung, ' + d.art], ['Vertrag', d.order], ['Name', d.name], ['E-Mail', d.email], ...(w ? [] : [['Ende', day]]), ...(d.reason && !w ? [['Grund', d.reason]] : []), ['Eingegangen', at]]
+        : [['Statement', w ? 'Withdrawal' : 'Cancellation, ' + (d.art === 'ordentlich' ? 'regular' : 'for good cause')], ['Contract', d.order], ['Name', d.name], ['Email', d.email], ...(w ? [] : [['End date', day]]), ...(d.reason && !w ? [['Reason', d.reason]] : []), ['Received', at]];
+      const body = rows.map(r => r[0] + ': ' + r[1]).join('\n');
+      const text = (de ? `Eingangsbestätigung\n\nWir haben deine Erklärung erhalten:\n\n${body}\n\nDas bestätigt den Eingang. Wir prüfen den Vorgang und melden uns per E-Mail.\n\nAERA Studios Germany\nInhaber: Simon Bruno Julius Risse\nkontakt@aerastudios.de\n`
+        : `Confirmation of receipt\n\nWe have received your statement:\n\n${body}\n\nThis confirms receipt. We will check it and get back to you by email.\n\nAERA Studios Germany\nOwner: Simon Bruno Julius Risse\nkontakt@aerastudios.de\n`);
+      if (MOCK) { console.log('[vertrag]', body); return send(res, 200, { ok: true, at, text, mailed: true }); }
+      const no = de ? 'Das Formular geht gerade nicht. Schreib bitte direkt an kontakt@aerastudios.de, das gilt genauso.' : 'The form is not available right now. Please write to kontakt@aerastudios.de instead, that counts just the same.';
+      if (!RESEND_KEY) { console.error('vertrag: RESEND_API_KEY is not set'); return send(res, 503, { error: no }); }
+      try { await formMail({ to: [FORM_TO], reply_to: `${d.name.replace(/["<>]/g, '')} <${d.email}>`, subject: `${w ? 'WIDERRUF' : 'KÜNDIGUNG'}: ${d.order} – ${d.name}`, text: body }, 'AERA Website'); }
+      catch (e) { console.error('vertrag', e.message); return send(res, 502, { error: no }); }
+      let mailed = true; try { await formMail({ to: [d.email], reply_to: FORM_TO, subject: de ? (w ? 'Dein Widerruf ist eingegangen' : 'Deine Kündigung ist eingegangen') : (w ? 'We received your withdrawal' : 'We received your cancellation'), text }, 'AERA Studios Germany'); } catch (e) { mailed = false; console.error('vertrag receipt', e.message); }
+      return send(res, 200, { ok: true, at, text, mailed });
     }
     // public: contact form on the start page – sent as mail to the inbox, nothing is stored on the server
     if (p === '/api/contact' && req.method === 'POST') {

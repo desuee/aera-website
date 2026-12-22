@@ -28,21 +28,17 @@
     t: 'Cookies & Speicher', p: 'Diese Seite nutzt kein Tracking und keine Werbung. Notwendige Cookies werden nur beim Anmelden (Beta-Bereich) gesetzt. Mit deiner Zustimmung merkt sich dein Browser außerdem deine Sprache.',
     a: 'Akzeptieren', r: 'Ablehnen', more: 'Datenschutz', link: 'Cookie-Einstellungen'
   };
-  var css = '#cc{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:99999;width:min(640px,calc(100% - 24px));padding:18px 20px;border-radius:18px;' +
-    'background:rgba(14,16,22,.92);color:#eef1f6;border:1px solid rgba(255,255,255,.14);box-shadow:0 24px 70px rgba(0,0,0,.45);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);' +
-    'font:14px/1.5 Inter,system-ui,-apple-system,Segoe UI,sans-serif;animation:ccIn .35s ease}' +
-    '@keyframes ccIn{from{opacity:0;transform:translate(-50%,16px)}}' +
-    '#cc b{display:block;font-size:15px;margin-bottom:4px}#cc p{margin:0 0 14px;color:#c4cad6}#cc a{color:#9fc7ff}' +
-    '#cc .cc-r{display:flex;gap:10px;align-items:center;flex-wrap:wrap}#cc .cc-r a{margin-right:auto;font-size:13px}' +
-    '#cc button{font:600 14px Inter,system-ui,sans-serif;height:40px;padding:0 20px;border-radius:12px;cursor:pointer;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.06);color:#eef1f6}' +
-    '#cc button.y{background:linear-gradient(180deg,#f4f6fa,#b9c0cc);color:#0b0d12;border-color:transparent}' +
-    '#cc button:hover{filter:brightness(1.08)}' +
+  var css = '#cc{position:fixed;left:0;right:0;bottom:0;z-index:99999;padding:22px clamp(20px,4.4vw,72px);background:#1669b8;color:#fff;font:400 17px/1.45 Arial,Helvetica,sans-serif;display:grid;gap:14px 40px;grid-template-columns:minmax(0,1fr) auto;align-items:center}' +
+    '#cc b{display:block;font-size:20px;letter-spacing:-.02em;margin-bottom:4px}#cc p{margin:0;color:#fff;max-width:52em;font-size:16px}#cc a{color:#fff;text-decoration:underline;text-underline-offset:4px}' +
+    '#cc .cc-r{display:flex;gap:10px 14px;align-items:center;flex-wrap:wrap}#cc .cc-r a{order:3;font-size:16px;font-weight:700}' +
+    '#cc button{font:700 17px Arial,Helvetica,sans-serif;min-height:50px;padding:10px 24px;cursor:pointer;border:0;border-radius:0;background:#fff;color:#07111f}#cc button:hover{background:#07111f;color:#fff}' +
+    '@media(max-width:800px){#cc{grid-template-columns:1fr}#cc .cc-r button{flex:1}}' +
     '.cc-open{background:none;border:0;padding:0;font:inherit;color:inherit;opacity:.85;cursor:pointer;text-decoration:none}.cc-open:hover{opacity:1;text-decoration:underline}' +
     '@media(max-width:520px){#cc .cc-r button{flex:1}#cc .cc-r a{width:100%}}';
   function show() {
     if (document.getElementById('cc')) return;
     var d = document.createElement('div'); d.id = 'cc'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', T.t);
-    d.innerHTML = '<b>🍪 ' + T.t + '</b><p>' + T.p + '</p><div class="cc-r"><a href="/datenschutz.html">' + T.more + '</a>' +
+    d.innerHTML = '<div><b>' + T.t + '</b><p>' + T.p + '</p></div><div class="cc-r"><a href="/datenschutz.html">' + T.more + '</a>' +
       '<button type="button" class="n">' + T.r + '</button><button type="button" class="y">' + T.a + '</button></div>';
     d.querySelector('.y').onclick = function () { set('all'); d.remove(); };
     d.querySelector('.n').onclick = function () { set('necessary'); d.remove(); };

@@ -1,0 +1,25 @@
+/* Unterseiten von AERA (Live, Replay, Event …): gleicher Kopf, Fuß und gleiche flache Optik wie die Studio-Seiten.
+   Wird nach aera.css und den Stilen der jeweiligen Seite geladen. */
+:root{--head:Arial,Helvetica,sans-serif;--body:Arial,Helvetica,sans-serif;--deep:#07111f;--panel:#0d2038;--panel2:#0d2038;--line:#1b3a5e;--line2:#2b5282;--muted:#a3b4c8;--sky:#8cc8ff}
+html,body{background:#07111f!important}body{font-family:var(--body)}
+*{letter-spacing:normal}
+.scope,.sweep,.hero-grid,.eyebrow,.lab,.dc-glow,.ea-scope{display:none!important}
+body *:not(.av):not(.av *):not(img[src*="discord"]):not(.leaflet-container *){border-radius:0!important;box-shadow:none!important}
+main h1{font-family:var(--head)!important;font-weight:700!important;font-stretch:normal!important;letter-spacing:-.045em!important;line-height:.94!important}
+main h2,main h3{font-family:var(--head)!important;font-weight:700!important;font-stretch:normal!important;letter-spacing:-.03em!important}
+.cl-hero{padding-top:128px}.cl-hero h1,.about h1,.ad h1{font-size:clamp(48px,8vw,124px)!important}
+.cl-ver,.card,.more-card,.wn{background:var(--panel)!important}.cl-ver,.cl-ver.latest{border:0}.cl-controls{background:#07111f!important}
+.status,.tg,.cl-latest,.kind,.phase,.cl-toc p,.cl-stat{text-transform:none!important}.status{border:0;background:none;padding:0;font-size:16px;color:#fff}.cl-stat{border:0;background:none;padding:0 0 0 12px;font-size:16px}.status i::after{display:none}
+.btn,.about .ab-cta a{font-weight:700!important;border:0!important;transition:background .15s,color .15s!important}.btn:hover{transform:none!important}.btn.primary{background:#1669b8!important}.btn.primary:hover{background:#1e88e5!important}
+main a:not(.btn):hover{transform:none}
+.about p,.about li{color:#d5e0ec}.about h2{font-size:clamp(28px,3vw,42px)!important}.about{max-width:900px!important}
+
+header.top{position:fixed;inset:0 0 auto;z-index:40;background:#07111f;color:#fff;border-bottom:2px solid #14304f}
+header.top .w{display:flex;align-items:center;gap:30px;height:66px;padding:0 clamp(16px,2.6vw,40px);max-width:none;margin:0}
+header.top .wm img{height:23px;width:auto;aspect-ratio:3420/762}
+header.top nav{display:flex;gap:24px;margin-left:auto}header.top nav a{font:700 16px Arial,Helvetica,sans-serif;color:#fff;text-decoration:none;padding:10px 0;white-space:nowrap}header.top nav a:hover,header.top nav a.on{box-shadow:inset 0 -4px 0 #1e88e5!important}
+header.top .lang{display:flex;gap:2px;background:none;border:0;padding:0;margin:0}header.top .lang button{background:none;border:0;cursor:pointer;font:700 15px Arial,Helvetica,sans-serif;padding:10px 6px;color:#b7c6d8}header.top .lang button.on,header.top .lang button.active{background:none;color:#fff;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:5px}
+header.top .mnu{display:none;background:none;border:0;color:#fff;cursor:pointer;font:700 17px Arial,Helvetica,sans-serif;padding:12px 0}
+footer.foot{border:0;background:#07111f;padding:56px 0 36px;font:400 16px/1.5 Arial,Helvetica,sans-serif;color:#b7c6d8;position:relative;z-index:2}
+footer.foot .in{display:flex;flex-wrap:wrap;gap:10px 26px;max-width:none;padding:0 clamp(16px,4.4vw,72px)}footer.foot a,footer.foot button{color:#b7c6d8!important;text-decoration:underline!important;text-underline-offset:4px;opacity:1!important}footer.foot a:hover,footer.foot button:hover{color:#fff!important}footer.foot .law{color:#fff!important;font-weight:700}
+@media (max-width:1080px){header.top .mnu{display:block;margin-left:auto}header.top .w{gap:14px}header.top nav{position:fixed;inset:66px 0 0;flex-direction:column;gap:0;margin:0;padding:18px 20px 40px;background:#07111f;overflow:auto;visibility:hidden}header.top.open nav{visibility:visible}header.top nav a{font-size:clamp(30px,9vw,42px);letter-spacing:-.04em;line-height:1.1;padding:8px 0;width:fit-content}}
