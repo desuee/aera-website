@@ -77,6 +77,12 @@ Läuft im selben Server (`aera-online.js`) und nutzt dieselbe Discord-App wie de
    Bestenliste: `https://www.aerastudios.de/aera/ranked`. Multiplayer läuft über WebSocket `wss://www.aerastudios.de/aera/ws`.
 Niemals `AERA_DEV_AUTH` oder `AERA_DEV_FAST` auf Railway setzen – das ist nur für lokale Tests.
 
+## AERA Wrapped und Schichtstatistik (`aera-shifts.js`)
+Das Spiel (ab 0.20.0) schickt nach jeder Schicht eine kurze Zusammenfassung, der Server addiert sie. Einzustellen ist nichts, die Dateien liegen im selben Volume:
+- `/data/shifts/<Discord-ID>.json`: Summen eines Spielers pro Jahr. Löschen kann er sie selbst (`/aera/wrapped`, letzte Folie → „Alle Zahlen“).
+- `/data/shifts/_all.json`: Summen aller Spieler. Fehlt die Datei beim Start, rechnet der Server sie aus den anderen neu aus.
+- Die Seite zeigt ab dem 1. Dezember das laufende Jahr, davor das Jahr davor (`wrapYear` in `aera-online.js`). `/aera/wrapped?demo=1` zeigt alle Folien mit erfundenen Zahlen.
+
 ## AERA 0.19.0: Zugang, Freischaltungen, Build-Sperre (`aera-access.js`)
 - **Rollen-Neuprüfung:** Der Server fragt Discord alle 6 h (`AERA_ROLE_HOURS`) erneut nach den Rollen eines Spielers (Bot-Token `DISCORD_BOT_TOKEN`, ein Mitglied, kein Intent nötig). Beta-Rolle weg → Spielstart und Online-Funktionen gesperrt, binnen Stunden.
 - **Online-Funktionen** (Multiplayer, Ranked, Live-Karte, Replays speichern) brauchen jetzt auch die Beta-Rolle.

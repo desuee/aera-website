@@ -371,6 +371,12 @@ function serveFile(res, file, cache, csp) {
   const ext = path.extname(file).slice(1).toLowerCase();
   send(res, 200, fs.readFileSync(file), TYPES[ext] || 'application/octet-stream', { 'Cache-Control': cache, 'Content-Security-Policy': csp, 'X-Robots-Tag': csp === SITE_CSP ? 'all' : 'noindex, nofollow' });
 }
+// AERA Wrapped: the file is written for the first season (2026); from the next edition on the year in title and preview texts changes
+function serveWrapped(res) {
+  const y = aeraOnline.wrapYear(); let h = fs.readFileSync(path.join(ROOT, 'aera-wrapped.html'), 'utf8');
+  if (y !== 2026) h = h.replace(/2026/g, y).replace(/first season/g, 'year');
+  send(res, 200, h, TYPES.html, { 'Cache-Control': 'no-cache', 'Content-Security-Policy': SITE_CSP.replace("img-src 'self' data:", "img-src 'self' data: blob: https://cdn.discordapp.com"), 'X-Robots-Tag': 'noindex, nofollow' });
+}
 const notFound = () => '<!doctype html><meta charset="utf-8"><title>404</title><link rel="stylesheet" href="/site.css"><main class="legal"><h1>404</h1><p>Diese Seite gibt es nicht. <a href="/">Zur Startseite</a></p></main>';
 const errText = e => {
   const m = String(e && (e.responseText || e.message) || e);
@@ -450,7 +456,7 @@ const onRequest = async (req, res) => {
       if (p === '/aera/live' || p === '/aera/live/' || p === '/live' || p === '/aera/map') return serveFile(res, path.join(ROOT, 'aera-live.html'), 'no-cache', SITE_CSP);
       if (p === '/aera/replay' || p === '/aera/replay/' || p === '/aera/replays') return serveFile(res, path.join(ROOT, 'aera-replay.html'), 'no-cache', SITE_CSP.replace("img-src 'self' data:", "img-src 'self' data: https://cdn.discordapp.com"));
       if (p === '/aera/addons' || p === '/aera/addons/' || p === '/aera/addon' || p === '/aera/shop') return serveFile(res, path.join(ROOT, 'aera-addons.html'), 'no-cache', SITE_CSP.replace("img-src 'self' data:", "img-src 'self' data: https://cdn.discordapp.com"));
-      if (p === '/aera/wrapped' || p === '/aera/wrapped/' || p === '/wrapped') return serveFile(res, path.join(ROOT, 'aera-wrapped.html'), 'no-cache', SITE_CSP.replace("img-src 'self' data:", "img-src 'self' data: blob: https://cdn.discordapp.com"));
+      if (p === '/aera/wrapped' || p === '/aera/wrapped/' || p === '/wrapped' || p === '/aera-wrapped.html') return serveWrapped(res);
       if (p === '/aera/strips' || p === '/aera/strips/' || p === '/strips' || p === '/aera-strips.html') {   // Safari does not count wss:// as 'self'
         const h = String(req.headers.host || ''), ws = /^[a-z0-9.-]+(:\d+)?$/i.test(h) ? ` wss://${h} ws://${h}` : '';
         return serveFile(res, path.join(ROOT, 'aera-strips.html'), 'no-cache', SITE_CSP.replace("connect-src 'self'", "connect-src 'self'" + ws));

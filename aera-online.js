@@ -24,6 +24,7 @@ const SECRET = crypto.createHash('sha256').update(process.env.AERA_SECRET || ('a
 if (!process.env.AERA_SECRET) console.warn('AERA online: AERA_SECRET is not set – game tokens are signed with a key derived from the Discord client secret. Set AERA_SECRET on the server.');
 const DEV = process.env.AERA_DEV_AUTH === '1';
 const ACC = require('./aera-access');   // 0.19.0: roles re-checked, unlocks, build lock
+const SHIFTS = require('./aera-shifts');   // 0.20.0: shift statistics for AERA Wrapped
 const DATA_DIR = process.env.AERA_DATA_DIR || '';
 const TOKEN_DAYS = 60;
 const beta = require('./beta');   // beta role check + private releases (in-game gate and auto-update)
@@ -444,6 +445,7 @@ function liveBeat(me, b) {
     shift, since: old && old.shift === shift ? old.since : now, last: now });
   // activity (admin): minutes played, shifts, first / last seen
   const A = DB.act || (DB.act = {}); const a = A[id] || (A[id] = { name: me.name, first: now, last: 0, min: 0, shifts: 0, solo: 0, mp: 0, apts: {} });
+  if (now >= SEASON1_END && a.first < SEASON1_END && !a.y26) a.y26 = { min: a.min, shifts: a.shifts, solo: a.solo, mp: a.mp, apts: Object.assign({}, a.apts) };   // first ping of the new year: the first season stays as it was
   a.name = me.name; if (a.last && now - a.last < 3 * 60 * 1000) a.min += Math.min(now - a.last, 60 * 1000) / 60000;
   if (!old || old.shift !== shift) { a.shifts++; if (room) a.mp++; else a.solo++; a.apts[apt] = (a.apts[apt] || 0) + 1; }
   a.last = now; a.ver = String(b.ver || '').slice(0, 16); save();
@@ -543,12 +545,14 @@ function rpSave(me, b) {
   fs.mkdirSync(REPLAY_DIR, { recursive: true }); fs.writeFileSync(rpFile(id), zlib.gzipSync(JSON.stringify(R)));
   const A = DB.replays || (DB.replays = {}); const L = A[me.id] || (A[me.id] = []);
   L.unshift({ id, t: Date.now(), t0: R.meta.t0, apt: R.meta.apt, mode: R.meta.mode, cs: R.meta.cs, name: R.meta.name, dur: R.meta.dur, n: R.ac.length, score: R.meta.score, ver: R.meta.ver, room: R.meta.room, share: false, who: me.name });
-  for (const old of L.splice(REPLAY_KEEP)) { try { fs.unlinkSync(rpFile(old.id)); } catch (_) {} }
+  const drop = L.splice(REPLAY_KEEP), gone = () => { for (const old of drop) { try { fs.unlinkSync(rpFile(old.id)); } catch (_) {} } };
+  // first recording of a new year: note what last year's recordings add up to (for AERA Wrapped) before they are pushed out one by one
+  const y = L[1] ? rpYear(L[1]) : 0; if (y && y < rpYear(L[0])) wrapReplays(String(me.id), y, [...L, ...drop]).catch(e => console.warn('wrapped', e.message)).then(gone); else gone();
   save(); return { id, url: PUBLIC_URL + '/aera/replay#' + id };
 }
 
 // ---------------- http routes ----------------
-const CORS = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'Authorization, Content-Type, X-Dsue', 'Access-Control-Allow-Methods': 'GET, POST, OPTIONS' };
+const CORS = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'Authorization, Content-Type, X-Dsue', 'Access-Control-Allow-Methods': 'GET, POST, DELETE, OPTIONS' };
 const configured = () => !!(CID && CSECRET);
 const RET_OK = r => /^http:\/\/127\.0\.0\.1:\d{2,5}\/aera-signin$/.test(String(r || ''));
 const page = (title, body) => `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>${title}</title><style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0b0d14;color:#e8eef7;font:16px/1.5 Inter,system-ui,sans-serif;text-align:center}b{color:#ffd23f}p{color:#9aa4b2}</style><main><h2>${title}</h2>${body}</main>`;
@@ -718,7 +722,7 @@ async function handle(req, res, u, p, send, readJson) {
   if (p === '/api/aera/status') { J(200, { login: configured() || DEV, stt: sttOn(), nlu: nluOn(), ranked: true, storage: !!FILE, week: week(), queues: QUEUES, ranks: RANKS, rooms: ROOMS.size }); return true; }
   const me = bearer(req);
   if (!me) { J(401, { error: 'Not signed in' }); return true; }
-  if (p === '/api/aera/live/beat' || (p === '/api/aera/replay' && req.method === 'POST') || p.startsWith('/api/aera/ranked/')) {
+  if (p === '/api/aera/live/beat' || ((p === '/api/aera/replay' || p === '/api/aera/shift') && req.method === 'POST') || p.startsWith('/api/aera/ranked/')) {
     const e = await onlineGate(me, ACC.clientOf(req)); if (e) { J(e.code, { error: e.error, reason: e.reason }); return true; } }
   if (p === '/api/aera/studio/builds') { if (!isAdmin(me)) { J(403, { error: 'no access' }); return true; } J(200, ACC.studio()); return true; }
   if (p === '/api/aera/live/beat' && req.method === 'POST') { const b = await readJson(req); liveBeat(me, b); J(200, { ok: true }); return true; }
@@ -728,7 +732,14 @@ async function handle(req, res, u, p, send, readJson) {
   { const m = p.match(/^\/api\/aera\/replay\/([A-Za-z0-9_-]{12,16})\/(share|delete)$/); if (m && req.method === 'POST') {
     const L = (DB.replays && DB.replays[me.id]) || []; const i = L.findIndex(x => x.id === m[1]); if (i < 0) { J(404, { error: 'not found' }); return true; }
     if (m[2] === 'share') { const b = await readJson(req).catch(() => ({})); L[i].share = !!(b && b.on); save(); J(200, { share: L[i].share }); return true; }
-    try { fs.unlinkSync(rpFile(m[1])); } catch (_) {} L.splice(i, 1); save(); J(200, { ok: true }); return true; } }
+    try { fs.unlinkSync(rpFile(m[1])); } catch (_) {} wrapForget(String(me.id), rpYear(L[i])); L.splice(i, 1); save(); J(200, { ok: true }); return true; } }
+  // shift statistics (aera-shifts.js): one record per finished shift; DELETE removes everything the player has there
+  if (p === '/api/aera/shift' && req.method === 'POST') { let b; try { b = JSON.parse((await readRaw(req, SHIFTS.MAX_BYTES)).toString('utf8')); } catch (e) { J(e.status || 400, { error: e.status ? 'too large' : 'bad request' }); return true; }
+    const now = Date.now(), c = SHIFTS.check(b, now, r => r.mode === 'ctr' ? !r.cs || r.cs === 'LKAA_CTR' || CTR_FIR.test(r.cs) : aptOk(r.apt, me));   // LKAA_CTR: Praha with all its sectors
+    if (c.why) { console.warn('shift refused', me.name, c.why.join(',')); J(400, { error: 'The shift could not be counted (' + c.why.join(', ') + ').' }); return true; }
+    try { const s = await SHIFTS.add(me.id, c.r, roomMates(String(me.id), c.r, now), now); if (s === 'limit') J(429, { error: 'Too many shifts today.' }); else J(200, { ok: true }); }
+    catch (e) { console.warn('shift save', e.message); J(500, { error: 'save failed' }); } return true; }
+  if (p === '/api/aera/shift' && req.method === 'DELETE') { try { await SHIFTS.remove(me.id); J(200, { ok: true }); } catch (e) { console.warn('shift delete', e.message); J(500, { error: 'delete failed' }); } return true; }
   if (p === '/api/aera/addons' && req.method === 'GET') {   // the game and /aera/addons: what this account owns
     const cat = ADDONS(); const roles = await memberRoles(me.id);
     for (const a of cat) if (a.role && roles.includes(a.role) && !addonsOf(me.id).includes(a.icao)) addonGrant(me.id, a.icao, 'discord role');
@@ -771,8 +782,8 @@ async function handle(req, res, u, p, send, readJson) {
     J(200, { ok: true, name: me.name }); return true;
   }
   // AERA Wrapped (website only): what the server already knows about a player – activity from the live pings,
-  // ranked, saved replays – plus the numbers of the whole community. Nothing new is collected for this.
-  if (p === '/api/aera/wrapped') { const o = wrapped(me); if (o.me) { try { o.me.rec = await wrapReplays(String(me.id)); } catch (e) { console.warn('wrapped', e.message); o.me.rec = null; } } J(200, o); return true; }
+  // ranked, saved replays – plus the shift statistics and the numbers of the whole community. ?y=2027 = another year, e.g. "so far".
+  if (p === '/api/aera/wrapped') { try { J(200, await wrapped(me, +u.searchParams.get('y') || 0)); } catch (e) { console.warn('wrapped', e.message); J(500, { error: 'not available' }); } return true; }
   if (p === '/api/aera/me') { const e = DB.users[me.id]; J(200, { user: { id: me.id, name: me.name, avatar: me.avatar }, ranked: Object.fromEntries(Object.keys(QUEUES).map(q => [q, qPub(e && e.q[q])])) }); return true; }
   if (p === '/api/aera/ranked/start' && req.method === 'POST') {
     const b = await readJson(req); const q = String(b.q || '');
@@ -802,35 +813,55 @@ async function handle(req, res, u, p, send, readJson) {
 }
 
 // ---------------- AERA Wrapped ----------------
-function wrapped(me) {
-  const id = String(me.id), A = DB.act || {}, all = Object.entries(A).filter(([, a]) => a && a.shifts > 0);
-  const tot = { players: all.length, min: 0, shifts: 0, solo: 0, mp: 0, apts: {} };
-  for (const [, a] of all) { tot.min += a.min || 0; tot.shifts += a.shifts || 0; tot.solo += a.solo || 0; tot.mp += a.mp || 0;
+// Years in German time: both the turn of the year and 1 December are in winter time (UTC+1).
+// The live pings (DB.act) count without a year. That is right for 2026, the first season; every later year comes from the shift statistics.
+const SEASON1 = 2026, SEASON1_END = Date.UTC(SEASON1 + 1, 0, 1) - 36e5;
+const yearOf = t => new Date(t + 36e5).getUTCFullYear(), rpYear = r => yearOf(r.t0 || r.t);
+// the edition on the page: from 1 December on the current year, before that the year before
+const wrapYear = (now = Date.now()) => { const d = new Date(now + 36e5); return Math.max(SEASON1, d.getUTCFullYear() - (d.getUTCMonth() === 11 ? 0 : 1)); };
+const actSeason1 = a => a.y26 ? Object.assign({ first: a.first }, a.y26) : a.first < SEASON1_END ? a : null;
+const nameOf = id => { for (const X of [DB.act, DB.users, DB.seen]) if (X && X[id] && X[id].name) return X[id].name; return ''; };
+async function wrapped(me, want) {
+  const id = String(me.id), edition = wrapYear(); let has = []; try { has = await SHIFTS.years(id); } catch (_) {}
+  const years = [...new Set([...(DB.act && DB.act[id] && actSeason1(DB.act[id]) ? [SEASON1] : []), ...has, edition])].filter(y => y >= SEASON1).sort();
+  const y = years.includes(want) ? want : edition, old = y === SEASON1, play = has.includes(y) ? await SHIFTS.view(id, y) : null, sum = await SHIFTS.community(y);
+  // one entry per player of that year: minutes, shifts and (first season) the rest of the live pings
+  const all = old ? Object.entries(DB.act || {}).map(([k, a]) => [k, actSeason1(a)]).filter(([, a]) => a && a.shifts > 0) : Object.entries(sum ? sum.p : {}).map(([k, v]) => [k, { min: v[0], shifts: v[1] }]).filter(([, a]) => a.shifts > 0);
+  const tot = { players: all.length, min: 0, shifts: 0, mp: 0, apts: {} };
+  for (const [, a] of all) { tot.min += a.min || 0; tot.shifts += a.shifts || 0; tot.mp += a.mp || 0;
     for (const [k, n] of Object.entries(a.apts || {})) tot.apts[k] = (tot.apts[k] || 0) + n; }
+  if (!old && sum) { tot.mp = sum.kind.mp || 0; tot.apts = sum.apt; }
   const top = o => Object.entries(o || {}).sort((x, y) => y[1] - x[1]);
-  const since = all.length ? Math.min(...all.map(([, a]) => a.first || Date.now())) : null;
+  const since = !old ? Date.UTC(y, 0, 1) - 36e5 : all.length ? Math.min(...all.map(([, a]) => a.first || Date.now())) : null;
   const community = { players: tot.players, hours: Math.round(tot.min / 60), shifts: tot.shifts, mpShare: tot.shifts ? Math.round(100 * tot.mp / tot.shifts) : 0,
     airports: top(tot.apts).slice(0, 5).map(([apt, n]) => ({ apt, shifts: n })), since };
-  const a = A[id];
-  const out = { user: { name: me.name, avatar: me.avatar || '' }, community, since, me: null };
+  if (sum) { const n = Object.keys(sum.p).length; community.play = { players: n, shifts: Object.values(sum.p).reduce((s, v) => s + v[1], 0) };
+    if (n >= 5) Object.assign(community.play, { mode: sum.mode, cmd: sum.cmd, gr: sum.gr, kind: sum.kind, apt: sum.apt }); }   // with fewer players the sums would tell too much about each of them
+  const out = { year: y, edition, years, stats: has, user: { name: me.name, avatar: me.avatar || '' }, community, since, me: null };
+  let a = old && DB.act && DB.act[id] ? actSeason1(DB.act[id]) : null;
+  if ((!a || !a.shifts) && play) { const n = k => Object.values(play.mode).reduce((s, m) => s + (m[k] || 0), 0), mp = play.kind.mp || 0; a = { first: play.from, min: n('r') / 60, shifts: n('n'), solo: n('n') - mp, mp, apts: Object.fromEntries(play.apt) }; }
   if (!a || !a.shifts) return out;
   const mins = a.min || 0, apts = top(a.apts);
   // share of players with fewer minutes (ties count half) → "top x %"
-  const below = all.filter(([, x]) => (x.min || 0) < mins).length, same = all.filter(([, x]) => (x.min || 0) === mins).length - 1;
-  const pct = all.length > 1 ? Math.max(1, Math.round(100 - 100 * (below + same / 2) / (all.length - 1))) : 1;
+  const rest = all.filter(([k]) => k !== id), below = rest.filter(([, x]) => (x.min || 0) < mins).length, same = rest.filter(([, x]) => (x.min || 0) === mins).length;
+  const pct = rest.length ? Math.max(1, Math.round(100 - 100 * (below + same / 2) / rest.length)) : 1;
   const ranked = {}; const e = DB.users && DB.users[id];
   for (const q of Object.keys(QUEUES)) { const x = e && e.q && e.q[q]; if (!x || !x.n) continue; const pub = qPub(x);
     const place = pub.rating == null ? null : Object.values(DB.users).filter(u => u.q && u.q[q] && u.q[q].n >= PLACEMENT && u.q[q].r > x.r).length + 1;
     const of = Object.values(DB.users).filter(u => u.q && u.q[q] && u.q[q].n >= PLACEMENT).length;
     ranked[q] = { name: QUEUES[q], shifts: x.n, best: x.best || 0, rating: pub.rating, rank: pub.rank, code: pub.code, lvl: pub.lvl, place, of, hist: (x.hist || []).slice(-24).map(h => h.r) }; }
+  // people from the same rooms: names as they are today, only those who take part in the statistics themselves
+  if (play) play.mates = play.mates.filter(x => nameOf(x[0]) && SHIFTS.has(x[0])).slice(0, 8).map(([k, n, min]) => [nameOf(k), n, min]);
+  let rec = null; try { rec = await wrapReplays(id, y); } catch (e) { console.warn('wrapped', e.message); }
   out.me = { first: a.first || null, minutes: Math.round(mins), hours: Math.round(mins / 6) / 10, shifts: a.shifts, solo: a.solo || 0, mp: a.mp || 0,
     airports: apts.map(([apt, n]) => ({ apt, shifts: n })), topPct: pct, ranked,
-    log: ((DB.replays && DB.replays[id]) || []).map(r => [r.t0 || r.t, Math.round(r.dur || 0)]) };
+    log: rec ? rec.log : ((DB.replays && DB.replays[id]) || []).filter(r => rpYear(r) === y).map(r => [r.t0 || r.t, Math.round(r.dur || 0)]), rec, play };
   return out;
 }
 
 // What the saved replays of one player add up to. Replay files are big, so every file is read once, without blocking the
 // multiplayer relay (one file at a time, async), and its digest is kept in DATA_DIR/wrapped/<user>.json.
+// Only the last 30 recordings stay on the server, so the sums of a year that is over are kept in <user>-<year>.json.
 const WRAP_DIR = DATA_DIR ? path.join(DATA_DIR, 'wrapped') : path.join(os.tmpdir(), 'aera-wrapped'), WRAP_V = 1, WRAP_BUSY = new Map();
 const gunzip = require('util').promisify(zlib.gunzip);
 // typical number of seats per type (usual airline layouts) – only for the "people on board" estimate; freighters and unknown types are left out
@@ -860,26 +891,31 @@ function wrapTracks(R) {
     return { cs: R.ac[i].cs, ty: R.ac[i].type, p: o.map(k => [k[1], ...xy(k[2] / 1e4, k[3] / 1e4), k[4]]) }; }).filter(Boolean).sort((a, b) => b.p.length - a.p.length).slice(0, 70);
   return { apt: m.apt, cs: m.cs, mode: m.mode, dur: m.dur, t0: m.t0, ac, rwy: m.rwy.map(r => [...xy(r[1], r[2]), ...xy(r[3], r[4])]), foot: m.foot.slice(0, 120).map(q => xy(q[0], q[1])) };
 }
-function wrapReplays(id) { if (WRAP_BUSY.has(id)) return WRAP_BUSY.get(id); const pr = wrapRun(id).finally(() => WRAP_BUSY.delete(id)); WRAP_BUSY.set(id, pr); return pr; }
-async function wrapRun(id) {
-  const L = ((DB.replays && DB.replays[id]) || []).slice(0, REPLAY_KEEP); if (!L.length) return null;
-  const file = path.join(WRAP_DIR, id.replace(/[^\w-]/g, '') + '.json'); let C = null;
+const wrapFile = (id, y) => path.join(WRAP_DIR, id.replace(/[^\w-]/g, '') + (y ? '-' + y : '') + '.json');
+const wrapForget = (id, y) => { try { fs.unlinkSync(wrapFile(id, y)); } catch (_) {} };   // a recording of that year was deleted: add up again
+function wrapReplays(id, y, list) { const k = id + ' ' + y; if (WRAP_BUSY.has(k)) return WRAP_BUSY.get(k); const pr = wrapRun(id, y, list).finally(() => WRAP_BUSY.delete(k)); WRAP_BUSY.set(k, pr); return pr; }
+async function wrapRun(id, y, list) {
+  const over = y < yearOf(Date.now()); if (over) { try { const K = JSON.parse(await fs.promises.readFile(wrapFile(id, y), 'utf8')); if (K.v === WRAP_V) return K.rec; } catch (_) {} }
+  const every = list || (DB.replays && DB.replays[id]) || [], L = every.filter(r => rpYear(r) === y).slice(0, REPLAY_KEEP + 1); if (!L.length) return null;
+  const file = wrapFile(id); let C = null;
   try { C = JSON.parse(await fs.promises.readFile(file, 'utf8')); } catch (_) {}
   if (!C || C.v !== WRAP_V) C = { v: WRAP_V, d: {}, tr: null };
-  const d = {}; let ch = false;
+  const d = {}, keep = {}; let ch = false; for (const r of every) if (C.d[r.id]) keep[r.id] = C.d[r.id];
   const read = async r => { const R = JSON.parse((await gunzip(await fs.promises.readFile(rpFile(r.id)))).toString()); await new Promise(k => setImmediate(k)); return R; };
   for (const r of L) { if (C.d[r.id]) { d[r.id] = C.d[r.id]; continue; } try { d[r.id] = wrapDigest(await read(r)); ch = true; } catch (_) {} }
   const ids = Object.keys(d); if (!ids.length) return null;
   const busy = ids.reduce((b, k) => d[k].n > d[b].n ? k : b, ids[0]); let tr = C.tr && C.tr.id === busy ? C.tr : null;
   if (!tr) { try { tr = Object.assign({ id: busy }, wrapTracks(await read({ id: busy }))); ch = true; } catch (_) {} }
-  if (ch || ids.length !== Object.keys(C.d).length) { try { await fs.promises.mkdir(WRAP_DIR, { recursive: true }); await fs.promises.writeFile(file, JSON.stringify({ v: WRAP_V, d, tr })); } catch (e) { console.warn('wrapped cache', e.message); } }
+  Object.assign(keep, d); if (ch || Object.keys(keep).length !== Object.keys(C.d).length) { try { await fs.promises.mkdir(WRAP_DIR, { recursive: true }); await fs.promises.writeFile(file, JSON.stringify({ v: WRAP_V, d: keep, tr })); } catch (e) { console.warn('wrapped cache', e.message); } }
   const S = ids.map(k => d[k]), sum = k => S.reduce((n, x) => n + (x[k] || 0), 0), merge = k => { const o = {}; for (const x of S) for (const [a, n] of Object.entries(x[k])) bump(o, a, n); return o; };
   const top = (o, n) => Object.entries(o).sort((a, b) => b[1] - a[1]).slice(0, n), pos = {}, dst = merge('dst'), air = merge('air');
   for (const x of S) { const k = x.mode === 'ctr' ? 'CTR' : (String(x.cs).split('_').pop() || ''); bump(pos, ({ INT: 'APP', FIN: 'APP', DIR: 'APP', ARR: 'APP', RHN: 'CTR', TC: 'CTR' })[k] || (['DEL', 'GND', 'TWR', 'APP', 'DEP', 'CTR'].includes(k) ? k : x.mode === 'twr' ? 'TWR' : 'APP')); }
   const B = d[busy], best = S.reduce((b, x) => x.score > b.score ? x : b, S[0]), long = S.reduce((b, x) => x.dur > b.dur ? x : b, S[0]);
-  return { shifts: S.length, aircraft: sum('n'), tx: sum('tx'), bad: sum('bad'), clean: S.filter(x => !x.bad).length, land: sum('land'), nm: sum('nm'), pax: sum('pax'), heavy: sum('heavy'), peak: Math.max(...S.map(x => x.peak)),
+  const rec = { log: L.map(r => [r.t0 || r.t, Math.round(r.dur || 0)]), shifts: S.length, aircraft: sum('n'), tx: sum('tx'), bad: sum('bad'), clean: S.filter(x => !x.bad).length, land: sum('land'), nm: sum('nm'), pax: sum('pax'), heavy: sum('heavy'), peak: Math.max(...S.map(x => x.peak)),
     airlines: top(air, 5), airlineCount: Object.keys(air).length, types: top(merge('typ'), 5), routes: top(dst, 5), airports: Object.keys(dst).length, pos: top(pos, 6),
     busiest: { n: B.n, peak: B.peak, cs: B.cs, apt: B.apt, t: B.t0, tx: B.tx, dur: B.dur, mp: B.room }, best: { score: best.score, cs: best.cs, t: best.t0 }, longest: { dur: long.dur, cs: long.cs }, tracks: tr };
+  if (over) { try { await fs.promises.mkdir(WRAP_DIR, { recursive: true }); await fs.promises.writeFile(wrapFile(id, y), JSON.stringify({ v: WRAP_V, rec })); } catch (e) { console.warn('wrapped cache', e.message); } }
+  return rec;
 }
 
 // ---------------- multiplayer rooms (WebSocket relay) ----------------
@@ -895,6 +931,20 @@ const SUBG = { TWRN: 'TWR', TWRS: 'TWR', GNDW: 'GND', GNDE: 'GND', GNDC: 'GND', 
 function blockSet(list) { const t = new Set(list); for (const p of list) { if (SUBG[p]) t.add(SUBG[p]); for (const [k, g] of Object.entries(SUBG)) if (p === g) t.add(k); } return t; }
 function roomInfo(r) { return { t: 'room', event: !!r.event, code: r.code, host: r.host, state: r.state, cfg: r.cfg, members: [...r.members.values()].map(m => ({ id: m.user.id, name: m.user.name, avatar: m.user.avatar, pos: m.pos || [] })) }; }
 function bcast(r, msg, except) { const s = JSON.stringify(msg); for (const m of r.members.values()) if (m.ws !== except && m.ws.readyState === 1) m.ws.send(s); }
+// who sits together in a running room, sampled twice a minute and only kept in memory: code → [{ ids, from, to }]. The shift
+// statistics use it for the people somebody worked with (their names are never part of a record).
+const ROOMLOG = new Map(), ROOMSTEP = 30e3;
+setInterval(() => { const now = Date.now();
+  for (const r of ROOMS.values()) { if (r.state !== 'run') continue; const ids = [...r.members.values()].filter(m => !m.away).map(m => String(m.user.id)).sort(); if (!ids.length) continue;
+    const L = ROOMLOG.get(r.code) || []; if (!L.length) ROOMLOG.set(r.code, L); const l = L[L.length - 1], near = l && now - l.to < 3 * ROOMSTEP;
+    if (near) l.to = now; if (!near || l.ids.join() !== ids.join()) L.push({ ids, from: now, to: now }); }
+  for (const [c, L] of ROOMLOG) if (now - L[L.length - 1].to > 26 * 36e5) ROOMLOG.delete(c); }, ROOMSTEP).unref();
+// → [[user id, minutes together]] for a multiplayer record of user "id"; less than three minutes is not a shared shift
+function roomMates(id, r, now) {
+  if (r.kind !== 'mp' || !r.room) return []; const off = Math.abs(now - r.t1) < 5 * 60e3 ? now - r.t1 : 0, a = r.t0 + off - ROOMSTEP, b = r.t1 + off + ROOMSTEP, n = {};   // the PC's clock may be a little off
+  for (const s of ROOMLOG.get(r.room) || []) { const ms = Math.min(b, s.to) - Math.max(a, s.from); if (ms > 0 && s.ids.includes(id)) for (const x of s.ids) if (x !== id) n[x] = (n[x] || 0) + ms / 6e4; }
+  return Object.entries(n).filter(x => x[1] >= 3);
+}
 function leave(ws) {
   const r = ws.room && ROOMS.get(ws.room); ws.room = null; if (!r) return;
   r.members.delete(ws.user.id);
@@ -1004,6 +1054,7 @@ function attach(server) {
     const msg = JSON.stringify({ t: 'closed', why: 'restart' });
     for (const ws of wss.clients) { try { ws.send(msg); } catch {} }
     try { if (dirty && FILE) { fs.mkdirSync(DATA_DIR, { recursive: true }); fs.writeFileSync(FILE + '.tmp', JSON.stringify(DB)); fs.renameSync(FILE + '.tmp', FILE); } } catch {}
+    try { SHIFTS.flush(); } catch {}
     setTimeout(() => process.exit(0), 600);
   });
   console.log('AERA multiplayer ready on /aera/ws');
@@ -1023,4 +1074,4 @@ function betaNoteSet(id, note, keep, by) {
   if (!note && !keep) delete N[id]; else N[id] = { note, keep, by: String(by || '').slice(0, 60), t: Date.now() };
   save(); return { ok: true, note: N[id] || null };
 }
-module.exports = { evMgr, evAdmin, betaNotes, betaNoteSet, handle, attach, liveAdmin, seen, betaActivity, perf, rankOf, check, makeToken, readToken, sttStats: () => STT_STATS, nluStats: () => NLU_STATS };
+module.exports = { wrapYear, evMgr, evAdmin, betaNotes, betaNoteSet, handle, attach, liveAdmin, seen, betaActivity, perf, rankOf, check, makeToken, readToken, sttStats: () => STT_STATS, nluStats: () => NLU_STATS };
