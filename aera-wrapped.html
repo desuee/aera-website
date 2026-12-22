@@ -22,212 +22,102 @@
 <meta name="theme-color" content="#07111f">
 <link rel="icon" type="image/png" href="/img/aera-favicon.png">
 <link rel="apple-touch-icon" href="/img/aera-touch-icon.png">
+<link rel="preload" href="/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
 <style>
-:root{--night:#07111f;--navy:#0b1d33;--deep:#040b15;--blue:#1e88e5;--sky:#8cc8ff;--ink:#f5f7fa;--mut:#8597ad;--line:#16304f;--y:#ffc61a;
-  --big:"Arial Black","Arial Bold",Arial,Helvetica,sans-serif;--txt:Arial,Helvetica,sans-serif}
+@font-face{font-family:Archivo;src:url(/fonts/archivo.woff2) format("woff2");font-weight:100 900;font-stretch:62% 125%;font-display:swap}
+@font-face{font-family:Plex;src:url(/fonts/ibm-plex-mono-400-z.woff2) format("woff2");font-weight:400;font-display:swap}
+:root{--night:#07111f;--navy:#0b1d33;--deep:#040b15;--blue:#1e88e5;--sky:#8cc8ff;--ink:#f5f7fa;--mut:#8597ad;
+  --big:Archivo,"Arial Black",Arial,sans-serif;--txt:Archivo,Arial,sans-serif;--mono:Plex,Consolas,monospace}
 *{box-sizing:border-box;margin:0}
-html,body{height:100%;overflow-x:clip;background:var(--deep);color:var(--ink);font:16px/1.4 var(--txt);-webkit-font-smoothing:antialiased}
-:focus-visible{outline:2px solid var(--sky)!important;outline-offset:3px}
-button,a.btn{font:700 16px var(--txt);white-space:nowrap;cursor:pointer}
-.btn{display:inline-flex;align-items:center;gap:10px;padding:15px 24px;border-radius:12px;border:0;background:var(--ink);color:var(--night);text-decoration:none}
-.btn.blue{background:var(--blue);color:#fff}.btn.gh{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px #ffffff40}
-/* stage: one phone-shaped story, centred on desktop */
-.stage{position:relative;height:100svh;max-height:100svh;display:grid;place-items:center}
-.story{position:relative;width:min(100vw,calc(100svh * 9 / 16));height:100%;max-height:100svh;overflow:hidden;background:var(--night);user-select:none;-webkit-user-select:none;touch-action:manipulation}
-@media(min-width:700px){.story{height:min(100svh - 48px,940px);border-radius:22px;box-shadow:0 40px 120px #01070ecc}}
-.bars{position:absolute;z-index:5;left:14px;right:14px;top:max(12px,env(safe-area-inset-top));display:flex;gap:5px}
-.bars i{flex:1;height:3px;border-radius:2px;background:#ffffff38;overflow:hidden}
-.bars i b{display:block;height:100%;width:0;background:#fff}
-.top{position:absolute;z-index:5;left:16px;right:12px;top:calc(max(12px,env(safe-area-inset-top)) + 14px);display:flex;align-items:center;gap:10px}
-.top img{width:28px;aspect-ratio:256/230}.top .t{font:900 15px var(--big);letter-spacing:.02em}.top .sp{flex:1}
-.top .lang button{background:none;border:0;color:#ffffff99;font:700 12px var(--txt);padding:6px 5px}.top .lang button.on{color:#fff}
-.top .x{background:none;border:0;color:#fff;font:700 22px var(--txt);padding:2px 8px;text-decoration:none}
-.slide{position:absolute;inset:0;padding:96px 28px 40px;display:flex;flex-direction:column;justify-content:center;opacity:0;visibility:hidden;transition:opacity .45s cubic-bezier(.2,.7,.2,1),visibility 0s .45s}
-.slide.on{opacity:1;visibility:visible;transition:opacity .45s cubic-bezier(.2,.7,.2,1)}
-.slide.b{background:var(--blue)}.slide.n{background:var(--navy)}.slide.d{background:var(--night)}.slide.k{background:var(--deep)}
-.k1{font:700 13px var(--txt);letter-spacing:.16em;text-transform:uppercase;color:var(--sky);margin-bottom:14px}
-.b .k1{color:#ffffffcc}
-.huge{font:900 clamp(84px,30vw,168px)/.86 var(--big);letter-spacing:-.04em;font-variant-numeric:tabular-nums}
-.huge small{font-size:.36em;letter-spacing:-.01em;margin-left:.08em}
-.h1{font:900 clamp(38px,11vw,62px)/.95 var(--big);letter-spacing:-.025em}
-.h2{font:900 clamp(26px,7.4vw,38px)/1.02 var(--big);letter-spacing:-.015em}
-.p{font:400 18px/1.4 var(--txt);color:#dbe6f2;margin-top:18px;max-width:30ch}
-.b .p{color:#fff}
-.p b{color:#fff}
-.mt{margin-top:26px}
-.list{margin-top:26px;display:grid;gap:12px}
-.row{display:grid;grid-template-columns:62px 1fr auto;align-items:center;gap:12px;font:700 16px var(--txt)}
-.row .c{font:900 18px var(--big)}.row .bar{height:12px;border-radius:6px;background:#ffffff1f;overflow:hidden}.row .bar b{display:block;height:100%;background:var(--sky);border-radius:6px}
-.b .row .bar b{background:#fff}
-.row .n{font:700 15px var(--txt);color:#ffffffcc;font-variant-numeric:tabular-nums}
-.split{margin-top:30px;display:flex;height:64px;border-radius:14px;overflow:hidden;font:900 20px var(--big)}
-.split div{display:flex;align-items:center;padding:0 16px;min-width:0}
-.split .s{background:var(--ink);color:var(--night)}.split .m{background:var(--night);color:#fff}
-.leg{display:flex;justify-content:space-between;margin-top:10px;font:700 14px var(--txt)}
-.tag{display:inline-block;margin-top:24px;padding:9px 14px;border-radius:10px;background:#ffffff1f;font:700 15px var(--txt)}
-.stats{margin-top:28px;display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.stats div{background:#ffffff14;border-radius:14px;padding:14px 16px}
-.stats b{display:block;font:900 30px var(--big);font-variant-numeric:tabular-nums}.stats span{font:700 13px var(--txt);color:#ffffffb3}
-.b .stats div{background:#0000001f}
-.who{display:flex;align-items:center;gap:12px;margin-top:28px;font:700 15px var(--txt)}
-.who img{width:40px;height:40px;border-radius:50%}
-.end .card{height:min(58svh,620px);width:auto;max-width:100%;aspect-ratio:9/16;border-radius:14px;box-shadow:0 20px 60px #01070e99;background:var(--night)}
-.end{justify-content:flex-start;align-items:center;text-align:center;padding-top:84px}
-.end .acts{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:18px}
-.tap{position:absolute;z-index:4;top:80px;bottom:0;width:38%}.tap.l{left:0}.tap.r{right:0;width:62%}
-.slide .btn,.slide a{position:relative;z-index:6}
-.hint{position:absolute;bottom:max(18px,env(safe-area-inset-bottom));left:0;right:0;text-align:center;font:700 12px var(--txt);color:#ffffff80;letter-spacing:.08em;text-transform:uppercase;z-index:3}
-.err{color:#ffd0d0;font:700 15px var(--txt);margin-top:16px}
-.ring{position:absolute;right:-28%;bottom:-18%;width:92%;aspect-ratio:1;border-radius:50%;box-shadow:inset 0 0 0 2px #ffffff14,0 0 0 60px #ffffff08,0 0 0 120px #ffffff05;pointer-events:none}
-@media(prefers-reduced-motion:reduce){.slide,.slide.on{transition:none}}
+html,body{height:100%;overflow:hidden;background:var(--deep);color:var(--ink);font:16px/1.4 var(--txt);-webkit-font-smoothing:antialiased}
+:focus-visible{outline:2px solid #fff!important;outline-offset:3px}
+button,a.btn{font:700 16px var(--txt);white-space:nowrap;cursor:pointer;color:inherit}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:15px 22px;border-radius:10px;border:0;background:var(--ink);color:var(--night);text-decoration:none}
+.btn.blue{background:var(--blue);color:#fff}.btn.gh{background:#ffffff1c;color:var(--ink)}
+.stage{height:100svh;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;justify-items:center}
+.nx{display:none;background:#ffffff14;border:0;border-radius:50%;width:56px;height:56px;font-size:24px}
+.story{grid-column:2;position:relative;width:100vw;height:100svh;overflow:hidden;background:var(--night);user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation;container-type:size}
+@media(min-width:700px){.story{height:min(100svh - 40px,940px);width:min(calc((100svh - 40px)*.5625),529px);border-radius:20px}.nx{display:block}.nx:hover{background:#ffffff2e}}
+.bg{position:absolute;inset:0;background:var(--night);transition:background-color .35s}
+canvas#cv{position:absolute;inset:0;width:100%;height:100%}
+.bars{position:absolute;z-index:8;left:12px;right:12px;top:max(10px,env(safe-area-inset-top));display:flex;gap:4px}
+.bars i{flex:1;height:3px;border-radius:2px;background:#ffffff40;overflow:hidden}
+.bars b{display:block;height:100%;background:#fff;transform:scaleX(0);transform-origin:0 0}
+.top{position:absolute;z-index:8;left:20px;right:10px;top:calc(max(10px,env(safe-area-inset-top)) + 12px);display:flex;align-items:center;gap:4px;height:40px}
+.top img{height:17px;width:76px;object-fit:contain}.top .y{font:400 12px var(--mono);margin-left:8px;opacity:.8}.top .sp{flex:1}
+.top button{background:none;border:0;color:#fff;font:700 13px var(--txt);min-width:32px;height:40px;opacity:.6}.top button.on{opacity:1}
+.top .x{color:#fff;font:700 24px/40px var(--txt);width:38px;text-align:center;text-decoration:none}
+.slide{position:absolute;inset:0;padding:84px 24px 34px;display:flex;flex-direction:column;justify-content:center;visibility:hidden}
+.slide.on{visibility:visible}.slide.lo{justify-content:flex-end}.slide.hi{justify-content:flex-start}
+@keyframes up{from{opacity:0;transform:translateY(34px)}to{opacity:1;transform:none}}
+.slide.on>*{animation:up .62s cubic-bezier(.16,.84,.3,1) both;animation-delay:calc(var(--i)*95ms + 260ms)}
+/* two slashes from the AERA logo wipe over the screen between slides */
+.wipe{position:absolute;inset:0;z-index:7;pointer-events:none;overflow:hidden}
+.wipe i{position:absolute;top:-10%;height:120%;width:62%;left:-110%;background:var(--blue);transform:skewX(-24deg);opacity:0}
+.wipe i+i{background:var(--sky);width:20%;left:-42%}
+.wipe.go i{animation:wipe .62s cubic-bezier(.55,.1,.25,1)}
+@keyframes wipe{0%{opacity:1;transform:translateX(0) skewX(-24deg)}99%{opacity:1}100%{opacity:0;transform:translateX(calc(100cqw * 2.7)) skewX(-24deg)}}
+.lead{font:700 19px/1.25 var(--txt);margin-bottom:10px}
+.huge{font:900 clamp(76px,29cqw,152px)/.84 var(--big);font-stretch:108%;letter-spacing:-.045em;font-variant-numeric:tabular-nums;margin-left:-.04em}
+.huge.s{font-size:clamp(60px,22cqw,116px)}.huge.xs{font-size:clamp(48px,17cqw,90px)}
+.huge small{font-size:.36em;letter-spacing:-.02em;margin-left:.1em}
+.h1{font:900 clamp(40px,13cqw,68px)/.92 var(--big);font-stretch:112%;letter-spacing:-.035em}
+.h2{font:900 clamp(27px,8cqw,42px)/1 var(--big);font-stretch:108%;letter-spacing:-.025em}
+.p{font:500 17px/1.38 var(--txt);margin-top:14px;max-width:33ch;color:#fff}
+.real{margin-top:20px;background:#04101fd9;border-radius:12px;padding:14px 16px 13px;font:500 15px/1.36 var(--txt);color:#fff}
+.dk .real{background:#ffffff14}
+.real .t{display:flex;align-items:center;gap:8px;font:800 13px var(--txt);color:var(--sky);margin-bottom:5px}
+.real .t svg{width:20px;height:11px}.real b{font-weight:800}.real .q{display:block;margin-top:6px;font:400 11px var(--mono);color:#9fb6cf}
+.list{margin-top:18px;display:grid;gap:9px}
+.row{display:grid;grid-template-columns:minmax(58px,auto) 1fr auto;align-items:center;gap:12px;font:800 16px var(--txt)}
+.list.w .row{grid-template-columns:minmax(0,1.15fr) 1fr 34px}.row span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .bar{height:12px;background:#ffffff26}.row .bar b{display:block;height:100%;background:#fff;transform-origin:0 0;animation:grow .9s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--k)*90ms + 700ms)}
+@keyframes grow{from{transform:scaleX(0)}}
+.row .n{text-align:right;font-variant-numeric:tabular-nums}
+.slide:not(.on) .bar b,.slide:not(.on) .heat i{animation:none}
+.split{margin-top:24px;display:flex;height:84px;font:900 28px var(--big);gap:6px}
+.split div{display:flex;align-items:center;padding:0 16px;min-width:0;transform:skewX(-12deg)}.split div span{transform:skewX(12deg)}
+.split .s{background:#fff;color:var(--night)}.split .m{background:var(--night);color:#fff}
+.leg{display:flex;justify-content:space-between;margin-top:10px;font:700 15px var(--txt)}
+.stats{margin-top:20px;display:grid;grid-template-columns:1fr 1fr;gap:16px 14px}
+.stats b{display:block;font:900 32px/1 var(--big);font-variant-numeric:tabular-nums;letter-spacing:-.02em}.stats div>span{font:600 14px var(--txt);color:#cfe0f2}
+.opts{margin-top:26px;display:grid;gap:10px}
+.opts button{position:relative;z-index:9;height:74px;border:0;border-radius:10px;background:#ffffff1f;color:#fff;font:900 34px var(--big);transition:background-color .2s,transform .2s,opacity .2s}
+.opts button:active{transform:scale(.97)}.opts button.ok{background:var(--blue)}.opts button.no{opacity:.35}
+.heat{margin-top:20px;display:grid;grid-template-columns:28px repeat(24,1fr);gap:3px;align-items:center;font:400 11px var(--mono);color:#b9cce0}
+.heat i{aspect-ratio:1/1.7;border-radius:2px;background:#ffffff14;position:relative;overflow:hidden}
+.heat i b{position:absolute;inset:0;background:var(--sky);opacity:var(--o)}
+.slide.on .heat i b{animation:pop .5s both;animation-delay:calc(var(--k)*22ms + 600ms)}@keyframes pop{from{opacity:0}}
+.hx{display:flex;justify-content:space-between;margin:6px 0 0 31px;font:400 11px var(--mono);color:#b9cce0}
+.curve{margin-top:18px;width:100%;height:120px;overflow:visible}
+.curve path{fill:none;stroke:var(--sky);stroke-width:4;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke;stroke-dasharray:1;stroke-dashoffset:0}
+.slide.on .curve path{animation:dash 1.8s .8s cubic-bezier(.4,0,.2,1) both}@keyframes dash{from{stroke-dashoffset:1}}
+.tag{align-self:flex-start;margin-top:20px;padding:10px 16px;background:var(--blue);font:900 18px var(--big);font-stretch:106%;transform-origin:0 50%}
+.end{align-items:center;padding:74px 16px 18px;justify-content:space-evenly}
+.end .card{height:min(100cqh - 190px,152cqw);aspect-ratio:9/16;border-radius:16px;background:var(--navy);box-shadow:0 24px 70px #01070ecc;transform-style:preserve-3d;will-change:transform}
+.slide.on.end .cw{animation:card 1s .25s cubic-bezier(.16,.84,.3,1) both}@keyframes card{from{opacity:0;transform:translateY(60px) rotate(-7deg) scale(.86)}to{opacity:1;transform:none}}
+.acts{display:flex;gap:8px;position:relative;z-index:9}.acts .btn{padding:14px 17px;font-size:15px}
+.tap{position:absolute;z-index:6;top:74px;bottom:0;width:32%;left:0}.tap.r{left:32%;width:68%}.end-on .tap{bottom:80px}
+.slide .btn{position:relative;z-index:9}.slide.act{z-index:7;pointer-events:none}.slide.act button,.slide.act a{pointer-events:auto}
+.err{font:700 15px var(--txt);margin-top:16px}
+@media(max-height:700px){.slide{padding-top:70px;padding-bottom:18px}.real{margin-top:12px;padding:10px 12px;font-size:14px}.huge{font-size:clamp(60px,23cqw,110px)}.huge.s{font-size:clamp(50px,18cqw,90px)}.p{margin-top:10px;font-size:15px}.heat i{aspect-ratio:1/1.2}}
+@media(prefers-reduced-motion:reduce){*,.slide.on>*,.slide.on *{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <main class="stage">
-  <div class="story" id="S" aria-live="polite">
-    <div class="bars" id="bars"></div>
-    <div class="top"><img src="/img/aera-icon.png" alt=""><span class="t">AERA WRAPPED</span><span class="sp"></span>
-      <span class="lang"><button data-lang="de">DE</button><button data-lang="en">EN</button></span>
-      <a class="x" href="/aera" aria-label="Close">×</a></div>
+  <button class="nx" id="pv" style="grid-column:1" aria-label="Back">←</button>
+  <div class="story" id="S">
+    <div class="bg" id="bg"></div><canvas id="cv" aria-hidden="true"></canvas>
     <div id="slides"></div>
-    <div class="tap l" id="tapL" aria-hidden="true"></div><div class="tap r" id="tapR" aria-hidden="true"></div>
+    <div class="tap" id="tapL" aria-hidden="true"></div><div class="tap r" id="tapR" aria-hidden="true"></div>
+    <div class="wipe" id="wipe" aria-hidden="true"><i></i><i></i></div>
+    <div class="bars" id="bars"></div>
+    <div class="top"><img src="/img/aera-wordmark.png" width="1000" height="223" alt="AERA"><span class="y">Wrapped 2026</span><span class="sp"></span>
+      <button data-lang="de">DE</button><button data-lang="en">EN</button><a class="x" href="/aera" aria-label="Close">×</a></div>
   </div>
+  <button class="nx" id="nx" style="grid-column:3" aria-label="Next">→</button>
 </main>
-<script>
-(function(){
-  let L=(navigator.language||'en').slice(0,2)==='de'?'de':'en';try{const s=localStorage.getItem('lang');if(s==='de'||s==='en')L=s;}catch(_){}
-  const T=(de,en)=>L==='de'?de:en;
-  const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-  const TK='aera.webtok';const tok=()=>{try{return localStorage.getItem(TK)||'';}catch(_){return '';}};
-  {const h=location.hash.slice(1);if(/^login=/.test(h)){try{localStorage.setItem(TK,h.slice(6));}catch(_){}history.replaceState(null,'','/aera/wrapped');}}
-  const api=p=>fetch(p,{cache:'no-store',headers:Object.assign({'X-Dsue':'1'},tok()?{Authorization:'Bearer '+tok()}:{})});
-  const NAMES={EDDF:'Frankfurt',EDDK:'Köln/Bonn',EDDL:'Düsseldorf',EDDM:'München',EGLL:'London Heathrow',LFLL:'Lyon',LKPR:'Praha'};
-  const SH=n=>nf(n)+' '+(L==='de'?(n===1?'Schicht':'Schichten'):(n===1?'shift':'shifts'));
-  const nf=n=>Number(n||0).toLocaleString(L==='de'?'de-DE':'en-GB');
-  const dfmt=t=>t?new Date(t).toLocaleDateString(L==='de'?'de-DE':'en-GB',{day:'numeric',month:'long',year:'numeric'}):'';
-  const DISC='<svg width="22" height="17" viewBox="0 0 127.14 96.36" fill="currentColor" aria-hidden="true"><path d="M107.7 8.07A105.15 105.15 0 0 0 81.47 0a72.06 72.06 0 0 0-3.36 6.83 97.68 97.68 0 0 0-29.11 0A72.37 72.37 0 0 0 45.64 0a105.89 105.89 0 0 0-26.25 8.09C2.79 32.65-1.71 56.6.54 80.21a105.73 105.73 0 0 0 32.17 16.15 77.7 77.7 0 0 0 6.89-11.11 68.42 68.42 0 0 1-10.85-5.18c.91-.66 1.8-1.34 2.66-2a75.57 75.57 0 0 0 64.32 0c.87.71 1.76 1.39 2.66 2a68.68 68.68 0 0 1-10.87 5.19 77 77 0 0 0 6.89 11.1 105.25 105.25 0 0 0 32.19-16.14c2.64-27.38-4.51-51.11-18.9-72.15ZM42.45 65.69C36.18 65.69 31 60 31 53s5-12.74 11.43-12.74S54 46 53.89 53s-5.05 12.69-11.44 12.69Zm42.24 0C78.41 65.69 73.25 60 73.25 53s5-12.74 11.44-12.74S96.23 46 96.12 53s-5.04 12.69-11.43 12.69Z"/></svg>';
-
-  let D=null, ERR='', slides=[], cur=0, timer=null, t0=0, card=null;
-  const DUR=6500, reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const $=id=>document.getElementById(id);
-
-  // ---------- titles from what we know ----------
-  function title(m){const h=m.hours, mp=m.shifts?m.mp/m.shifts:0;
-    if(h>=20)return T('Lebt am Scope','Lives on the scope');
-    if(mp>=.6)return T('Teamplayer auf Frequenz','Team player on frequency');
-    if(h>=5)return T('Frequenz-Veteran','Frequency veteran');
-    if(mp<=.1&&m.shifts>=3)return T('Einzelkämpfer am Radar','Lone controller');
-    return T('Frisch auf Frequenz','Fresh on frequency');}
-
-  // ---------- slides ----------
-  function build(){
-    const S=[], m=D&&D.me, c=D&&D.community;
-    S.push({cls:'d',html:`<div class="ring"></div><div class="k1">${T('Saison 2026','Season 2026')}</div><div class="h1">AERA<br>WRAPPED</div>
-      <p class="p">${T('Deine erste Saison auf Frequenz. Stunden am Scope, dein Flughafen, dein Rang.','Your first season on frequency. Hours on the scope, your airport, your rank.')}</p>
-      ${tok()?(ERR?`<p class="err">${esc(ERR)}</p>`:`<div class="who">${D&&D.user&&D.user.avatar?`<img src="${esc(D.user.avatar)}" alt="">`:''}<span>${T('Angemeldet als','Signed in as')} ${esc(D&&D.user?D.user.name:'…')}</span></div>`)
-        :`<div class="mt"><a class="btn blue" href="/aera/auth/login?web=wrapped">${DISC}${T('Mit Discord anmelden','Sign in with Discord')}</a></div><p class="p" style="font-size:14px">${T('Dieselbe Anmeldung wie im Spiel. Nur du siehst deine Zahlen.','The same sign-in as in the game. Only you see your numbers.')}</p>`}`,hold:!D||!m});
-    if(!D)return S;
-    if(!m){
-      S.push({cls:'n',html:`<div class="k1">${T('Noch keine Schicht','No shifts yet')}</div><div class="h2">${T('Diese Saison warst du noch nicht auf Frequenz.','You haven’t been on frequency this season.')}</div>
-        <p class="p">${T('Spiel eine Schicht mit Discord-Anmeldung – nächstes Jahr bist du im Wrapped dabei.','Play a shift signed in with Discord – and you’re in next year’s Wrapped.')}</p>`});
-    } else {
-      S.push({cls:'b',html:`<div class="k1">${T('Zeit am Scope','Time on the scope')}</div><div class="huge" data-count="${m.hours}" data-dec="${m.hours<10?1:0}">0<small>h</small></div>
-        <p class="p">${T(`In <b>${SH(m.shifts)}</b> hast du Verkehr gelotst.`,`You worked traffic in <b>${SH(m.shifts)}</b>.`)}${m.first?' '+T(`Auf Frequenz seit dem ${dfmt(m.first)}.`,`On frequency since ${dfmt(m.first)}.`):''}</p>`});
-      if(m.topPct<=50)S.push({cls:'d',html:`<div class="k1">${T('Im Vergleich','Compared to everyone')}</div><div class="h2">${T('Du gehörst zu den','You are in the')}</div><div class="huge" style="margin-top:8px">TOP<br><span data-count="${m.topPct}">0</span>%</div>
-        <p class="p">${T(`aller ${nf(c.players)} Lotsen nach Zeit am Scope.`,`of all ${nf(c.players)} controllers by time on the scope.`)}</p><div class="tag">${esc(title(m))}</div>`});
-      else S.push({cls:'d',html:`<div class="k1">${T('Deine Rookie-Saison','Your rookie season')}</div><div class="h1">${T('Jeder Lotse<br>fängt mal an.','Every controller<br>starts somewhere.')}</div>
-        <p class="p">${T(`Du bist einer von ${nf(c.players)} Lotsen in AERA. Nächste Saison holst du auf.`,`You’re one of ${nf(c.players)} controllers in AERA. Next season you catch up.`)}</p><div class="tag">${esc(title(m))}</div>`});
-      const a0=m.airports[0];
-      if(a0){const mx=a0.shifts;
-        S.push({cls:'n',html:`<div class="k1">${T('Dein Flughafen','Your airport')}</div><div class="huge">${esc(a0.apt)}</div><div class="h2" style="margin-top:10px">${esc(NAMES[a0.apt]||a0.apt)}</div>
-          <p class="p">${m.shifts===1?T('Hier war deine erste Schicht.','Your first shift was here.'):T(`${nf(a0.shifts)} von ${SH(m.shifts)} hast du hier gearbeitet.`,`You worked ${nf(a0.shifts)} of your ${SH(m.shifts)} here.`)}</p>
-          ${m.airports.length>1?`<div class="list">${m.airports.slice(0,5).map(x=>`<div class="row"><span class="c">${esc(x.apt)}</span><span class="bar"><b style="width:${Math.max(4,Math.round(100*x.shifts/mx))}%"></b></span><span class="n">${nf(x.shifts)}</span></div>`).join('')}</div>`:''}`});}
-      const sp=m.shifts?Math.round(100*m.solo/m.shifts):0;
-      S.push({cls:'b',html:`<div class="k1">${T('Solo oder Team','Solo or team')}</div><div class="h1">${sp>=50?T('Meistens<br>allein.','Mostly<br>solo.'):T('Am liebsten<br>im Team.','Best with<br>a team.')}</div>
-        <div class="split"><div class="s" style="flex:${Math.max(sp,1)}">${sp>=18?sp+'%':''}</div><div class="m" style="flex:${Math.max(100-sp,1)}">${100-sp>=18?(100-sp)+'%':''}</div></div>
-        <div class="leg"><span>${T('Solo','Solo')} · ${nf(m.solo)}</span><span>Multiplayer · ${nf(m.mp)}</span></div>`});
-      const rk=Object.values(m.ranked||{}).filter(r=>r.rating!=null).sort((x,y)=>y.rating-x.rating)[0], rAny=Object.values(m.ranked||{})[0];
-      if(rk){S.push({cls:'k',html:`<div class="k1">Ranked · ${esc(rk.name)}</div><div class="huge">${esc(rk.code)}</div><div class="h2" style="margin-top:10px">${esc(rk.rank)}</div>
-          <div class="stats"><div><b data-count="${rk.rating}">0</b><span>Rating</span></div><div><b>#${nf(rk.place)}</b><span>${T(`von ${nf(rk.of)}`,`of ${nf(rk.of)}`)}</span></div><div><b data-count="${rk.best}">0</b><span>${T('Bester Score','Best score')}</span></div><div><b>${nf(rk.shifts)}</b><span>${T('Ranked-Schichten','Ranked shifts')}</span></div></div>`});}
-      else if(rAny){S.push({cls:'k',html:`<div class="k1">Ranked</div><div class="h2">${T('Fast eingestuft.','Almost placed.')}</div><p class="p">${T(`${nf(rAny.shifts)} von 3 Platzierungs-Schichten geschafft. Im neuen Jahr holst du dir deinen Rang.`,`${nf(rAny.shifts)} of 3 placement shifts done. Grab your rank in the new year.`)}</p>`});}
-      const rp=m.replays||{};
-      if(rp.busiest&&rp.busiest.n){const b=rp.busiest;
-        S.push({cls:'d',html:`<div class="k1">${T('Deine vollste Schicht','Your busiest shift')}</div><div class="huge" data-count="${b.n}">0</div><div class="h2" style="margin-top:10px">${T('Flieger auf einmal','aircraft in one shift')}</div>
-          <p class="p">${esc(b.cs||b.apt||'')}${b.t?' · '+dfmt(b.t):''}${b.mp?' · Multiplayer':''}</p>
-          ${rp.best&&rp.best.score?`<div class="stats"><div><b data-count="${rp.best.score}">0</b><span>${T('Bester Score','Best score')}</span></div><div><b>${nf(rp.count)}</b><span>Replays</span></div></div>`:''}`});}
-    }
-    if(c&&c.players){const mx=c.airports[0]?c.airports[0].shifts:1;
-      S.push({cls:'n',html:`<div class="k1">${T('Die AERA-Community','The AERA community')}</div><div class="h2">${T('Zusammen habt ihr','Together you worked')}</div><div class="huge" style="margin-top:8px"><span data-count="${c.hours}">0</span><small>h</small></div>
-        <p class="p">${T(`${nf(c.shifts)} Schichten, ${nf(c.players)} Lotsen, ${c.mpShare}% davon im Multiplayer.`,`${nf(c.shifts)} shifts, ${nf(c.players)} controllers, ${c.mpShare}% of them in multiplayer.`)}</p>
-        <div class="list">${c.airports.map(x=>`<div class="row"><span class="c">${esc(x.apt)}</span><span class="bar"><b style="width:${Math.max(4,Math.round(100*x.shifts/mx))}%"></b></span><span class="n">${nf(x.shifts)}</span></div>`).join('')}</div>`});}
-    if(m){S.push({cls:'k end',html:`<div class="k1">${T('Deine Karte','Your card')}</div><img class="card" id="card" alt="${T('Deine AERA-Wrapped-Karte','Your AERA Wrapped card')}">
-      <div class="acts"><button class="btn blue" id="bShare">${T('Teilen','Share')}</button><button class="btn gh" id="bSave">${T('Bild speichern','Save image')}</button><button class="btn gh" id="bAgain">${T('Nochmal ansehen','Watch again')}</button></div>`,hold:true,end:true});}
-    else S.push({cls:'k end',html:`<div class="k1">${T('Wir sehen uns 2027','See you in 2027')}</div><div class="h1" style="margin-top:20%">${T('Danke fürs<br>Lotsen.','Thanks for<br>controlling.')}</div>
-      <div class="acts"><a class="btn blue" href="https://discord.gg/aera" target="_blank" rel="noopener">${DISC}Discord</a><button class="btn gh" id="bAgain">${T('Nochmal ansehen','Watch again')}</button></div>`,hold:true,end:true});
-    return S;}
-
-  function render(){slides=build();
-    $('slides').innerHTML=slides.map((s,i)=>`<section class="slide ${s.cls}" data-i="${i}">${s.html}</section>`).join('');
-    $('bars').innerHTML=slides.map(()=>'<i><b></b></i>').join('');
-    document.querySelectorAll('.top [data-lang]').forEach(b=>b.classList.toggle('on',b.dataset.lang===L));document.documentElement.lang=L;
-    wire(); go(Math.min(cur,slides.length-1));}
-
-  // ---------- playback ----------
-  function go(i){cur=Math.max(0,Math.min(slides.length-1,i));
-    document.querySelectorAll('.slide').forEach((el,k)=>el.classList.toggle('on',k===cur));
-    document.querySelectorAll('.bars i b').forEach((b,k)=>{b.style.width=k<cur?'100%':'0';});
-    const el=document.querySelector(`.slide[data-i="${cur}"]`); count(el);
-    if(slides[cur].end)drawCard();
-    t0=performance.now(); cancelAnimationFrame(timer); if(!slides[cur].hold&&!reduce)timer=requestAnimationFrame(tick);
-    else{const b=document.querySelectorAll('.bars i b')[cur];if(b)b.style.width=slides[cur].hold?'100%':'0';}}
-  function tick(now){if(document.hidden){t0=now-((parseFloat(document.querySelectorAll('.bars i b')[cur].style.width)||0)/100*DUR);timer=requestAnimationFrame(tick);return;}
-    const f=Math.min(1,(now-t0)/DUR);const b=document.querySelectorAll('.bars i b')[cur];if(b)b.style.width=(f*100)+'%';
-    if(f>=1){go(cur+1);return;}timer=requestAnimationFrame(tick);}
-  function count(el){if(!el)return;el.querySelectorAll('[data-count]').forEach(n=>{const to=+n.dataset.count||0,dec=+n.dataset.dec||0,small=n.querySelector('small');const fmt=v=>(dec?v.toLocaleString(L==='de'?'de-DE':'en-GB',{minimumFractionDigits:dec,maximumFractionDigits:dec}):nf(Math.round(v)))+(small?'<small>h</small>':'');
-      if(reduce){n.innerHTML=fmt(to);return;}const s=performance.now(),d=1100;const st=now=>{const k=Math.min(1,(now-s)/d),e=1-Math.pow(1-k,3);n.innerHTML=fmt(to*e);if(k<1)requestAnimationFrame(st);};requestAnimationFrame(st);});}
-  function wire(){
-    $('tapL').onclick=()=>go(cur-1);$('tapR').onclick=()=>{if(!slides[cur].end)go(cur+1);};
-    const a=$('bAgain');if(a)a.onclick=e=>{e.stopPropagation();go(0);};
-    const s=$('bShare');if(s)s.onclick=share;const v=$('bSave');if(v)v.onclick=saveImg;}
-  document.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key===' '){e.preventDefault();go(cur+1);}if(e.key==='ArrowLeft')go(cur-1);});
-  document.querySelector('.top .lang').addEventListener('click',e=>{const b=e.target.closest('[data-lang]');if(!b)return;L=b.dataset.lang;try{localStorage.setItem('lang',L);}catch(_){}card=null;render();});
-
-  // ---------- share card 1080×1920 ----------
-  function drawCard(){const img=$('card');if(!img||!D||!D.me)return;if(card){img.src=card.url;return;}
-    const m=D.me,W=1080,H=1920,cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d');
-    const BIG='"Arial Black","Arial Bold",Arial,Helvetica,sans-serif',TX='Arial,Helvetica,sans-serif';
-    g.fillStyle='#07111f';g.fillRect(0,0,W,H);
-    g.fillStyle='#1e88e5';g.fillRect(0,0,W,700);
-    // soft rings, eased fade (no hard linear edge)
-    const rg=g.createRadialGradient(W*.92,640,40,W*.92,640,620);[[0,'rgba(255,255,255,.16)'],[.35,'rgba(255,255,255,.08)'],[.7,'rgba(255,255,255,.02)'],[1,'rgba(255,255,255,0)']].forEach(([o,c])=>rg.addColorStop(o,c));g.fillStyle=rg;g.fillRect(0,0,W,700);
-    g.fillStyle='#fff';g.font=`700 34px ${TX}`;g.fillText('AERA WRAPPED 2026',72,110);
-    g.font=`700 40px ${TX}`;g.fillText(fit(g,D.user.name||'',W-144),72,182);
-    g.font=`900 300px ${BIG}`;const hs=(m.hours<10?m.hours.toFixed(1).replace('.',L==='de'?',':'.'):nf(Math.round(m.hours)));g.fillText(hs,64,520);
-    const hw=g.measureText(hs).width;g.font=`900 110px ${BIG}`;g.fillText('h',64+hw+14,520);
-    g.font=`700 40px ${TX}`;g.fillText(T('am Scope','on the scope')+' · '+SH(m.shifts),72,610);
-    const cells=[[m.airports[0]?m.airports[0].apt:'–',T('Lieblingsflughafen','Favourite airport')],m.topPct<=50?['TOP '+m.topPct+'%',T('aller Lotsen','of all controllers')]:[nf(m.shifts),T(m.shifts===1?'Schicht':'Schichten',m.shifts===1?'shift':'shifts')]];
-    const rk=Object.values(m.ranked||{}).filter(r=>r.rating!=null).sort((x,y)=>y.rating-x.rating)[0];
-    cells.push(rk?[rk.code,rk.rank]:[nf(m.mp),T('Multiplayer-Schichten','Multiplayer shifts')]);
-    const rp=m.replays||{};cells.push(rp.busiest&&rp.busiest.n?[nf(rp.busiest.n),T('Flieger in einer Schicht','aircraft in one shift')]:[nf(m.solo),T('Solo-Schichten','Solo shifts')]);
-    cells.forEach((c,i)=>{const x=72+(i%2)*480,y=800+Math.floor(i/2)*330;g.fillStyle='#0b1d33';rr(g,x,y,456,300,28);g.fill();
-      g.fillStyle='#fff';let fs=96;do{g.font=`900 ${fs}px ${BIG}`;fs-=4;}while(fs>40&&g.measureText(c[0]).width>392);g.fillText(fit(g,c[0],392),x+34,y+150);g.fillStyle='#8cc8ff';g.font=`700 32px ${TX}`;g.fillText(fit(g,c[1],400),x+34,y+222);});
-    g.fillStyle='#fff';g.font=`900 64px ${BIG}`;g.fillText(fit(g,title(m),W-144),72,1580);
-    g.fillStyle='#8597ad';g.font=`700 34px ${TX}`;g.fillText('aerastudios.de/aera/wrapped',72,1800);
-    const ic=new Image();ic.onload=()=>{g.drawImage(ic,W-72-96,1740,96,86);done();};ic.onerror=done;ic.src='/img/aera-icon.png';
-    function done(){cv.toBlob(b=>{if(!b)return;card={blob:b,url:URL.createObjectURL(b)};img.src=card.url;},'image/png');}}
-  function rr(g,x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath();}
-  function fit(g,s,w){s=String(s);if(g.measureText(s).width<=w)return s;while(s.length>1&&g.measureText(s+'…').width>w)s=s.slice(0,-1);return s+'…';}
-  async function share(e){e.stopPropagation();if(!card)return;const f=new File([card.blob],'aera-wrapped-2026.png',{type:'image/png'});
-    if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:'AERA Wrapped 2026',text:T('Meine AERA-Saison 2026 ✈️ aerastudios.de/aera/wrapped','My AERA season 2026 ✈️ aerastudios.de/aera/wrapped')});}catch(_){}}else saveImg(e);}
-  function saveImg(e){if(e)e.stopPropagation();if(!card)return;const a=document.createElement('a');a.href=card.url;a.download='aera-wrapped-2026.png';document.body.appendChild(a);a.click();a.remove();}
-
-  // ---------- data ----------
-  async function load(){if(!tok()){render();return;}
-    try{const r=await api('/api/aera/wrapped');if(r.status===401){try{localStorage.removeItem(TK);}catch(_){}render();return;}
-      if(!r.ok)throw 0;D=await r.json();}catch(_){ERR=T('Server gerade nicht erreichbar – versuch es gleich nochmal.','Server not reachable right now – try again in a moment.');}
-    render();}
-  render();load();
-})();
-</script>
+<script src="/aera-wrapped.js?v=1"></script>
 </body>
 </html>

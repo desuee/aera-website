@@ -771,7 +771,7 @@ async function handle(req, res, u, p, send, readJson) {
   }
   // AERA Wrapped (website only): what the server already knows about a player – activity from the live pings,
   // ranked, saved replays – plus the numbers of the whole community. Nothing new is collected for this.
-  if (p === '/api/aera/wrapped') { J(200, wrapped(me)); return true; }
+  if (p === '/api/aera/wrapped') { const o = wrapped(me); if (o.me) { try { o.me.rec = await wrapReplays(String(me.id)); } catch (e) { console.warn('wrapped', e.message); o.me.rec = null; } } J(200, o); return true; }
   if (p === '/api/aera/me') { const e = DB.users[me.id]; J(200, { user: { id: me.id, name: me.name, avatar: me.avatar }, ranked: Object.fromEntries(Object.keys(QUEUES).map(q => [q, qPub(e && e.q[q])])) }); return true; }
   if (p === '/api/aera/ranked/start' && req.method === 'POST') {
     const b = await readJson(req); const q = String(b.q || '');
@@ -821,14 +821,64 @@ function wrapped(me) {
   for (const q of Object.keys(QUEUES)) { const x = e && e.q && e.q[q]; if (!x || !x.n) continue; const pub = qPub(x);
     const place = pub.rating == null ? null : Object.values(DB.users).filter(u => u.q && u.q[q] && u.q[q].n >= PLACEMENT && u.q[q].r > x.r).length + 1;
     const of = Object.values(DB.users).filter(u => u.q && u.q[q] && u.q[q].n >= PLACEMENT).length;
-    ranked[q] = { name: QUEUES[q], shifts: x.n, best: x.best || 0, rating: pub.rating, rank: pub.rank, code: pub.code, lvl: pub.lvl, place, of }; }
-  const R = (DB.replays && DB.replays[id]) || [];
-  const best = R.reduce((b, r) => (+r.score || 0) > (+(b && b.score) || 0) ? r : b, null), busy = R.reduce((b, r) => (+r.n || 0) > (+(b && b.n) || 0) ? r : b, null);
-  const pick = r => r && { apt: r.apt, cs: r.cs, n: r.n, score: r.score, dur: r.dur, t: r.t0 || r.t, mp: !!r.room };
+    ranked[q] = { name: QUEUES[q], shifts: x.n, best: x.best || 0, rating: pub.rating, rank: pub.rank, code: pub.code, lvl: pub.lvl, place, of, hist: (x.hist || []).slice(-24).map(h => h.r) }; }
   out.me = { first: a.first || null, minutes: Math.round(mins), hours: Math.round(mins / 6) / 10, shifts: a.shifts, solo: a.solo || 0, mp: a.mp || 0,
     airports: apts.map(([apt, n]) => ({ apt, shifts: n })), topPct: pct, ranked,
-    replays: { count: R.length, aircraft: R.reduce((s, r) => s + (+r.n || 0), 0), best: pick(best), busiest: pick(busy) } };
+    log: ((DB.replays && DB.replays[id]) || []).map(r => [r.t0 || r.t, Math.round(r.dur || 0)]) };
   return out;
+}
+
+// What the saved replays of one player add up to. Replay files are big, so every file is read once, without blocking the
+// multiplayer relay (one file at a time, async), and its digest is kept in DATA_DIR/wrapped/<user>.json.
+const WRAP_DIR = DATA_DIR ? path.join(DATA_DIR, 'wrapped') : path.join(os.tmpdir(), 'aera-wrapped'), WRAP_V = 1, WRAP_BUSY = new Map();
+const gunzip = require('util').promisify(zlib.gunzip);
+// typical number of seats per type (usual airline layouts) – only for the "people on board" estimate; freighters and unknown types are left out
+const SEATS = { A318: 118, A319: 140, A320: 170, A321: 200, A19N: 140, A20N: 174, A21N: 210, A332: 260, A333: 290, A339: 290, A343: 280, A346: 300, A359: 300, A35K: 350, A388: 500, B733: 140, B734: 150, B737: 140, B738: 180, B739: 185, B37M: 160, B38M: 185, B39M: 190, B744: 370, B748: 364, B752: 200, B753: 230, B763: 240, B764: 245, B772: 310, B77W: 360, B788: 250, B789: 290, B78X: 320, BCS1: 110, BCS3: 145, CRJ7: 70, CRJ9: 90, CRJX: 100, DH8D: 76, AT45: 48, AT72: 70, AT75: 70, AT76: 70, E170: 72, E75L: 76, E75S: 76, E190: 100, E195: 118, E290: 104, E295: 132, RJ85: 95, RJ1H: 100, SU95: 98, F100: 100 };
+const CARGO = new Set(['FDX', 'UPS', 'GEC', 'BCS', 'DHK', 'DHL', 'CLX', 'BOX', 'GTI', 'ABW', 'TAY', 'NPT', 'MPH', 'ABR', 'SWN', 'CKS', 'TGX']);
+const bump = (o, k, n = 1) => { if (k) o[k] = (o[k] || 0) + n; };
+const cut = (o, n) => Object.fromEntries(Object.entries(o).sort((a, b) => b[1] - a[1]).slice(0, n));
+function wrapDigest(R) {
+  const d = { n: R.ac.length, dur: R.meta.dur, apt: R.meta.apt, mode: R.meta.mode, cs: R.meta.cs, score: R.meta.score, t0: R.meta.t0, room: !!R.meta.room, tx: 0, bad: 0, land: 0, nm: 0, peak: 0, pax: 0, heavy: 0, air: {}, typ: {}, dst: {} };
+  for (const a of R.ac) { const al = /^[A-Z]{3}\d/.test(a.cs) ? a.cs.slice(0, 3) : ''; bump(d.air, al); bump(d.typ, a.type); if (a.wake === 'H' || a.wake === 'J') d.heavy++;
+    if (!CARGO.has(al)) d.pax += Math.round((SEATS[a.type] || 0) * 0.8);
+    for (const x of [a.adep, a.ades]) if (x && x !== R.meta.apt && /^[A-Z]{4}$/.test(x)) bump(d.dst, x); }
+  for (const e of R.ev) { if (e[1] === 'atc') d.tx++; else if (e[1] === 'bad') d.bad++; else if (e[1] === 'good' && /landed|gelandet/i.test(e[2])) d.land++; }
+  const last = [], bk = [], cnt = {};
+  for (const q of R.p) { const l = last[q[0]], dt = l ? q[1] - l[1] : 0;
+    if (l && dt > 0 && dt <= 30) { const y = (q[2] - l[2]) / 1e4 * 60, x = (q[3] - l[3]) / 1e4 * 60 * Math.cos(q[2] / 1e4 * Math.PI / 180), m = Math.hypot(x, y); if (m < 8) d.nm += m; }
+    last[q[0]] = q; const b = q[1] / 5 | 0; if (bk[q[0]] !== b) { bk[q[0]] = b; cnt[b] = (cnt[b] || 0) + 1; } }
+  for (const k in cnt) if (cnt[k] > d.peak) d.peak = cnt[k];
+  d.nm = Math.round(d.nm); d.air = cut(d.air, 25); d.typ = cut(d.typ, 25); d.dst = cut(d.dst, 60); return d;
+}
+// the busiest shift as light-weight tracks (x / y in 1/1000 NM around the airport, t in s) for the playback and the share card
+function wrapTracks(R) {
+  const m = R.meta, c = Math.cos(m.lat0 * Math.PI / 180), xy = (la, lo) => [Math.round((lo - m.lon0) * 60 * c * 1000), Math.round((la - m.lat0) * 60 * 1000)];
+  const T = R.ac.map(() => []); for (const q of R.p) T[q[0]].push(q);
+  const ac = T.map((q, i) => { if (q.length < 6) return null; q.sort((a, b) => a[1] - b[1]); const st = Math.max(1, Math.ceil(q.length / 64)), o = [];
+    for (let k = 0; k < q.length; k += st) o.push(q[k]); if (o[o.length - 1] !== q[q.length - 1]) o.push(q[q.length - 1]);
+    return { cs: R.ac[i].cs, ty: R.ac[i].type, p: o.map(k => [k[1], ...xy(k[2] / 1e4, k[3] / 1e4), k[4]]) }; }).filter(Boolean).sort((a, b) => b.p.length - a.p.length).slice(0, 70);
+  return { apt: m.apt, cs: m.cs, mode: m.mode, dur: m.dur, t0: m.t0, ac, rwy: m.rwy.map(r => [...xy(r[1], r[2]), ...xy(r[3], r[4])]), foot: m.foot.slice(0, 120).map(q => xy(q[0], q[1])) };
+}
+function wrapReplays(id) { if (WRAP_BUSY.has(id)) return WRAP_BUSY.get(id); const pr = wrapRun(id).finally(() => WRAP_BUSY.delete(id)); WRAP_BUSY.set(id, pr); return pr; }
+async function wrapRun(id) {
+  const L = ((DB.replays && DB.replays[id]) || []).slice(0, REPLAY_KEEP); if (!L.length) return null;
+  const file = path.join(WRAP_DIR, id.replace(/[^\w-]/g, '') + '.json'); let C = null;
+  try { C = JSON.parse(await fs.promises.readFile(file, 'utf8')); } catch (_) {}
+  if (!C || C.v !== WRAP_V) C = { v: WRAP_V, d: {}, tr: null };
+  const d = {}; let ch = false;
+  const read = async r => { const R = JSON.parse((await gunzip(await fs.promises.readFile(rpFile(r.id)))).toString()); await new Promise(k => setImmediate(k)); return R; };
+  for (const r of L) { if (C.d[r.id]) { d[r.id] = C.d[r.id]; continue; } try { d[r.id] = wrapDigest(await read(r)); ch = true; } catch (_) {} }
+  const ids = Object.keys(d); if (!ids.length) return null;
+  const busy = ids.reduce((b, k) => d[k].n > d[b].n ? k : b, ids[0]); let tr = C.tr && C.tr.id === busy ? C.tr : null;
+  if (!tr) { try { tr = Object.assign({ id: busy }, wrapTracks(await read({ id: busy }))); ch = true; } catch (_) {} }
+  if (ch || ids.length !== Object.keys(C.d).length) { try { await fs.promises.mkdir(WRAP_DIR, { recursive: true }); await fs.promises.writeFile(file, JSON.stringify({ v: WRAP_V, d, tr })); } catch (e) { console.warn('wrapped cache', e.message); } }
+  const S = ids.map(k => d[k]), sum = k => S.reduce((n, x) => n + (x[k] || 0), 0), merge = k => { const o = {}; for (const x of S) for (const [a, n] of Object.entries(x[k])) bump(o, a, n); return o; };
+  const top = (o, n) => Object.entries(o).sort((a, b) => b[1] - a[1]).slice(0, n), pos = {}, dst = merge('dst'), air = merge('air');
+  for (const x of S) { const k = x.mode === 'ctr' ? 'CTR' : (String(x.cs).split('_').pop() || ''); bump(pos, ({ INT: 'APP', FIN: 'APP', DIR: 'APP', ARR: 'APP', RHN: 'CTR', TC: 'CTR' })[k] || (['DEL', 'GND', 'TWR', 'APP', 'DEP', 'CTR'].includes(k) ? k : x.mode === 'twr' ? 'TWR' : 'APP')); }
+  const B = d[busy], best = S.reduce((b, x) => x.score > b.score ? x : b, S[0]), long = S.reduce((b, x) => x.dur > b.dur ? x : b, S[0]);
+  return { shifts: S.length, aircraft: sum('n'), tx: sum('tx'), bad: sum('bad'), clean: S.filter(x => !x.bad).length, land: sum('land'), nm: sum('nm'), pax: sum('pax'), heavy: sum('heavy'), peak: Math.max(...S.map(x => x.peak)),
+    airlines: top(air, 5), airlineCount: Object.keys(air).length, types: top(merge('typ'), 5), routes: top(dst, 5), airports: Object.keys(dst).length, pos: top(pos, 6),
+    busiest: { n: B.n, peak: B.peak, cs: B.cs, apt: B.apt, t: B.t0, tx: B.tx, dur: B.dur, mp: B.room }, best: { score: best.score, cs: best.cs, t: best.t0 }, longest: { dur: long.dur, cs: long.cs }, tracks: tr };
 }
 
 // ---------------- multiplayer rooms (WebSocket relay) ----------------
