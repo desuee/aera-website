@@ -12,13 +12,23 @@
     "de": "Hat AERA erfunden und entwickelt alles – vom Radar über den Funk bis zu den Stimmen.",
     "en": "Created AERA and builds everything – from the radar to the radio and the voices."
    },
-   "avatar": "/img/logo.png",
-   "links": [
-    {
-     "label": "dev-dsue.de",
-     "url": "https://www.dev-dsue.de"
-    }
-   ]
+   "avatar": "https://cdn.discordapp.com/attachments/1580211841270030386/1585062936815345777/IMG_2917.JPG?ex=6b2c4c65&is=6b2afae5&hm=28d106d2db1574e69eecc956a8ad91d59946fd156e961f3abc36bc89ce48ffcb&",
+   "links": []
+  },
+  {
+   "name": "Kosmisch",
+   "real": "Vincent",
+   "role": {
+    "de": "Chief Systems Engineer",
+    "en": "Chief Systems Engineer"
+   },
+   "lead": true,
+   "bio": {
+    "de": "Kosmisch is my biggest support in developing the game, he does everything for free as an hobby and is a big aviation enthusiast.",
+    "en": "Kosmisch is my biggest support in developing the game, he does everything for free as an hobby and is a big aviation enthusiast."
+   },
+   "avatar": "https://cdn.discordapp.com/attachments/1580211841270030386/1585062805491687534/IMG_2290.JPEG?ex=6b2c4c45&is=6b2afac5&hm=a619c05c4bc5e712a273867a87321037a002bc26a5ca74be13739be78833fe9e&",
+   "links": []
   }
  ],
  "roles": [
