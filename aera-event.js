@@ -19,13 +19,19 @@
     if(ADMIN){try{localStorage.setItem('lang',b.dataset.lang);}catch(_){}document.documentElement.lang=b.dataset.lang;
       document.querySelectorAll('[data-lang]').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('[data-de]').forEach(el=>{el.textContent=el.dataset[b.dataset.lang]||el.dataset.de;});}
     setTimeout(()=>{if(REDRAW)REDRAW();},30);});
-  // positions per airport – multiplayer split seats (Frankfurt N/S tower, W/E ground · Heathrow 1/2/3 GND, INT, FIN, TC)
-  const APTS={EDDF:'Frankfurt (EDDF)',EGLL:'London Heathrow (EGLL)'};
+  // positions per airport – multiplayer split seats (Frankfurt N/S tower, W/E ground · Heathrow 1/2/3 GND, INT, FIN, TC · München N/S tower, N/S ground, apron 1/2/3)
+  const APTS={EDDF:'Frankfurt (EDDF)',EDDK:'Köln/Bonn (EDDK)',EDDL:'Düsseldorf (EDDL)',EDDM:'München (EDDM)',EGLL:'London Heathrow (EGLL)',LFLL:'Lyon Saint-Exupéry (LFLL)',LKPR:'Praha (LKPR)'};
   const POSL={
     EDDF:{DEL:['DEL','Delivery'],GND:['GND','Ground'],GNDW:['W_GND','West Ground'],GNDE:['E_GND','East Ground'],TWR:['TWR','Tower'],TWRN:['N_TWR','Tower North 25R/07L'],TWRS:['S_TWR','Tower South 25L/07R/18'],
       APP:['APP','Approach'],ARR:['ARR','Arrival'],DEP:['DEP','Departure'],CTR:['CTR','Langen Radar'],RHN:['RHN','Rhein Radar']},
     EGLL:{DEL:['DEL','Delivery 121.980'],GND:['GND','Ground'],GNDE:['1_GND','Ground 1 · 121.905'],GNDC:['2_GND','Ground 2 · 121.705'],GNDW:['3_GND','Ground 3 · 121.855'],TWR:['TWR','Tower'],
-      TWRN:['N_TWR','Tower North 118.705'],TWRS:['S_TWR','Tower South 118.505'],APP:['INT','Director INT 119.730'],ARR:['FIN','Director FIN 120.400'],CTR:['TC','London Control TC']}};
+      TWRN:['N_TWR','Tower North 118.705'],TWRS:['S_TWR','Tower South 118.505'],APP:['INT','Director INT 119.730'],ARR:['FIN','Director FIN 120.400'],CTR:['TC','London Control TC']},
+    EDDM:{DEL:['DEL','Delivery'],GND:['GND','Ground'],GNDW:['N_GND','Ground North'],GNDE:['S_GND','Ground South'],GNDA1:['1_GND','Apron 1'],GNDA2:['2_GND','Apron 2'],GNDA3:['3_GND','Apron 3'],TWR:['TWR','Tower'],TWRN:['N_TWR','Tower North 26R/08L'],TWRS:['S_TWR','Tower South 26L/08R'],
+      APP:['APP','Approach'],ARR:['ARR','Arrival'],DEP:['DEP','Departure'],CTR:['CTR','München Radar']},
+    EDDK:{DEL:['DEL','Delivery'],GND:['GND','Ground'],TWR:['TWR','Tower'],APP:['APP','Approach'],ARR:['ARR','Arrival'],DEP:['DEP','Departure'],CTR:['CTR','Langen Radar']},
+    EDDL:{DEL:['DEL','Delivery'],GND:['GND','Ground'],TWR:['TWR','Tower'],APP:['APP','Approach'],ARR:['ARR','Arrival'],DEP:['DEP','Departure'],CTR:['CTR','Langen Radar']},
+    LFLL:{DEL:['DEL','Delivery'],GND:['GND','Ground'],TWR:['TWR','Tower'],APP:['APP','Approach'],ARR:['ARR','Arrival'],DEP:['DEP','Departure']},
+    LKPR:{DEL:['DEL','Delivery'],GND:['GND','Ground'],TWR:['TWR','Tower'],APP:['APP','Approach'],ARR:['ARR','Arrival'],DEP:['DEP','Departure'],CTR:['CTR','Praha Radar']}};
   const aptOf=ev=>(ev&&APTS[ev.apt])?ev.apt:'EDDF';
   const POSOF=apt=>Object.keys(POSL[apt]||POSL.EDDF);
   const sh=(apt,p)=>((POSL[apt]||POSL.EDDF)[p]||[p])[0];

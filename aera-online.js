@@ -274,10 +274,10 @@ async function nluRun(body) {
 const EVENT_KEY = process.env.AERA_EVENT_KEY || '';
 const ADMINS = () => (process.env.AERA_ADMIN_IDS || '').split(',').map(x => x.trim()).filter(Boolean);
 const isAdmin = me => !!me && ADMINS().includes(String(me.id));
-const EV_POS = ['DEL', 'GND', 'GNDW', 'GNDC', 'GNDE', 'TWR', 'TWRN', 'TWRS', 'APP', 'ARR', 'DEP', 'CTR', 'RHN'];   // split seats: Frankfurt N/S tower, W/E ground; Heathrow 1/2/3 GND, INT (APP), FIN (ARR), TC (CTR)
-const EV_APT = ['EDDF', 'EGLL'];
+const EV_POS = ['DEL', 'GND', 'GNDW', 'GNDC', 'GNDE', 'GNDA1', 'GNDA2', 'GNDA3', 'TWR', 'TWRN', 'TWRS', 'APP', 'ARR', 'DEP', 'CTR', 'RHN'];   // split seats: Frankfurt N/S tower, W/E ground; Heathrow 1/2/3 GND, INT (APP), FIN (ARR), TC (CTR); München N/S tower, N/S ground, apron 1/2/3
+// events can run at every airport that is playable in AERA (PLAY_APT)
 const DAPI = () => (process.env.DISCORD_API_URL || 'https://discord.com/api/v10').replace(/\/$/, '');   // test override, like beta.js
-const EV_TWR = ['TWR', 'TWRN', 'TWRS'], EV_GND = ['DEL', 'GND', 'GNDW', 'GNDC', 'GNDE'];
+const EV_TWR = ['TWR', 'TWRN', 'TWRS'], EV_GND = ['DEL', 'GND', 'GNDW', 'GNDC', 'GNDE', 'GNDA1', 'GNDA2', 'GNDA3'];
 // event managers: AERA admins plus everyone with the Discord role "Event Manager" (or the roles in AERA_EVENT_ROLE_IDS)
 let EVR = { t: 0, ids: [] };
 async function evRoleIds() {
@@ -308,7 +308,7 @@ function evClean(b, old) {
     const keep = old && old.groups.find(x => x.n === n);
     return { n, lang: String(g.lang || '').slice(0, 8), code: keep ? keep.code : null, host: tw ? tw.id : null, members };
   });
-  const ev = { id: String(b.id || 'event').slice(0, 40), name: String(b.name || 'AERA Event').slice(0, 80), apt: EV_APT.includes(String(b.apt || '').toUpperCase()) ? String(b.apt).toUpperCase() : 'EDDF', start: +b.start || 0, meet: +b.meet || 0, end: +b.end || 0,
+  const ev = { id: String(b.id || 'event').slice(0, 40), name: String(b.name || 'AERA Event').slice(0, 80), apt: PLAY_APT.includes(String(b.apt || '').toUpperCase()) ? String(b.apt).toUpperCase() : 'EDDF', start: +b.start || 0, meet: +b.meet || 0, end: +b.end || 0,
     split: b.split !== false, lvl: Math.max(0, Math.min(3, b.lvl == null ? 1 : +b.lvl)), len: Math.max(30, Math.min(180, +b.len || 120)),
     state: old && old.id === String(b.id || 'event') ? old.state : 'scheduled', t0: old && old.id === String(b.id || 'event') ? old.t0 : null, seed: old && old.id === String(b.id || 'event') ? old.seed : null, groups,
     signups: (old && old.id === String(b.id || 'event') && old.signups) || {}, signupOpen: b.signupOpen !== false,
@@ -567,7 +567,7 @@ async function handle(req, res, u, p, send, readJson) {
     const ret = String(u.searchParams.get('ret') || '');
     const cookies = [`aera_ostate=${state}; HttpOnly; SameSite=Lax; Max-Age=600; Path=/aera/auth${secure(req)}`];
     // 0.17.5: sign-in on the website (replay page): back to /aera/replay with the token
-    cookies.push(['replay', 'event', 'addons'].includes(u.searchParams.get('web')) ? `aera_oweb=${u.searchParams.get('web')}; HttpOnly; SameSite=Lax; Max-Age=600; Path=/aera/auth${secure(req)}` : `aera_oweb=; Max-Age=0; Path=/aera/auth`);
+    cookies.push(['replay', 'event', 'addons', 'wrapped'].includes(u.searchParams.get('web')) ? `aera_oweb=${u.searchParams.get('web')}; HttpOnly; SameSite=Lax; Max-Age=600; Path=/aera/auth${secure(req)}` : `aera_oweb=; Max-Age=0; Path=/aera/auth`);
     cookies.push(RET_OK(ret) ? `aera_oret=${encodeURIComponent(ret)}; HttpOnly; SameSite=Lax; Max-Age=600; Path=/aera/auth${secure(req)}` : `aera_oret=; Max-Age=0; Path=/aera/auth`);
     res.writeHead(302, { Location: 'https://discord.com/oauth2/authorize?' + q, 'Set-Cookie': cookies, 'Cache-Control': 'no-store' });
     res.end(); return true;
@@ -592,7 +592,7 @@ async function handle(req, res, u, p, send, readJson) {
     } catch (e) { console.warn('aera callback', e.message); return fail('discord'); }
   }
   if (p === '/aera/auth/done') {
-    if (['replay', 'event', 'addons'].includes(cookie(req, 'aera_oweb'))) { const nonce = crypto.randomBytes(12).toString('base64'); const slug = cookie(req, 'aera_oweb');
+    if (['replay', 'event', 'addons', 'wrapped'].includes(cookie(req, 'aera_oweb'))) { const nonce = crypto.randomBytes(12).toString('base64'); const slug = cookie(req, 'aera_oweb');
       send(res, 200, page('AERA', `<p id="m">Signed in …</p><script nonce="${nonce}">(function(){var h=location.hash.slice(1);location.replace('/aera/${slug}'+(/^t=/.test(h)?'#login='+h.slice(2):'#e=1'));})();</script>`), 'text/html; charset=utf-8',
         { 'Set-Cookie': 'aera_oweb=; Max-Age=0; Path=/aera/auth', 'Content-Security-Policy': `default-src 'none'; style-src 'unsafe-inline'; script-src 'nonce-${nonce}'; base-uri 'none'; frame-ancestors 'none'` }); return true; }
     let ret = ''; try { ret = decodeURIComponent(cookie(req, 'aera_oret') || ''); } catch (_) { ret = ''; }
@@ -769,6 +769,9 @@ async function handle(req, res, u, p, send, readJson) {
     if (!ids.includes(String(me.id))) { J(403, { error: 'no access' }); return true; }
     J(200, { ok: true, name: me.name }); return true;
   }
+  // AERA Wrapped (website only): what the server already knows about a player – activity from the live pings,
+  // ranked, saved replays – plus the numbers of the whole community. Nothing new is collected for this.
+  if (p === '/api/aera/wrapped') { J(200, wrapped(me)); return true; }
   if (p === '/api/aera/me') { const e = DB.users[me.id]; J(200, { user: { id: me.id, name: me.name, avatar: me.avatar }, ranked: Object.fromEntries(Object.keys(QUEUES).map(q => [q, qPub(e && e.q[q])])) }); return true; }
   if (p === '/api/aera/ranked/start' && req.method === 'POST') {
     const b = await readJson(req); const q = String(b.q || '');
@@ -795,6 +798,37 @@ async function handle(req, res, u, p, send, readJson) {
     J(200, { perf: P, before, ...pub, place }); return true;
   }
   J(404, { error: 'Not found' }); return true;
+}
+
+// ---------------- AERA Wrapped ----------------
+function wrapped(me) {
+  const id = String(me.id), A = DB.act || {}, all = Object.entries(A).filter(([, a]) => a && a.shifts > 0);
+  const tot = { players: all.length, min: 0, shifts: 0, solo: 0, mp: 0, apts: {} };
+  for (const [, a] of all) { tot.min += a.min || 0; tot.shifts += a.shifts || 0; tot.solo += a.solo || 0; tot.mp += a.mp || 0;
+    for (const [k, n] of Object.entries(a.apts || {})) tot.apts[k] = (tot.apts[k] || 0) + n; }
+  const top = o => Object.entries(o || {}).sort((x, y) => y[1] - x[1]);
+  const since = all.length ? Math.min(...all.map(([, a]) => a.first || Date.now())) : null;
+  const community = { players: tot.players, hours: Math.round(tot.min / 60), shifts: tot.shifts, mpShare: tot.shifts ? Math.round(100 * tot.mp / tot.shifts) : 0,
+    airports: top(tot.apts).slice(0, 5).map(([apt, n]) => ({ apt, shifts: n })), since };
+  const a = A[id];
+  const out = { user: { name: me.name, avatar: me.avatar || '' }, community, since, me: null };
+  if (!a || !a.shifts) return out;
+  const mins = a.min || 0, apts = top(a.apts);
+  // share of players with fewer minutes (ties count half) → "top x %"
+  const below = all.filter(([, x]) => (x.min || 0) < mins).length, same = all.filter(([, x]) => (x.min || 0) === mins).length - 1;
+  const pct = all.length > 1 ? Math.max(1, Math.round(100 - 100 * (below + same / 2) / (all.length - 1))) : 1;
+  const ranked = {}; const e = DB.users && DB.users[id];
+  for (const q of Object.keys(QUEUES)) { const x = e && e.q && e.q[q]; if (!x || !x.n) continue; const pub = qPub(x);
+    const place = pub.rating == null ? null : Object.values(DB.users).filter(u => u.q && u.q[q] && u.q[q].n >= PLACEMENT && u.q[q].r > x.r).length + 1;
+    const of = Object.values(DB.users).filter(u => u.q && u.q[q] && u.q[q].n >= PLACEMENT).length;
+    ranked[q] = { name: QUEUES[q], shifts: x.n, best: x.best || 0, rating: pub.rating, rank: pub.rank, code: pub.code, lvl: pub.lvl, place, of }; }
+  const R = (DB.replays && DB.replays[id]) || [];
+  const best = R.reduce((b, r) => (+r.score || 0) > (+(b && b.score) || 0) ? r : b, null), busy = R.reduce((b, r) => (+r.n || 0) > (+(b && b.n) || 0) ? r : b, null);
+  const pick = r => r && { apt: r.apt, cs: r.cs, n: r.n, score: r.score, dur: r.dur, t: r.t0 || r.t, mp: !!r.room };
+  out.me = { first: a.first || null, minutes: Math.round(mins), hours: Math.round(mins / 6) / 10, shifts: a.shifts, solo: a.solo || 0, mp: a.mp || 0,
+    airports: apts.map(([apt, n]) => ({ apt, shifts: n })), topPct: pct, ranked,
+    replays: { count: R.length, aircraft: R.reduce((s, r) => s + (+r.n || 0), 0), best: pick(best), busiest: pick(busy) } };
+  return out;
 }
 
 // ---------------- multiplayer rooms (WebSocket relay) ----------------
