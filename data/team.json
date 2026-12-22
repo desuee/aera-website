@@ -318,7 +318,7 @@
    },
    "name": "Game Developer – JavaScript",
    "seats": 0,
-   "taken": false,
+   "taken": true,
    "about": {
     "de": "Du entwickelst AERA und AERA Ramp Control mit: neue Features, Flughäfen und Bugfixes direkt im Spiel.",
     "en": "You build AERA and AERA Ramp Control with us: new features, airports and bug fixes right inside the game."
@@ -380,7 +380,7 @@
    },
    "name": "Backend & Multiplayer Developer – Node.js",
    "seats": 1,
-   "taken": false,
+   "taken": true,
    "about": {
     "de": "Du entwickelst AERA und AERA Ramp Control mit: neue Features, Flughäfen und Bugfixes direkt im Spiel.",
     "en": "You build AERA and AERA Ramp Control with us: new features, airports and bug fixes right inside the game."
@@ -429,60 +429,6 @@
      "Python"
     ]
    }
-  },
-  {
-   "id": "tools-bot-developer",
-   "area": {
-    "de": "Softwareentwicklung",
-    "en": "Software development"
-   },
-   "name": "Tools & Bot Developer – Python",
-   "seats": 1,
-   "taken": false,
-   "about": {
-    "de": "Du entwickelst AERA und AERA Ramp Control mit: neue Features, Flughäfen und Bugfixes direkt im Spiel.",
-    "en": "You build AERA and AERA Ramp Control with us: new features, airports and bug fixes right inside the game."
-   },
-   "tasks": {
-    "de": [
-     "Den AERA-Discord-Bot weiterentwickeln: Tickets, Beta-Verwaltung, Rollen, Bewerbungen",
-     "Interne Werkzeuge bauen, z. B. Datenimport aus AIP und OpenStreetMap",
-     "Abläufe im Team automatisieren"
-    ],
-    "en": [
-     "Develop the AERA Discord bot: tickets, beta management, roles, applications",
-     "Build internal tools, e.g. data import from AIP and OpenStreetMap",
-     "Automate team workflows"
-    ]
-   },
-   "needs": {
-    "de": [
-     "Python 3 mit async/await",
-     "discord.py oder eine andere Discord-Bibliothek",
-     "Git und GitHub, Linux-Grundlagen (systemd, SSH)",
-     "Sorgfältiger Umgang mit Tokens und Zugangsdaten",
-     "Mindestens 18 Jahre, Deutsch oder Englisch, über Discord erreichbar"
-    ],
-    "en": [
-     "Python 3 with async/await",
-     "discord.py or another Discord library",
-     "Git and GitHub, Linux basics (systemd, SSH)",
-     "Careful handling of tokens and credentials",
-     "18 or older, German or English, reachable on Discord"
-    ]
-   },
-   "nice": {
-    "de": [
-     "Discord-API: Berechtigungen, Komponenten, Modals",
-     "Datenverarbeitung: GeoJSON, CSV, PDF auslesen",
-     "GitHub Actions"
-    ],
-    "en": [
-     "Discord API: permissions, components, modals",
-     "Data processing: GeoJSON, CSV, reading PDFs",
-     "GitHub Actions"
-    ]
-   }
   }
  ],
  "filled": [
@@ -490,6 +436,8 @@
   "social",
   "atc-procedures",
   "qa",
-  "events"
+  "events",
+  "game-developer",
+  "backend-developer"
  ]
 }
