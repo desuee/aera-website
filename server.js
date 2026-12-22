@@ -405,8 +405,9 @@ async function discordStats() {
 const OLD_HOST = /(^|\.)dev-dsue\.de(:\d+)?$/i;
 const MAIN_ORIGIN = (() => { try { return new URL(process.env.PUBLIC_URL || 'https://www.dev-dsue.de').origin; } catch (_) { return 'https://www.dev-dsue.de'; } })();
 const MAIN_HOST = new URL(MAIN_ORIGIN).host;
-const SERVER = http.createServer(async (req, res) => {
-  const u = new URL(req.url, 'http://x'), p = u.pathname;
+const onRequest = async (req, res) => {
+  let u; try { u = new URL(req.url, 'http://x'); } catch { return send(res, 400, 'bad request', 'text/plain'); }   // "GET //" is no valid address and must not end the server
+  const p = u.pathname;
   try {
     if (p === '/healthz') return send(res, 200, 'ok', 'text/plain');
     if (p === '/hooks/aera-release' && req.method === 'POST') return aeraSync.hook(req, res, send);
@@ -637,6 +638,12 @@ const SERVER = http.createServer(async (req, res) => {
   } catch (e) {
     send(res, 500, { error: errText(e) });
   }
-});
+};
+// "return f()" inside onRequest hands a later error of f past its try/catch: it ends here, not the server
+const SERVER = http.createServer((req, res) => onRequest(req, res).catch(e => { console.warn('request', (e && e.message) || e); if (res.headersSent) res.destroy(); else try { send(res, 500, { error: 'server error' }); } catch {} }));
 aeraOnline.attach(SERVER);
+// Safety net: one faulty request or message must not end the server for everybody (mail, beta area, multiplayer, strips).
+// Before the port is open an error still ends the process, so a broken deploy is noticed.
+let UP = false; SERVER.on('listening', () => { UP = true; });
+for (const ev of ['uncaughtException', 'unhandledRejection']) process.on(ev, e => { console.error(ev, (e && e.stack) || e); if (!UP) process.exit(1); });
 SERVER.listen(PORT, () => console.log(`dsue Mail on :${PORT}${MOCK ? ' (MOCK)' : ''} – IMAP ${IMAP_HOST}:${IMAP_PORT}, SMTP ${SMTP_HOST}:${SMTP_PORT}`));

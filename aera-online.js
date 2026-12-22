@@ -923,8 +923,9 @@ function attach(server) {
     ws.on('pong', () => { ws.alive = true; });
     ws.send(JSON.stringify({ t: 'hello', boot: BOOT, me: { id: ws.user.id, name: ws.user.name, avatar: ws.user.avatar } }));
     if (DB.event && (evMine(DB.event, ws.user.id) || ADMINS().includes(String(ws.user.id)))) ws.send(JSON.stringify({ t: 'event', ev: evPub(DB.event) }));
-    ws.on('message', buf => {
+    const onMessage = buf => {
       let m; try { m = JSON.parse(buf); } catch { return; }
+      if (!m || typeof m !== 'object') return;
       const r = ws.room && ROOMS.get(ws.room);
       if (ws.block && ['create', 'join', 'resume', 'list'].includes(m.t)) { ws.send(JSON.stringify({ t: 'err', e: ws.block.reason === 'update' ? 'update' : 'access' })); return; }
       if (m.t === 'create') {
@@ -987,7 +988,8 @@ function attach(server) {
         if (m.to === 'all') { for (const x of r.members.values()) if (x.ws !== ws && x.ws.readyState === 1) x.ws.send(out); }
         else { const x = r.members.get(m.to === 'host' ? r.host : String(m.to)); if (x && x.ws.readyState === 1) x.ws.send(out); }
       }
-    });
+    };
+    ws.on('message', buf => { try { onMessage(buf); } catch (e) { console.warn('ws message', e.message); } });   // a malformed message must not end the server
     ws.on('close', () => {   // keep the seat for 60 s – the client reconnects and resumes
       const r = ws.room && ROOMS.get(ws.room); const me = r && r.members.get(ws.user.id);
       if (!me || me.ws !== ws) return;

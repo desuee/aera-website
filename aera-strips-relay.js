@@ -59,7 +59,8 @@ module.exports = function strips({ WebSocketServer, readToken, gate, sign, ipOf 
   }
 
   function page(ws, m) {
-    const code = String(m.code || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+    if (typeof m.code !== 'string') return refuse(ws, 'code');
+    const code = m.code.toUpperCase().replace(/[^A-Z0-9]/g, '');
     if (!CODE.test(code)) return refuse(ws, 'code');
     const r0 = ROOMS.get(code);
     if (!(r0 && r0.game) && (!mayTry(ws.ip) || ROOMS.size >= MAX_CODES)) return refuse(ws, 'slow');   // nobody can go through the codes
@@ -72,7 +73,7 @@ module.exports = function strips({ WebSocketServer, readToken, gate, sign, ipOf 
   // at most four pictures a second go out, the newest one always does
   function state(r, d) {
     if (!d || typeof d !== 'object') return;
-    r.last = JSON.stringify({ t: 's', d });
+    try { r.last = JSON.stringify({ t: 's', d }); } catch { return; }   // nested too deep
     if (r.timer) return;
     const go = () => { r.timer = null; r.sent = Date.now(); for (const p of r.pages) if (p.readyState === 1 && p.bufferedAmount < 1e6) p.send(r.last); };
     const wait = r.sent + 250 - Date.now(); if (wait <= 0) go(); else r.timer = setTimeout(go, wait);
@@ -100,7 +101,7 @@ module.exports = function strips({ WebSocketServer, readToken, gate, sign, ipOf 
   wss.on('connection', ws => {
     ws.alive = true; ws.on('pong', () => { ws.alive = true; }); ws.on('error', () => {});
     const hello = setTimeout(() => { if (!ws.role) ws.terminate(); }, 10000);
-    ws.on('message', buf => {
+    const onMessage = buf => {
       if (ws.role !== 'game' && ws.role !== 'wait' && buf.length > 4096) { ws.terminate(); return; }
       let m; try { m = JSON.parse(buf); } catch { return; }
       if (!m || typeof m !== 'object') return;
@@ -112,7 +113,8 @@ module.exports = function strips({ WebSocketServer, readToken, gate, sign, ipOf 
       const r = ws.code && ROOMS.get(ws.code); if (!r) return;
       if (ws.role === 'game') { if (m.t === 's') state(r, m.d); else if (m.t === 'bye') { leave(ws, true); ws.close(); } }
       else if (ws.role === 'page' && m.t === 'a') action(ws, r, m.a);
-    });
+    };
+    ws.on('message', buf => { try { onMessage(buf); } catch (e) { console.warn('strips message', e.message); ws.terminate(); } });   // a malformed message must not end the server
     ws.on('close', () => { clearTimeout(hello); leave(ws); const n = (open.get(ws.ip) || 1) - 1; if (n > 0) open.set(ws.ip, n); else open.delete(ws.ip); });
   });
   setInterval(() => {
