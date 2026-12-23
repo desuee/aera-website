@@ -23,6 +23,7 @@ label{display:grid;gap:6px;font-weight:700;font-size:15px;align-content:start}in
 .f{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.f .full{grid-column:1/-1}.ck{display:flex;gap:10px;align-items:flex-start;font-weight:400;font-size:16px}.ck input{width:20px;height:20px;flex:none;margin-top:2px;accent-color:var(--sky)}
 section{margin-top:34px;padding-top:26px;border-top:1px solid var(--line)}section>h2{margin-bottom:6px}
 .access{background:#fff;color:var(--navy);padding:22px 24px;display:grid;gap:12px}.access .mut{color:#4a596c}.access textarea{background:#e8eef5;border:0;color:var(--navy)}
+.lg .b{background:#e8eef5;color:var(--navy)}.lg .b:hover{background:#cfdded}.lg .b[aria-pressed=true]{background:var(--blue);color:#fff}
 .gate{padding:22px 24px;background:var(--deep);display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:center}.gate.on{background:#0b5d37}.gate p{max-width:40em}.gate.on .mut{color:#d5efe0}
 .drop{border:2px dashed #4a78ab;padding:34px 20px;text-align:center;display:grid;gap:12px;justify-items:center;margin-top:16px}.drop.over{background:var(--blue);border-color:#fff}
 .opt{display:grid;grid-template-columns:minmax(0,1fr) 220px;gap:20px;margin-top:16px;align-items:start}
@@ -36,6 +37,6 @@ section{margin-top:34px;padding-top:26px;border-top:1px solid var(--line)}sectio
 <div class="page"><aside><a href="/admin/">Zurück zum Admin</a><button class="b p" type="button" data-a="new">Neuer Kunde</button><nav class="list" id="list" aria-label="Kunden"></nav><p class="mut" id="free" style="margin-top:auto;font-size:14px"></p></aside><main id="main"><p class="mut">Wird geladen …</p></main></div>
 <div id="note" role="status" hidden></div>
 <input type="file" id="file" multiple hidden>
-<script src="/admin/kunden.js?v=1"></script>
+<script src="/admin/kunden.js?v=2"></script>
 </body>
 </html>
