@@ -102,4 +102,4 @@ Das Spiel (ab 0.20.0) schickt nach jeder Schicht eine kurze Zusammenfassung, der
 Braucht das Volume (`AERA_DATA_DIR` = `/data`). Dateien liegen unter `/data/kunden/<id>/`, das Verzeichnis dazu in `/data/kunden/index.json`.
 - Die Vorschau mit Wasserzeichen entsteht im Browser des Admins. Originale gehen erst nach „Freischalten“ raus.
 - Zugriff hat nur `kontakt@aerastudios.de`. Andere Logins: Variable `KUNDEN_USERS`, mit Komma getrennt.
-- Größte Datei 500 MB. Sind weniger als 300 MB frei, nimmt der Server nichts mehr an, damit die Spieldaten Platz behalten.
+- Größte Datei 500 MB. Sind weniger als 100 MB frei, nimmt der Server nichts mehr an, damit die Spieldaten Platz behalten.

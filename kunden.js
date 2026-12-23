@@ -11,7 +11,7 @@ const { pipeline } = require('stream/promises');
 const DATA_DIR = process.env.AERA_DATA_DIR || '', MOCK = process.env.MOCK === '1', SAFE = !!DATA_DIR || MOCK;
 const DIR = path.join(DATA_DIR || path.join(os.tmpdir(), 'aera-kunden'), 'kunden'), FILE = path.join(DIR, 'index.json');
 const USERS = (process.env.KUNDEN_USERS || 'kontakt@aerastudios.de').split(',').map(s => s.trim().toLowerCase()).filter(Boolean);
-const MAX = 500e6, KEEP_FREE = 300e6, HOURS = 12;   // größte Datei, Reserve für die Spieldaten auf demselben Volume, Dauer einer Anmeldung
+const MAX = 500e6, KEEP_FREE = 100e6, HOURS = 12;   // größte Datei, Reserve für die Spieldaten auf demselben Volume, Dauer einer Anmeldung
 const PV = { 'image/webp': 'img', 'image/jpeg': 'img', 'video/mp4': 'video', 'video/webm': 'video' };
 
 let DB = { kunden: [] };
