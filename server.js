@@ -125,6 +125,7 @@ async function withBox(s, folder, fn) {
 }
 
 const mock = MOCK ? require('./mock') : null;
+const kunden = require('./kunden');   // /kunde/<link>: Vorschau und Downloads je Kunde, /admin/kunden (see kunden.js)
 const studio = require('./studio');
 const aeraSync = require('./aera-sync').start(studio);   // AERA changelog from the GitHub releases of the beta repo
 const mailx = require('./mailx');   // HTML mails + beta inbox helpers
@@ -364,7 +365,8 @@ const ipOf = req => String(req.headers['x-forwarded-for'] || req.socket.remoteAd
 const secure = req => req.headers['x-forwarded-proto'] === 'https' ? '; Secure' : '';
 const TYPES = { html: 'text/html; charset=utf-8', css: 'text/css; charset=utf-8', js: 'application/javascript; charset=utf-8', png: 'image/png', webp: 'image/webp', jpg: 'image/jpeg', svg: 'image/svg+xml', ico: 'image/x-icon', txt: 'text/plain; charset=utf-8', webmanifest: 'application/manifest+json; charset=utf-8', woff2: 'font/woff2' };
 // public website: only these files / the img folder (never server code or package files)
-const SITE = new Set(['site.css', 'site.js', 'home.js', 'vertrag.js', 'game.js', 'flat.css', 'shell.js', 'design.html', 'kuendigen.html', 'widerruf.html', 'index.html', 'impressum.html', 'datenschutz.html', 'robots.txt', 'aera.html', 'aera.css', 'aera.js', 'aera-changelog.html', 'aera-lizenz.html', 'aera-about.html', 'aera-ranked.html', 'aera-live.html', 'aera-live-map.js', 'aera-replay.html', 'aera-event.html', 'aera-event.js', 'aera-wrapped.html', 'aera-wrapped.js', 'aera-strips.html', 'aera-strips.js', 'aera-addons.html', 'ramp-control.html', 'aera-coast.js', 'beta-page.js', 'consent.js']);
+const SITE = new Set(['site.css', 'site.js', 'home.js', 'vertrag.js', 'game.js', 'flat.css', 'shell.js', 'design.html', 'kuendigen.html', 'widerruf.html', 'index.html', 'impressum.html', 'datenschutz.html', 'robots.txt', 'aera.html', 'aera.css', 'aera.js', 'aera-changelog.html', 'aera-lizenz.html', 'aera-about.html', 'aera-ranked.html', 'aera-live.html', 'aera-live-map.js', 'aera-replay.html', 'aera-event.html', 'aera-event.js', 'aera-wrapped.html', 'aera-wrapped.js', 'aera-strips.html', 'aera-strips.js', 'aera-addons.html', 'ramp-control.html', 'aera-coast.js', 'beta-page.js', 'kunde.js', 'consent.js']);
+const KUNDE_CSP = "default-src 'self'; img-src 'self' data:; media-src blob:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; object-src 'none'";
 const SITE_CSP = "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; object-src 'none'";
 function serveFile(res, file, cache, csp) {
   if (!fs.existsSync(file) || !fs.statSync(file).isFile()) return send(res, 404, notFound(), TYPES.html);
@@ -432,10 +434,12 @@ const onRequest = async (req, res) => {
     // aerastudios.de is the main address (dev-dsue.de forwards there, see above)
     if (req.method === 'GET' || req.method === 'HEAD') {
       if (p === '/admin') { res.writeHead(301, { Location: '/admin/' }); return res.end(); }
-      if (p === '/admin/' || /^\/admin\/(app\.js|views\.js|style\.css|studio\.js|studio\.css|downloads\.js|aktiv\.js|cal\.js|sw\.js|manifest\.webmanifest)$/.test(p)) return serveFile(res, path.join(ADMIN, p === '/admin/' ? 'index.html' : p.slice(7)), 'no-cache', CSP);
+      if (p === '/admin/' || /^\/admin\/(app\.js|views\.js|style\.css|studio\.js|studio\.css|downloads\.js|kunden\.js|pdf\.min\.js|pdf\.worker\.min\.js|aktiv\.js|cal\.js|sw\.js|manifest\.webmanifest)$/.test(p)) return serveFile(res, path.join(ADMIN, p === '/admin/' ? 'index.html' : p.slice(7)), 'no-cache', CSP);
       if (p === '/admin/studio' || p === '/admin/studio/') return serveFile(res, path.join(ADMIN, 'studio.html'), 'no-cache', CSP);
       if (p === '/admin/downloads' || p === '/admin/downloads/') return serveFile(res, path.join(ADMIN, 'downloads.html'), 'no-cache', CSP);
       if (p === '/admin/aktiv' || p === '/admin/aktiv/') return serveFile(res, path.join(ADMIN, 'aktiv.html'), 'no-cache', CSP);
+      if (p === '/admin/kunden' || p === '/admin/kunden/') return serveFile(res, path.join(ADMIN, 'kunden.html'), 'no-cache', CSP + "; media-src 'self' blob:; worker-src 'self'");
+      if (/^\/kunde(\/[a-z0-9]*)?\/?$/.test(p)) return serveFile(res, path.join(ROOT, 'kunde.html'), 'no-cache', KUNDE_CSP);
       if (p === '/admin/event' || p === '/admin/event/') return serveFile(res, path.join(ADMIN, 'event.html'), 'no-cache', CSP);
       // data for the public pages, kept in memory so changes from the studio show at once
       if (p === '/api/aera-changelog/status') return send(res, 200, aeraSync.state);
@@ -477,6 +481,7 @@ const onRequest = async (req, res) => {
     // every change needs this header: a plain form or link from another site cannot set it
     if ((req.method === 'POST' || req.method === 'PUT') && req.headers['x-dsue'] !== '1') return send(res, 403, { error: 'Forbidden' });
 
+    if (p.startsWith('/api/kunde/')) return kunden.kunde(req, res, u, p, { send, readJson, cookie, ip: ipOf(req), secure: secure(req) });
     // public: volunteer application (community / social media) – sent as mail to the inbox, nothing is stored on the server
     if (p === '/api/team-apply' && req.method === 'POST') {
       const ip = ipOf(req), now = Date.now(), h = (teamHits.get(ip) || []).filter(t => now - t < 3600e3);
@@ -630,6 +635,10 @@ const onRequest = async (req, res) => {
     if (p.startsWith('/api/cal/')) {
       try { return await calendar.handle(req, res, u, p, send, readJson, s.user); }
       catch (e) { return send(res, e.status || 502, { error: String(e.message || e).slice(0, 300) }); }
+    }
+    if (p === '/api/kunden' || p.startsWith('/api/kunden/')) {
+      try { return await kunden.admin(req, res, u, p, send, readJson, s.user); }
+      catch (e) { if (res.headersSent) return res.destroy(); return send(res, e.status || 500, { error: String(e.message || e).slice(0, 300) }); }
     }
     if (p.startsWith('/api/studio/')) {
       try { return await studio.handle(req, res, u, p, send, readJson); }

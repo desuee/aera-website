@@ -22,10 +22,10 @@
   }
   var en = (function () { try { var l = ls.getItem('lang'); if (l) return l === 'en'; } catch (e) {} return !/^de/i.test(navigator.language || ''); })();
   var T = en ? {
-    t: 'Cookies & storage', p: 'This site uses no tracking or advertising. Necessary cookies are only set when you sign in (beta area). With your consent your browser also remembers your language.',
+    t: 'Cookies & storage', p: 'This site uses no tracking or advertising. Necessary cookies are only set when you sign in (client and beta area). With your consent your browser also remembers your language.',
     a: 'Accept', r: 'Decline', more: 'Privacy policy', link: 'Cookie settings'
   } : {
-    t: 'Cookies & Speicher', p: 'Diese Seite nutzt kein Tracking und keine Werbung. Notwendige Cookies werden nur beim Anmelden (Beta-Bereich) gesetzt. Mit deiner Zustimmung merkt sich dein Browser außerdem deine Sprache.',
+    t: 'Cookies & Speicher', p: 'Diese Seite nutzt kein Tracking und keine Werbung. Notwendige Cookies werden nur beim Anmelden (Kunden- und Beta-Bereich) gesetzt. Mit deiner Zustimmung merkt sich dein Browser außerdem deine Sprache.',
     a: 'Akzeptieren', r: 'Ablehnen', more: 'Datenschutz', link: 'Cookie-Einstellungen'
   };
   var css = '#cc{position:fixed;left:0;right:0;bottom:0;z-index:99999;padding:22px clamp(20px,4.4vw,72px);background:#1669b8;color:#fff;font:400 17px/1.45 Arial,Helvetica,sans-serif;display:grid;gap:14px 40px;grid-template-columns:minmax(0,1fr) auto;align-items:center}' +
