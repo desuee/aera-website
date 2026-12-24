@@ -182,3 +182,18 @@ html{font-size:17px;scroll-padding-top:76px}
 .fm.box input:not([type=checkbox]):not([type=radio]),.white .fm.box textarea{background:#fff}.fm.box .pick label{background:#fff}.fm input,.fm select,.fm textarea{font-weight:400}
 @media (max-width:900px){.gh img{display:none}.orte li,.half .orte li{grid-template-columns:minmax(0,1fr)}.half .orte li{display:flex;gap:16px}.fts,.fts.three{grid-template-columns:minmax(0,1fr)}.gal button:nth-child(n){grid-column:1/-1}.hd2{font-size:17.4vw}.rlog{min-height:540px}}
 .faq .job summary span{font-size:inherit;letter-spacing:inherit;white-space:normal;color:inherit}.faq .job .in{padding-bottom:18px}
+
+/* Stimmen aus dem Discord: Funksprüche als Bänder, abwechselnd von links und von rechts */
+.stimmen{overflow:clip}.sprueche{display:grid;gap:clamp(14px,1.4vw,22px);margin:clamp(44px,5vw,76px) 0 clamp(28px,3vw,44px)}
+.spruch{position:relative;width:86%;color:#fff}.spruch.re{margin-left:auto}
+.spruch::before{content:"";position:absolute;inset:0 0 0 -60vw;background:var(--navy);transform:skewX(-21.8deg)}.spruch.re::before{inset:0 -60vw 0 0}
+.spruch>div{position:relative;padding:clamp(30px,3.2vw,52px) clamp(80px,11vw,190px) clamp(34px,3.5vw,56px) max(var(--gut),calc((100vw - 1520px)/2 + var(--gut)))}
+.spruch.re>div{padding-left:clamp(80px,11vw,190px);padding-right:max(var(--gut),calc((100vw - 1520px)/2 + var(--gut)))}
+.spruch figcaption{font-size:17px;color:var(--pale);margin-bottom:14px}.spruch blockquote{margin:0}
+.spruch .gr{font-weight:700;font-size:clamp(34px,4.5vw,76px);letter-spacing:-.05em;line-height:.98;text-wrap:balance}
+.spruch .gr+p{font-size:clamp(18px,1.4vw,21px);line-height:1.45;max-width:38em;margin-top:22px;text-wrap:pretty}
+.stimmen .kl{font-size:16px;max-width:46em}
+.spruch.solo{margin-top:clamp(56px,7vw,110px)}.spruch.solo::before{background:var(--blue)}.spruch.solo figcaption{color:#fff}.spruch.solo .lnk{display:inline-block;margin-top:18px}
+@media (max-width:800px){.spruch{width:auto;margin-right:20px}.spruch.re{margin:0 0 0 20px}.spruch::before,.spruch.re::before{transform:none}
+.spruch>div{padding:26px 28px 30px var(--gut)}.spruch.re>div{padding:26px var(--gut) 30px 28px}
+.spruch::before{clip-path:polygon(0 0,100% 0,calc(100% - 26px) 100%,0 100%)}.spruch.re::before{clip-path:polygon(26px 0,100% 0,100% 100%,0 100%)}.spruch .gr{font-size:clamp(32px,9.4vw,46px)}}
