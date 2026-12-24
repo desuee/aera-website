@@ -179,7 +179,7 @@ async function kunde(req, res, u, p, h) {
   if (what === 'ende' && req.method === 'POST') return send(res, 200, { ok: true }, 'application/json', { 'Set-Cookie': `${ck}=; Max-Age=0; Path=/api/kunde/${slug}` });
   if (req.method !== 'GET') return send(res, 405, { error: 'not allowed' });
   if (!what) return send(res, 200, { name: k.name, title: k.title, text: k.text, lang: k.lang, until: k.until, frei: !!k.frei, wartet: k.frei ? 0 : origs(k).length, zip: k.frei && zipOk(k) ? zipPlan(k).size : 0, ordner: tree(k).filter(d => inside(k, d.id).some(i => i.pv || (k.frei && i.orig))).map(d => ({ id: d.id, name: d.name, up: dir(k, d.up), zip: k.frei && zipOk(k, d.id) ? zipPlan(k, d.id).size : 0 })),
-    items: sorted(k).filter(i => i.pv).map(i => ({ id: i.id, o: dir(k, i.o), title: i.title, kind: i.kind, w: i.w, h: i.h })), files: k.frei ? sorted(k).filter(i => i.orig).map(i => ({ id: i.id, o: dir(k, i.o), name: i.orig.name, size: i.orig.size })) : [] });
+    items: sorted(k).filter(i => i.pv || (k.frei && i.orig)).map(i => ({ id: i.id, o: dir(k, i.o), title: i.title, kind: i.pv ? i.kind : 'file', w: i.w, h: i.h, ...(k.frei && i.orig ? { name: i.orig.name, size: i.orig.size } : {}) })) });
   const i = k.items.find(x => x.id === item);
   if (what === 'v' && i && i.pv) {   // verwürfelt: Die Adresse allein im Browser geöffnet ergibt kein Bild
     if (req.headers['x-kunde'] !== '1') return send(res, 404, { error: 'not found' }); const file = at(k, i.pv.f); if (!fs.existsSync(file)) return send(res, 404, { error: 'not found' });

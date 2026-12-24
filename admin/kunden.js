@@ -41,7 +41,7 @@
   function folders(k) {
     const T = kids(k, ''), rest = k.items.filter(i => !i.o);
     return make(k, '', WISH[k.lang === 'en' ? 'en' : 'de']) + T.map((d, n) => folder(k, d, n, T, 1)).join('')
-      + (rest.length ? T.length ? `<div class="dir" data-dir=""><div class="dh"><h3>Ohne Ordner</h3><span class="mut">${count(rest.length)}, beim Kunden ganz unten unter „${k.lang === 'en' ? 'More' : 'Weiteres'}“</span></div>${grid(k, rest)}</div>` : grid(k, rest) : '');
+      + (rest.length ? T.length ? `<div class="dir" data-dir=""><div class="dh"><h3>Ohne Ordner</h3><span class="mut">${count(rest.length)}, beim Kunden liegen sie lose unter den Ordnern</span></div>${grid(k, rest)}</div>` : grid(k, rest) : '');
   }
   function bar() { const k = cur(), e = $('#bar'), n = k && !S.make ? k.items.filter(i => S.sel.has(i.id)).length : 0; e.hidden = !n; if (n) e.innerHTML = `<b>${count(n)} ausgewählt</b><div class="row">${k.ordner.map(d => `<button type="button" class="b" data-a="mv" data-o="${d.id}">${esc(path(k, d))}</button>`).join('')}<button type="button" class="b" data-a="mv" data-o="">Ohne Ordner</button><button type="button" class="b w" data-a="unsel">Auswahl aufheben</button></div>`; }
   function page(k) {
