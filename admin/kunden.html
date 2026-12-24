@@ -28,12 +28,12 @@ section{margin-top:34px;padding-top:26px;border-top:1px solid var(--line)}sectio
 .drop{border:2px dashed #4a78ab;padding:34px 20px;text-align:center;display:grid;gap:12px;justify-items:center;margin-top:16px}.drop.over{background:var(--blue);border-color:#fff}
 .opt{display:grid;grid-template-columns:minmax(0,1fr) 220px;gap:20px;margin-top:16px;align-items:start}
 .q{display:grid;gap:6px;margin-top:14px}.q div{background:var(--deep);padding:10px 14px;position:relative;overflow:hidden}.q i{position:absolute;left:0;bottom:0;height:4px;background:var(--sky);transition:width .2s}.q .bad{background:#5c1d1a}
-.items{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px;margin-top:18px}.it{background:var(--deep);display:flex;flex-direction:column}.it .pic{aspect-ratio:4/3;background:#040b15;display:grid;place-items:center;overflow:hidden}.it .pic img,.it .pic video{width:100%;height:100%;object-fit:contain}.it .pic span{font-weight:700;font-size:26px;color:var(--pale)}.it .in{padding:12px;display:grid;gap:9px;flex:1;align-content:start}.it .in p{font-size:14px;overflow-wrap:anywhere}.it .row{gap:6px}.it .b{min-height:38px;padding:6px 11px;font-size:14px}
+.items{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(230px,100%),1fr));gap:16px;margin-top:18px}.it{background:var(--deep);display:flex;flex-direction:column}.it .pic{aspect-ratio:4/3;background:#040b15;display:grid;place-items:center;overflow:hidden}.it .pic img,.it .pic video{width:100%;height:100%;object-fit:contain}.it .pic span{font-weight:700;font-size:26px;color:var(--pale)}.it .in{padding:12px;display:grid;gap:9px;flex:1;align-content:start}.it .in p{font-size:14px;overflow-wrap:anywhere}.it .row{gap:6px}.it .b{min-height:38px;padding:6px 11px;font-size:14px}
 .mk{margin-top:26px;display:grid;gap:10px}.mk form input[name]{width:210px}
-.dir{margin-top:22px;padding:18px;border:2px solid var(--line)}.dir.over{border-color:#fff;background:var(--blue)}.dh{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}.dir .dh>input[data-dirname]{width:260px;font-weight:700;font-size:20px;letter-spacing:-.02em}.dh>.row{margin-left:auto}.dir .it{background:#12294a}
-#bar{position:fixed;left:0;right:0;bottom:0;background:#fff;color:var(--navy);padding:14px clamp(20px,4vw,60px);display:flex;flex-wrap:wrap;gap:12px 22px;align-items:center;z-index:8;box-shadow:0 -8px 40px rgba(0,0,0,.45)}#bar .b.w{background:none;text-decoration:underline;text-underline-offset:4px}#bar~#note{bottom:26px}#bar:not([hidden])~#note{bottom:120px}
+.dir{margin-top:22px;padding:18px;border:2px solid var(--line)}.dir.over{border-color:#fff;background:var(--blue)}.dh{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}.dir .dh>input[data-dirname]{width:260px;font-weight:700;font-size:20px;letter-spacing:-.02em}.dh>.row{margin-left:auto}.dh select[data-up]{width:auto;max-width:200px;min-height:44px;background:#1a3354;border:0;font-weight:700}.dir .dir{padding:14px}.dir .dir>.dh>input[data-dirname]{font-size:18px}.dir>.mk{margin-top:16px;padding:14px;background:var(--deep)}.dir .it{background:#12294a}
+#bar .row{max-height:32vh;overflow:auto}#bar{position:fixed;left:0;right:0;bottom:0;background:#fff;color:var(--navy);padding:14px clamp(20px,4vw,60px);display:flex;flex-wrap:wrap;gap:12px 22px;align-items:center;z-index:8;box-shadow:0 -8px 40px rgba(0,0,0,.45)}#bar .b.w{background:none;text-decoration:underline;text-underline-offset:4px}#bar~#note{bottom:26px}#bar:not([hidden])~#note{bottom:120px}
 .err{background:#a3271f;padding:14px 18px;font-weight:700;margin-bottom:20px}#note{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:#fff;color:var(--navy);font-weight:700;padding:14px 22px;max-width:min(92vw,640px);box-shadow:0 8px 40px rgba(0,0,0,.5);z-index:9}#note.bad{background:#a3271f;color:#fff}
-@media(max-width:860px){.page{grid-template-columns:1fr}.f,.opt{grid-template-columns:1fr}h1{font-size:32px}aside{padding-bottom:16px}}
+@media(max-width:860px){.page{grid-template-columns:1fr}.f,.opt{grid-template-columns:1fr}h1{font-size:32px}aside{padding-bottom:16px}.dir{padding:12px}.dir .dir{padding:10px 8px}.dir .dh>input[data-dirname],.mk form,.mk form input[name]{width:100%}.dh>.row{margin-left:0}}
 </style>
 </head>
 <body>
@@ -41,6 +41,6 @@ section{margin-top:34px;padding-top:26px;border-top:1px solid var(--line)}sectio
 <div id="bar" role="region" aria-label="Auswahl verschieben" hidden></div>
 <div id="note" role="status" hidden></div>
 <input type="file" id="file" multiple hidden><input type="file" id="dir" webkitdirectory hidden>
-<script src="/admin/kunden.js?v=4"></script>
+<script src="/admin/kunden.js?v=5"></script>
 </body>
 </html>

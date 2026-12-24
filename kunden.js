@@ -30,12 +30,17 @@ const byId = id => { const k = DB.kunden.find(x => x.id === id); if (!k) throw e
 const at = (k, f) => path.join(DIR, k.id, f);
 const free = () => { try { const s = fs.statfsSync(fs.existsSync(DIR) ? DIR : os.tmpdir()); return s.bavail * s.bsize; } catch { return Infinity; } };
 const drop = (k, x) => { if (x) fs.rm(at(k, x.f), { force: true }, () => { }); };
-const origs = (k, o) => k.items.filter(i => i.orig && (o == null || dir(k, i.o) === o));
-// Ordner: k.ordner = [{ id, name }] in der Reihenfolge der Kundenseite, i.o = Ordner des Eintrags ('' = keiner, steht ganz unten)
-const dirs = k => k.ordner || (k.ordner = []), dir = (k, o) => dirs(k).some(d => d.id === o) ? o : '';
-const dirOf = (k, name) => { const n = dirName(name), d = dirs(k).find(x => x.name.toLowerCase() === n.toLowerCase()); if (d) return d; if (dirs(k).length >= 30) throw err(409, 'Mehr als 30 Ordner gehen nicht.'); const x = { id: rid(12), name: n }; dirs(k).push(x); return x; };
-const sorted = k => [...dirs(k).map(d => d.id), ''].flatMap(o => k.items.filter(i => dir(k, i.o) === o));
+const origs = (k, o) => inside(k, o).filter(i => i.orig);
+// Ordner: k.ordner = [{ id, name, up }], up = Ordner darüber ('' = oberste Ebene), Reihenfolge = Reihenfolge unter Geschwistern.
+// i.o = Ordner des Eintrags ('' = keiner, steht ganz unten)
+const DEEP = 5, dirs = k => k.ordner || (k.ordner = []), dir = (k, o) => dirs(k).some(d => d.id === o) ? o : '', kids = (k, up) => dirs(k).filter(d => dir(k, d.up) === up);
+const tree = (k, up = '') => kids(k, up).flatMap(d => [d, ...tree(k, d.id)]), below = (k, id) => new Set([id, ...tree(k, id).map(d => d.id)]);
+const trail = (k, id) => { const L = []; for (let d = dirs(k).find(x => x.id === id); d && L.length < 20; d = dirs(k).find(x => x.id === d.up)) L.unshift(d); return L; };
+const sorted = k => [...tree(k).map(d => d.id), ''].flatMap(o => k.items.filter(i => dir(k, i.o) === o));
+const inside = (k, o) => { const S = o == null ? null : below(k, o); return sorted(k).filter(i => !S || S.has(i.o)); };
 const dirName = v => { const n = fileName(str(v, 60)).replace(/[. ]+$/, ''); if (!str(v, 60) || !n) throw err(400, 'Gib dem Ordner einen Namen.'); return n; };
+const twin = (k, name, up, me) => kids(k, up).find(d => d !== me && d.name.toLowerCase() === name.toLowerCase());
+const dirOf = (k, name, up = '') => { const n = dirName(name), d = twin(k, n, up); if (d) return d; if (trail(k, up).length >= DEEP) throw err(409, 'Tiefer als ' + DEEP + ' Ebenen geht nicht.'); if (dirs(k).length >= 80) throw err(409, 'Mehr als 80 Ordner gehen nicht.'); const x = { id: rid(12), name: n, up }; dirs(k).push(x); return x; };
 const setPw = async k => { const pw = newPw(); k.salt = crypto.randomBytes(16).toString('hex'); k.hash = await hash(pw, k.salt); return pw; };
 
 /* ---------- Hochladen: direkt auf die Platte, Prüfsumme gleich mitrechnen (das ZIP braucht sie) ---------- */
@@ -51,7 +56,7 @@ async function receive(req, k) {
 const fileName = s => str(s, 160).replace(/[\\/:*?"<>|]/g, '-').replace(/^\.+/, '') || 'Datei';
 
 /* ---------- Admin ---------- */
-const show = k => ({ id: k.id, slug: k.slug, name: k.name, title: k.title, text: k.text, lang: k.lang, until: k.until, over: over(k), frei: !!k.frei, freiAt: k.freiAt || 0, created: k.created, seen: k.seen || 0, last: k.last || 0, ordner: dirs(k).map(d => ({ id: d.id, name: d.name })),
+const show = k => ({ id: k.id, slug: k.slug, name: k.name, title: k.title, text: k.text, lang: k.lang, until: k.until, over: over(k), frei: !!k.frei, freiAt: k.freiAt || 0, created: k.created, seen: k.seen || 0, last: k.last || 0, ordner: tree(k).map(d => ({ id: d.id, name: d.name, up: dir(k, d.up) })),
   items: sorted(k).map(i => ({ id: i.id, o: dir(k, i.o), title: i.title, kind: i.kind, w: i.w, h: i.h, pv: i.pv ? i.pv.size : 0, orig: i.orig ? { name: i.orig.name, size: i.orig.size, dl: i.orig.dl || 0 } : null })) });
 const apply = (k, b) => { if ('name' in b) k.name = str(b.name, 80) || k.name; if ('title' in b) k.title = str(b.title, 120); if ('text' in b) k.text = str(b.text, 1500); if ('lang' in b) k.lang = b.lang === 'en' ? 'en' : 'de'; if ('until' in b) k.until = /^\d{4}-\d\d-\d\d$/.test(b.until) ? b.until : ''; };
 
@@ -85,10 +90,21 @@ async function admin(req, res, u, p, send, readJson, user) {
   if (what === 'passwort') { const pw = await setPw(k); save(); return send(res, 200, { kunde: show(k), pw }); }
   if (what === 'freischalten') { if (b.frei && !origs(k).length) throw err(409, 'Es gibt noch keine Originale zum Herunterladen.'); k.frei = !!b.frei; k.freiAt = k.frei ? Date.now() : 0; save(); return send(res, 200, { kunde: show(k) }); }
   if (what === 'ordner') {
-    if (!item) { const d = dirOf(k, b.name); save(); return send(res, 200, { ordner: d.id, kunde: show(k) }); }
-    const D = dirs(k), n = D.findIndex(x => x.id === item); if (n < 0) throw err(404, 'Den Ordner gibt es nicht mehr.'); const d = D[n];
-    if (b.weg) { D.splice(n, 1); k.items.forEach(i => { if (i.o === d.id) i.o = ''; }); }   // die Dateien bleiben
-    else { if ('name' in b) { const t = dirName(b.name); if (D.some(x => x !== d && x.name.toLowerCase() === t.toLowerCase())) throw err(409, 'Den Ordner „' + t + '“ gibt es schon.'); d.name = t; } if (b.move) { D.splice(n, 1); D.splice(Math.max(0, Math.min(D.length, n + (b.move < 0 ? -1 : 1))), 0, d); } }
+    if (!item) {   // { name, up } oder { pfad: ['Deutsch', 'Posts'], up }: Was es schon gibt, wird benutzt. Zu tiefe Pfade enden auf der letzten Ebene.
+      let up = dir(k, b.up); const P = Array.isArray(b.pfad) ? b.pfad.slice(0, Math.max(0, DEEP - trail(k, up).length)) : [b.name]; for (const n of P) up = dirOf(k, n, up).id;
+      save(); return send(res, 200, { ordner: up, kunde: show(k) });
+    }
+    const D = dirs(k), d = D.find(x => x.id === item); if (!d) throw err(404, 'Den Ordner gibt es nicht mehr.'); const up = dir(k, d.up);
+    if (b.weg) {   // Dateien und Unterordner rutschen eine Ebene höher
+      const C = kids(k, d.id), n = D.indexOf(d); D.splice(n, 1); C.forEach(c => { c.up = up; if (twin(k, c.name, up, c)) { const base = c.name; for (let i = 2; twin(k, c.name = base + ' (' + i + ')', up, c); i++); } }); k.items.forEach(i => { if (i.o === d.id) i.o = up; });
+    } else {
+      if ('name' in b) { const t = dirName(b.name); if (twin(k, t, up, d)) throw err(409, 'Den Ordner „' + t + '“ gibt es hier schon.'); d.name = t; }
+      if ('up' in b) {
+        const to = dir(k, b.up); if (below(k, d.id).has(to)) throw err(409, 'Ein Ordner kann nicht in sich selbst liegen.'); if (twin(k, d.name, to, d)) throw err(409, 'Dort gibt es schon einen Ordner „' + d.name + '“.');
+        const high = Math.max(...[...below(k, d.id)].map(x => trail(k, x).length)) - trail(k, d.id).length + 1; if (trail(k, to).length + high > DEEP) throw err(409, 'Tiefer als ' + DEEP + ' Ebenen geht nicht.'); d.up = to; D.push(D.splice(D.indexOf(d), 1)[0]);
+      }
+      if (b.move) { const L = kids(k, up), o = L[L.indexOf(d) + (b.move < 0 ? -1 : 1)]; if (o) { const x = D.indexOf(d), y = D.indexOf(o); D[x] = o; D[y] = d; } }
+    }
     save(); return send(res, 200, { kunde: show(k) });
   }
   if (what === 'verschieben') {   // { items: [id, …], ordner }: ans Ende des Ordners, die Reihenfolge untereinander bleibt
@@ -114,12 +130,11 @@ const stream = async (res, file, head) => { if (!fs.existsSync(file)) throw err(
 const attach = n => `attachment; filename="${n.replace(/[^\x20-\x7e]|["\\%]/g, '_')}"; filename*=UTF-8''${encodeURIComponent(n).replace(/['()*]/g, c => '%' + c.charCodeAt(0).toString(16).toUpperCase())}`;
 
 /* ZIP ohne Komprimierung, damit nichts im Speicher landet. Größen und Prüfsummen stehen seit dem Hochladen fest. */
-function zipPlan(k, o) {   // o = nur dieser Ordner; das ganze ZIP enthält die Ordner als Unterordner
+function zipPlan(k, o) {   // o = nur dieser Ordner mit allem darin; die Ordner stecken als Ordner im ZIP
   const used = new Set(), L = []; let pos = 0; const d = new Date(k.freiAt || Date.now()), time = (d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1), date = ((d.getFullYear() - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate();
-  const names = new Map(dirs(k).map(d => [d.id, d.name + '/']));
-  for (const i of sorted(k)) {
-    if (!i.orig || (o != null && dir(k, i.o) !== o)) continue;
-    const pre = o == null ? names.get(i.o) || '' : ''; let n = pre + i.orig.name; for (let c = 2; used.has(n.toLowerCase()); c++) n = pre + i.orig.name.replace(/(\.[^.]*)?$/, x => ' (' + c + ')' + x); used.add(n.toLowerCase());
+  const skip = o == null ? 0 : trail(k, o).length;
+  for (const i of origs(k, o)) {
+    const pre = trail(k, i.o).slice(skip).map(d => d.name + '/').join(''); let n = pre + i.orig.name; for (let c = 2; used.has(n.toLowerCase()); c++) n = pre + i.orig.name.replace(/(\.[^.]*)?$/, x => ' (' + c + ')' + x); used.add(n.toLowerCase());
     const name = Buffer.from(n), h = Buffer.alloc(30); h.writeUInt32LE(0x04034b50, 0); h.writeUInt16LE(20, 4); h.writeUInt16LE(0x800, 6); h.writeUInt16LE(0, 8); h.writeUInt16LE(time, 10); h.writeUInt16LE(date, 12); h.writeUInt32LE(i.orig.crc, 14); h.writeUInt32LE(i.orig.size, 18); h.writeUInt32LE(i.orig.size, 22); h.writeUInt16LE(name.length, 26);
     const c = Buffer.alloc(46); c.writeUInt32LE(0x02014b50, 0); c.writeUInt16LE(20, 4); h.copy(c, 6, 4, 30); c.writeUInt32LE(pos, 42);
     L.push({ file: at(k, i.orig.f), head: Buffer.concat([h, name]), dir: Buffer.concat([c, name]) }); pos += 30 + name.length + i.orig.size;
@@ -127,7 +142,7 @@ function zipPlan(k, o) {   // o = nur dieser Ordner; das ganze ZIP enthält die 
   const toc = Buffer.concat(L.map(x => x.dir)), end = Buffer.alloc(22); end.writeUInt32LE(0x06054b50, 0); end.writeUInt16LE(L.length, 8); end.writeUInt16LE(L.length, 10); end.writeUInt32LE(toc.length, 12); end.writeUInt32LE(pos, 16);
   return { L, tail: Buffer.concat([toc, end]), size: pos + toc.length + 22 };
 }
-const zipOk = (k, o) => origs(k, o).length > 1 && origs(k, o).reduce((a, i) => a + i.orig.size + 600, 0) < 4e9;
+const zipOk = (k, o) => origs(k, o).length > 1 && origs(k, o).reduce((a, i) => a + i.orig.size + 1500, 0) < 4e9;
 
 const clean = v => str(v, 60).toLowerCase().replace(/[^a-z0-9]/g, '').replace(/^(.{4})(.{4})(.{4})$/, '$1-$2-$3');
 const fits = async (k, pw) => same(await hash(pw, k ? k.salt : 'x'), k ? k.hash : '');
@@ -163,7 +178,7 @@ async function kunde(req, res, u, p, h) {
   if (!k || !t || !signed(k, t)) return send(res, 401, { error: 'login' }); if (over(k)) return send(res, 410, { error: 'vorbei' });
   if (what === 'ende' && req.method === 'POST') return send(res, 200, { ok: true }, 'application/json', { 'Set-Cookie': `${ck}=; Max-Age=0; Path=/api/kunde/${slug}` });
   if (req.method !== 'GET') return send(res, 405, { error: 'not allowed' });
-  if (!what) return send(res, 200, { name: k.name, title: k.title, text: k.text, lang: k.lang, until: k.until, frei: !!k.frei, wartet: k.frei ? 0 : origs(k).length, zip: k.frei && zipOk(k) ? zipPlan(k).size : 0, ordner: dirs(k).filter(d => k.items.some(i => i.o === d.id && (i.pv || (k.frei && i.orig)))).map(d => ({ id: d.id, name: d.name, zip: k.frei && zipOk(k, d.id) ? zipPlan(k, d.id).size : 0 })),
+  if (!what) return send(res, 200, { name: k.name, title: k.title, text: k.text, lang: k.lang, until: k.until, frei: !!k.frei, wartet: k.frei ? 0 : origs(k).length, zip: k.frei && zipOk(k) ? zipPlan(k).size : 0, ordner: tree(k).filter(d => inside(k, d.id).some(i => i.pv || (k.frei && i.orig))).map(d => ({ id: d.id, name: d.name, up: dir(k, d.up), zip: k.frei && zipOk(k, d.id) ? zipPlan(k, d.id).size : 0 })),
     items: sorted(k).filter(i => i.pv).map(i => ({ id: i.id, o: dir(k, i.o), title: i.title, kind: i.kind, w: i.w, h: i.h })), files: k.frei ? sorted(k).filter(i => i.orig).map(i => ({ id: i.id, o: dir(k, i.o), name: i.orig.name, size: i.orig.size })) : [] });
   const i = k.items.find(x => x.id === item);
   if (what === 'v' && i && i.pv) {   // verwürfelt: Die Adresse allein im Browser geöffnet ergibt kein Bild
@@ -176,7 +191,7 @@ async function kunde(req, res, u, p, h) {
     if (what === 'd') { if (!i || !i.orig) return send(res, 404, { error: 'not found' }); i.orig.dl = (i.orig.dl || 0) + 1; save(); return stream(res, at(k, i.orig.f), { 'Content-Type': 'application/octet-stream', 'Content-Length': i.orig.size, 'Content-Disposition': attach(i.orig.name) }); }
     const o = item ? dirs(k).find(d => d.id === item) : null; if ((item && !o) || !zipOk(k, o ? o.id : null)) return send(res, 404, { error: 'not found' }); const z = zipPlan(k, o ? o.id : null); if (z.L.some(x => !fs.existsSync(x.file))) return send(res, 404, { error: 'not found' });
     origs(k, o ? o.id : null).forEach(x => { x.orig.dl = (x.orig.dl || 0) + 1; }); save();
-    res.writeHead(200, { 'Content-Type': 'application/zip', 'Content-Length': z.size, 'Content-Disposition': attach('AERA Studios ' + fileName(k.title || k.name) + (o ? ' ' + o.name : '') + '.zip'), 'Cache-Control': 'private, no-store', 'X-Content-Type-Options': 'nosniff' });
+    res.writeHead(200, { 'Content-Type': 'application/zip', 'Content-Length': z.size, 'Content-Disposition': attach('AERA Studios ' + fileName(k.title || k.name) + (o ? ' ' + trail(k, o.id).map(d => d.name).join(' ') : '') + '.zip'), 'Cache-Control': 'private, no-store', 'X-Content-Type-Options': 'nosniff' });
     await pipeline(async function* () { for (const x of z.L) { yield x.head; yield* fs.createReadStream(x.file); } yield z.tail; }, res).catch(() => res.destroy()); return;
   }
   return send(res, 404, { error: 'not found' });
