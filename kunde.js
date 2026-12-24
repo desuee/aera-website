@@ -48,6 +48,17 @@
 
   ['contextmenu', 'dragstart', 'copy'].forEach(function (t) { document.addEventListener(t, function (e) { if (e.target.closest && e.target.closest('.pic,.view')) e.preventDefault(); }); });
   addEventListener('keydown', function (e) { if ((e.ctrlKey || e.metaKey) && /^[sp]$/i.test(e.key) && D) e.preventDefault(); });
-  if (!/^[a-z0-9]{14}$/.test(slug)) app.innerHTML = '<div class="w gatebox"><div><h1>' + T('Kundenbereich', 'Client area') + '</h1><p class="lead" style="margin-top:26px">' + T('Öffne bitte den vollständigen Link, den du von uns bekommen hast.', 'Please open the full link we sent you.') + '</p></div></div>';
-  else { var ready = false; load().then(function () { ready = true; }); AS.onLang(function () { if (ready) { if (D) draw(); else login(); } }); }
+  /* /kunde ohne Link: Das Passwort reicht, der Server findet den passenden Bereich. Ein eingefügter Link oder die ganze Nachricht geht auch. */
+  function open(s) { slug = s; api = '/api/kunde/' + s; history.replaceState(null, '', '/kunde/' + s); }
+  function door() {
+    app.innerHTML = '<div class="w gatebox"><div class="half"><div><h1>' + T('Du bist Kunde?', 'Already a client?') + '</h1><p class="lead" style="margin-top:26px">' + T('Schön, dass du da bist. Gib dein Passwort ein, dann siehst du deine Entwürfe und Dateien.', 'Good to see you. Enter your password to see your drafts and files.') + '</p></div><form class="fm" id="lf"><label>' + T('Passwort', 'Password') + '<input id="pw" type="password" autocomplete="current-password" autocapitalize="none" spellcheck="false" required maxlength="2000"></label><p class="hint">' + T('Es steht in unserer Nachricht an dich, zum Beispiel abcd-efgh-jkmn.', 'It is in the message we sent you, for example abcd-efgh-jkmn.') + '</p><div class="send"><button class="btn" type="submit">' + T('Öffnen', 'Open') + '</button></div><p class="msg err" role="alert"></p><p class="hint">' + T('Passwort verloren? Schreib an <a href="mailto:kontakt@aerastudios.de">kontakt@aerastudios.de</a>, dann bekommst du ein neues.', 'Lost your password? Write to <a href="mailto:kontakt@aerastudios.de">kontakt@aerastudios.de</a> and we will send you a new one.') + '</p></form></div></div>';
+    $('#lf').addEventListener('submit', function (e) {
+      e.preventDefault(); var v = $('#pw').value, b = this.querySelector('button'), m = this.querySelector('.msg'), L = v.match(/\/kunde\/([a-z0-9]{14})/), P = v.replace(/https?:\S+/g, '').match(/\b[a-z0-9]{4}-[a-z0-9]{4}-[a-z0-9]{4}\b/i);
+      if (L && !P) { open(L[1]); return load(); }
+      b.disabled = true; m.textContent = '';
+      fetch('/api/kunde/login', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Dsue': '1' }, body: JSON.stringify({ pw: P ? P[0] : v.slice(0, 60) }) }).then(function (r) { if (r.ok) return r.json().then(function (j) { open(j.slug); return load(); }); b.disabled = false; m.textContent = say(r.status); $('#pw').select(); }).catch(function () { b.disabled = false; m.textContent = say(0); });
+    });
+  }
+  var ready = false; if (/^[a-z0-9]{14}$/.test(slug)) load().then(function () { ready = true; }); else { slug = ''; door(); ready = true; }
+  AS.onLang(function () { if (ready) { if (D) draw(); else if (slug) login(); else door(); } });
 })();

@@ -111,15 +111,36 @@ function zipPlan(k) {
 }
 const zipOk = k => origs(k).length > 1 && origs(k).reduce((a, i) => a + i.orig.size + 400, 0) < 4e9;
 
+const clean = v => str(v, 60).toLowerCase().replace(/[^a-z0-9]/g, '').replace(/^(.{4})(.{4})(.{4})$/, '$1-$2-$3');
+const fits = async (k, pw) => same(await hash(pw, k ? k.salt : 'x'), k ? k.hash : '');
+
+// Anmeldung auf /kunde nur mit dem Passwort: Es besteht aus 12 Zufallszeichen und ist damit eindeutig.
+// Jedes Passwort hat ein eigenes Salz, deshalb wird der Reihe nach geprüft. Es läuft immer nur eine Suche, und falsche
+// Eingaben sind je IP-Adresse und insgesamt begrenzt, sonst ließe sich der Server damit ausbremsen.
+let line = Promise.resolve(), waiting = 0;
+async function find(pw) { let hit = null; for (const k of [...DB.kunden]) if (await fits(k, pw)) hit = k; return hit; }
+async function door(req, res, { send, readJson, ip, secure }) {
+  if (req.method !== 'POST') return send(res, 405, { error: 'not allowed' });
+  if (tooMany('i' + ip, 10) || tooMany('tuer', 200) || waiting >= 5) return send(res, 429, { error: 'viele' });
+  const pw = clean((await readJson(req).catch(() => ({}))).pw); if (!/^[a-z0-9]{4}-[a-z0-9]{4}-[a-z0-9]{4}$/.test(pw)) { miss('i' + ip); return send(res, 401, { error: 'falsch' }); }
+  waiting++; const run = line.then(() => find(pw)); line = run.catch(() => { }); let k; try { k = await run; } finally { waiting--; }
+  if (!k) { miss('i' + ip); miss('tuer'); return send(res, 401, { error: 'falsch' }); } if (over(k)) return send(res, 410, { error: 'vorbei' });
+  return enter(res, k, send, secure);
+}
+function enter(res, k, send, secure) {
+  k.seen = (k.seen || 0) + 1; k.last = Date.now(); save();
+  return send(res, 200, { ok: true, slug: k.slug, lang: k.lang }, 'application/json', { 'Set-Cookie': `kd_${k.slug}=${sign(k, Date.now() + HOURS * 36e5)}; HttpOnly; SameSite=Strict; Path=/api/kunde/${k.slug}${secure}` });
+}
+
 async function kunde(req, res, u, p, h) {
+  if (p === '/api/kunde/login') return door(req, res, h);
   const { send, readJson, cookie, ip, secure } = h, m = p.match(/^\/api\/kunde\/([a-z0-9]{14})(?:\/([a-z]+))?(?:\/([a-z0-9]{12}))?$/); if (!m) return send(res, 404, { error: 'not found' });
   const [, slug, what, item] = m, k = DB.kunden.find(x => x.slug === slug), ck = 'kd_' + slug, t = cookie(req, ck);
   if (what === 'login' && req.method === 'POST') {
     if (tooMany('i' + ip, 10) || tooMany('s' + slug, 60)) return send(res, 429, { error: 'viele' });
-    const b = await readJson(req).catch(() => ({})), pw = str(b.pw, 60).toLowerCase().replace(/[^a-z0-9]/g, '').replace(/^(.{4})(.{4})(.{4})$/, '$1-$2-$3'), ok = same(await hash(pw, k ? k.salt : 'x'), k ? k.hash : '');
+    const b = await readJson(req).catch(() => ({})), ok = await fits(k, clean(b.pw));
     if (!ok) { miss('i' + ip); miss('s' + slug); return send(res, 401, { error: 'falsch' }); } if (over(k)) return send(res, 410, { error: 'vorbei' });
-    k.seen = (k.seen || 0) + 1; k.last = Date.now(); save();
-    return send(res, 200, { ok: true }, 'application/json', { 'Set-Cookie': `${ck}=${sign(k, Date.now() + HOURS * 36e5)}; HttpOnly; SameSite=Strict; Path=/api/kunde/${slug}${secure}` });
+    return enter(res, k, send, secure);
   }
   if (!k || !t || !signed(k, t)) return send(res, 401, { error: 'login' }); if (over(k)) return send(res, 410, { error: 'vorbei' });
   if (what === 'ende' && req.method === 'POST') return send(res, 200, { ok: true }, 'application/json', { 'Set-Cookie': `${ck}=; Max-Age=0; Path=/api/kunde/${slug}` });
