@@ -159,8 +159,9 @@
       var secs = '';
       v.sections.forEach(function (s) {
         if (!kindMatch(s.kind)) return;
+        var named = (s.label || '').toLowerCase().indexOf(q) >= 0;   // "Radar" finds the whole Radar section
         var items = s.items.filter(function (it) {
-          if (!q) return true;
+          if (!q || named) return true;
           var txt = tx(it) + ' ' + (it.sub || []).map(sx).join(' ');
           return txt.toLowerCase().indexOf(q) >= 0;
         });
