@@ -17,7 +17,8 @@
 //     - sub point
 //   Fixed
 //   - …
-// Other short headings (e.g. "Multiplayer") become their own section. Older releases with a German point and the English
+// Other short headings (e.g. "Multiplayer") become a section with that name, also as "### Multiplayer" or "**Multiplayer**"
+// with the points right under them. Older releases with a German point and the English
 // line indented below it are still read correctly (the English line is used).
 // A version that was entered by hand in the Studio always wins over the release text.
 //
@@ -55,6 +56,8 @@ function headOf(plain) {
   return null;
 }
 const BUL = /^\s*([-–•*◦▪·]|\d+[.)])\s+/;
+const VER_LINE = /^(?:[A-Za-zÄÖÜäöü][\w .&-]{0,40}?\s+)?v?(\d+\.\d+(?:\.\d+){0,2})(?:\s+(?:preview|beta|alpha|rc\d*))?(?:\s*[–—:-]\s*(.+))?$/i;   // 0.13.11 and 0.13.0.4
+const named = label => ({ kind: /^new\b/i.test(label) ? 'new' : 'imp', label, items: [] });   // a section with a name of its own
 function parseText(txt) {
   const blocks = []; let cur = null, lang = null, sec = null, item = null, last = null;
   const start = (version, title) => { cur = { version, title, lang, bi: false, sections: [] }; blocks.push(cur); sec = null; item = null; last = null; };
@@ -71,13 +74,15 @@ function parseText(txt) {
     const bullet = line.match(/^([-–•*◦▪·]|\d+[.)])\s+(.*)$/);
     const plain = line.replace(/:$/, '').trim();
     const head = !bullet && headOf(plain);
-    const ver = !bullet && !head && line.match(/^(?:[A-Za-zÄÖÜäöü][\w .&-]{0,40}?\s+)?v?(\d+\.\d+(?:\.\d+){0,2})(?:\s+(?:preview|beta|alpha|rc\d*))?(?:\s*[–—:-]\s*(.+))?$/i);   // 0.13.11 and 0.13.0.4
+    const ver = !bullet && !head && line.match(VER_LINE);
     if (ver && !/changelog/i.test(line)) { start(ver[1], ver[2] ? ver[2].trim() : ''); continue; }
     if (/changelog/i.test(line) && !bullet) continue;   // document title
     if (!cur) start('', '');
+    // "### Radar" with points under it, marked by clean()
+    if (line.startsWith('# ')) { sec = named(line.slice(2).trim()); cur.sections.push(sec); item = null; last = null; continue; }
     // a short heading of its own (e.g. "Multiplayer") followed by points → its own section
     if (!head && !bullet && indent === 0 && line.length <= 40 && !/[.!?,;]$/.test(line) && nextBullet(li) && (cur.sections.length || !item)) {
-      sec = { kind: 'imp', label: plain, items: [] }; cur.sections.push(sec); item = null; last = null; continue;
+      sec = named(plain); cur.sections.push(sec); item = null; last = null; continue;
     }
     if (head) {
       if (head.bi) cur.bi = true;
@@ -132,24 +137,33 @@ function parseText(txt) {
 
 // release body → plain text for the parser
 // Release texts are often written for Discord (### headings, > quotes, emoji bullets, **bold**, `code`).
-// They are turned into the website format here: topic headings become points, the lines under them sub-points.
+// They are turned into the website format here: a heading with points under it names a section ("# Radar" for parseText),
+// any other topic heading becomes a point and the lines under it sub-points.
 const EMO = /^[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2190}-\u{21FF}\u{2B00}-\u{2BFF}️‍]+\s*/u;
 function clean(body) {
   let t = String(body || '').replace(/\r/g, '');
   const fence = t.match(/```[a-z]*\n([\s\S]*?)```/i); if (fence) t = fence[1];
   const inl = l => l.replace(/\*\*(.*?)\*\*/g, '$1').replace(/__(.*?)__/g, '$1').replace(/`([^`]*)`/g, '$1').replace(/(^|[\s(])\*([^*\s][^*]*)\*/g, '$1$2').replace(/\[([^\]]+)\]\([^)]+\)/g, '$1');
   const out = []; let topic = false;
-  for (let raw of t.split('\n')) {
+  const LINES = t.split('\n'), nextOf = k => LINES.slice(k + 1).find(x => x.trim()) || '';
+  for (const [li, raw] of LINES.entries()) {
     if (!raw.trim()) { out.push(''); continue; }
     let l = inl(raw);
     const indent = l.match(/^\s*/)[0];
     let body = l.trim();
     if (/(^|\s)#[a-z0-9][\w-]*(\s|$)/i.test(body) && !/^#{1,6}\s/.test(body)) continue;            // "#beta-downloads · #bug-reports" footer
     if (/^(🇬🇧|🇩🇪)[^\p{L}]*(english|englisch)?[^\p{L}]*(🇬🇧|🇩🇪)?[^\p{L}]*(deutsch|german)?\s*$/iu.test(body) || /^(🇬🇧|🇩🇪)\s*(english|deutsch)\s*[·|/]\s*(🇬🇧|🇩🇪)\s*(english|deutsch)\s*$/iu.test(body)) continue;   // language legend
-    const h = body.match(/^#{1,6}\s+(.*)$/);
+    if (/^base:\s*v?\d+(\.\d+)+\.?$/i.test(body)) continue;            // "Base: 0.20.1." is a note for the developers
+    const h = body.match(/^(#{1,6})\s+(.*)$/);
     if (h) {
-      const txt = h[1].replace(EMO, '').replace(/\s+[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}️]+\s*$/u, '').trim();
-      if (headOf(txt.replace(/:$/, '')) || /\d+\.\d+/.test(txt) || /^(english|deutsch|german|englisch)$/i.test(txt)) { out.push(txt); topic = false; continue; }
+      const txt = h[2].replace(EMO, '').replace(/\s+[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}️]+\s*$/u, '').trim();
+      const fixed = headOf(txt.replace(/:$/, '')) || /^(english|deutsch|german|englisch)$/i.test(txt);  // "Fixed", "English": known to parseText
+      if (!fixed && !VER_LINE.test(txt) && !/changelog/i.test(txt)) {
+        const nx = nextOf(li), deeper = nx.trim().match(/^(#{1,6})\s/);
+        if (BUL.test(inl(nx))) { out.push('# ' + txt.replace(/:$/, '')); topic = false; continue; }      // heading with points → named section
+        if (deeper && deeper[1].length > h[1].length) continue;                                          // only a title over the headings below it
+      }
+      if (fixed || /\d+\.\d+/.test(txt)) { out.push(txt); topic = false; continue; }
       out.push('- ' + txt); topic = true; continue;                                                  // topic heading → point
     }
     const q = body.match(/^>\s?(.*)$/); if (q) body = q[1].trim();

@@ -52,7 +52,8 @@ function cleanAera(list) {
         if (sub.length) o.sub = sub;
         return o;
       }).filter(Boolean);
-      return items.length ? { kind: s.kind, items } : null;
+      const label = str(s.label, 60);   // a section with a name of its own in the release text ("Radio"), see aera-sync.js
+      return items.length ? { kind: s.kind, ...(label ? { label } : {}), items } : null;
     }).filter(Boolean);
     if (!sections.length) bad('Version ' + version + ' hat keine Einträge');
     const t = v.title || {};
