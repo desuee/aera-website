@@ -60,8 +60,13 @@ setInterval(() => { if (!dirty || !FILE) return; dirty = false; try { fs.mkdirSy
 const save = () => { dirty = true; };
 
 // ---------------- ranked ----------------
-// Queues: Köln Approach (app), Köln Tower (twr), Frankfurt Approach (fra). A ranked shift is 30 minutes in real time on the scenario of the week.
-const QUEUES = { app: 'Köln/Bonn Approach', twr: 'Köln/Bonn Tower', fra: 'Frankfurt Approach' };
+// Queues: Köln Approach (app), Köln Tower (twr), Frankfurt Approach (fra), Heathrow Approach (lhr), Heathrow Tower (lht). A ranked shift is 30 minutes in
+// real time on the scenario of the week. The game asks /api/aera/status and shows the queues it knows: older versions keep their three.
+const QUEUES = { app: 'Köln/Bonn Approach', twr: 'Köln/Bonn Tower', fra: 'Frankfurt Approach', lhr: 'Heathrow Approach', lht: 'Heathrow Tower' };
+// points per hour of a solid shift. Heathrow Approach works arrivals only as long as they land to the west, so fewer points are possible there than in Köln
+const SOLID = { app: 80, twr: 70, fra: 95, lhr: 55, lht: 85 };
+// keeps the scenarios of the queues apart (added to the number made from the week)
+const SEED = { app: 3, twr: 17, fra: 29, lhr: 43, lht: 54 };
 const SHIFT = 1800, PLACEMENT = 3;
 // [min rating, level, code, name]
 const RANKS = [[0, 1, 'ACR', 'Airspace Recruit'], [800, 2, 'JCO', 'Junior Control Officer'], [950, 3, 'COT', 'Control Operator'], [1100, 4, 'FCO', 'Flight Control Officer'],
@@ -72,8 +77,7 @@ const week = (d = new Date()) => { const t = new Date(Date.UTC(d.getUTCFullYear(
 // performance of one shift on the rating scale (about 1000 = solid, 1500 = very good)
 function perf(q, s) {
   const hrs = Math.max(s.t / 3600, 0.25), sph = s.score / hrs;
-  const base = q === 'twr' ? 70 : q === 'fra' ? 95 : 80;   // points per hour of a solid shift
-  let p = 1000 + (sph - base) * 7 - 110 * s.sep - 55 * ((s.lost || 0) + (s.mva || 0) + (s.edr || 0)) - 20 * Math.max(0, (s.ga || 0) - 1);
+  let p = 1000 + (sph - (SOLID[q] || 80)) * 7 - 110 * s.sep - 55 * ((s.lost || 0) + (s.mva || 0) + (s.edr || 0)) - 20 * Math.max(0, (s.ga || 0) - 1);
   if (s.emg) p += 40 * (s.emgOk || 0) - 60 * Math.max(0, s.emg - (s.emgOk || 0));
   return Math.round(Math.max(200, Math.min(2400, p)));
 }
@@ -791,7 +795,7 @@ async function handle(req, res, u, p, send, readJson) {
     const now = Date.now();
     for (const [id, r] of Object.entries(DB.runs)) if (now - r.at > 3 * 3600e3) delete DB.runs[id];
     if (Object.values(DB.runs).filter(r => r.user === me.id && now - r.at < 3 * 3600e3).length >= 3) { J(429, { error: 'Too many open ranked shifts – finish one first.' }); return true; }
-    const id = crypto.randomBytes(9).toString('base64url'), seed = (week() * 7919 + ({ app: 3, twr: 17, fra: 29 })[q]) >>> 0;
+    const id = crypto.randomBytes(9).toString('base64url'), seed = (week() * 7919 + SEED[q]) >>> 0;
     DB.runs[id] = { user: me.id, q, seed, at: now }; save();
     J(200, { run: id, seed, len: SHIFT, week: week() }); return true;
   }
